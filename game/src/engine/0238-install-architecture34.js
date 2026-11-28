@@ -171,7 +171,7 @@ function installModernBlocks52(){
   registerDetail31(root,x,z,quality==='low'?125:180);
   addWorldBox(x,z,w,d);
   data.buildings.push({x,y:z,w,d,h,type:'Edificio moderno52 · '+spec.type});
-  data.places.push([spec.label,x,z+front*(d/2+2.5)]);
+  data.places.push([spec.label.replace(/52$/,''),x,z+front*(d/2+2.5)]);
   modern.sites.push({type:spec.type,x,z,w,d,h,front,drawMeshes:root.getChildMeshes().length});
  }
  modern.count=modern.sites.length;
