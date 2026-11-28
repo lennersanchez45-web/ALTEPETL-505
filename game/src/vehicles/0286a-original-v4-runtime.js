@@ -84,6 +84,7 @@ const originalV4=(()=>{
     const required=kind==="people"?["Idle","Walk","Run","Punch_L","Punch_R"]:["Direccion_Izquierda","Direccion_Derecha",...v.wheels.map(w=>"Rodar_"+w)];
     if(required.some(n=>!names.has(n))){container.dispose();throw Error("Animaciones V4 incompletas: "+v.id);}
     for(const g of container.animationGroups)g.stop();
+    if(kind==="people")dropStillTracks(container.animationGroups);
     targets.set(v.id,{container,info:v});
     await loadYield25();
    }
@@ -93,6 +94,29 @@ const originalV4=(()=>{
    for(const p of targets.values())p.container.dispose();
    targets.clear();
    throw error;
+  }
+ }
+ // Los GLB traen una pista por cada posición, giro y escala de cada hueso,
+ // aunque no se mueva. Si un valor es el mismo en TODOS los clips, se fija una
+ // vez en el hueso y deja de recalcularse en cada cuadro.
+ function dropStillTracks(groups){
+  const same=(a,b)=>typeof a==="number"?Math.abs(a-b)<1e-5:!!a?.equalsWithEpsilon?.(b,1e-5);
+  const seen=new Map();
+  for(const group of groups)for(const {target,animation} of group.targetedAnimations||[]){
+   let byProperty=seen.get(target);if(!byProperty)seen.set(target,byProperty=new Map());
+   const keys=animation.getKeys(),property=animation.targetProperty;
+   let track=byProperty.get(property);
+   if(!track)byProperty.set(property,track={value:keys[0].value,still:true,clips:0});
+   track.clips++;
+   if(track.still&&!keys.every(key=>same(key.value,track.value)))track.still=false;
+  }
+  // Un clip sin esa pista deja el hueso como estaba: entonces no es redundante.
+  const still=(target,property)=>{const track=seen.get(target).get(property);return track.still&&track.clips===groups.length;};
+  for(const [target,byProperty] of seen)for(const [property,track] of byProperty)
+   if(still(target,property))target[property]=track.value.clone?track.value.clone():track.value;
+  for(const group of groups){
+   const list=group.targetedAnimations||[];
+   for(let i=list.length-1;i>=0;i--)if(still(list[i].target,list[i].animation.targetProperty))list.splice(i,1);
   }
  }
  function instantiate(container,index){
@@ -108,9 +132,77 @@ const originalV4=(()=>{
   }));
   return {instance,groups};
  }
+ // Postura de manejo en coordenadas del vehículo (frente -Z): altura y avance de
+ // la cadera; mano y pie derechos (el izquierdo se refleja en X).
+ const RIDE={
+  pulsar:{hip:[.96,.22],grip:[.32,.95,-.49],foot:[.22,.40,-.02]},
+  taypan:{hip:[.88,.22],grip:[.31,.93,-.45],foot:[.20,.37,-.08]},
+  "mototaxi-roja":{hip:[.86,-.28],grip:[.31,1.07,-.73],foot:[.17,.42,-.66]},
+  "canonera-abierta":{hip:[1.06,.74],grip:[.31,1.16,.45],foot:[.20,.46,.34]}
+ };
+ const RIG=["root","spine05","neck01",...["L","R"].flatMap(s=>["upperarm01.","lowerarm01.","wrist.","upperleg01.","lowerleg01.","foot."].map(n=>n+s))];
+ function standUp(p){
+  const q=p.v4;if(!q.rest)return;
+  for(const [node,rotation] of q.rest)node.rotationQuaternion.copyFrom(rotation);
+  q.rest=null;q.seat=null;
+ }
+ // Gira un hueso en el espacio del mundo conservando su posición.
+ function turnBone(node,rotation){
+  const at=node.getAbsolutePosition().clone(),spin=new B.Matrix();rotation.toRotationMatrix(spin);
+  const world=node.getWorldMatrix().multiply(B.Matrix.Translation(-at.x,-at.y,-at.z)).multiply(spin).multiply(B.Matrix.Translation(at.x,at.y,at.z));
+  const local=world.multiply(node.parent.getWorldMatrix().clone().invert()),result=new B.Quaternion();
+  local.decompose(new B.Vector3(),result,new B.Vector3());node.rotationQuaternion=result;
+ }
+ // Una sola pose fija por asiento: sin clip en bucle ni trabajo por cuadro.
+ function sit(p,v){
+  const spot=RIDE[v?.v4?.id];if(!p?.v4||!spot)return false;
+  const q=p.v4;
+  if(q.seat===v){p.root.position.copyFrom(q.seatPosition);return true;}
+  const all=p.root.getDescendants(false),bones={};
+  for(const name of RIG)bones[name]=all.find(n=>n.name.endsWith("_"+name)&&!n.name.endsWith("__"+name));
+  const idle=q.groups.get("Idle");
+  if(!idle||RIG.some(name=>!bones[name]))return false;
+  standUp(p);stopLoop(p);
+  idle.start(false,1,idle.from,idle.to);idle.pause();idle.goToFrame(idle.from);idle.stop();idle._v4Ready=false;
+  const refresh=()=>{v.root.computeWorldMatrix(true);p.root.computeWorldMatrix(true);for(const n of all)n.computeWorldMatrix?.(true);};
+  q.rest=RIG.map(name=>[bones[name],(bones[name].rotationQuaternion||B.Quaternion.FromEulerVector(bones[name].rotation)).clone()]);
+  for(const [node,rotation] of q.rest)node.rotationQuaternion=rotation.clone();
+  p.root.position.set(0,0,0);refresh();
+  const inverse=v.root.getWorldMatrix().clone().invert(),hip=B.Vector3.TransformCoordinates(bones.root.getAbsolutePosition(),inverse);
+  p.root.position.set(-hip.x,spot.hip[0]-hip.y,spot.hip[1]-hip.z);refresh();
+  q.seatPosition=p.root.position.clone();q.seat=v;
+  const world=(x,y,z)=>B.Vector3.TransformCoordinates(new B.Vector3(x,y,z),v.root.getWorldMatrix());
+  const direction=(x,y,z)=>B.Vector3.TransformNormal(new B.Vector3(x,y,z),v.root.getWorldMatrix()).normalize();
+  const at=name=>bones[name].getAbsolutePosition().clone(),length=(a,b)=>B.Vector3.Distance(at(a),at(b));
+  const aim=(name,child,target)=>{
+   const from=at(child).subtract(at(name)).normalize(),to=target.subtract(at(name)).normalize();
+   turnBone(bones[name],B.Quaternion.FromUnitVectorsToRef(from,to,new B.Quaternion()));refresh();
+  };
+  // Inclinar el torso lo justo para que las manos alcancen el manubrio.
+  const grip=side=>world(side*spot.grip[0],spot.grip[1]+.03,spot.grip[2]+.06);
+  const reach=(length("upperarm01.R","lowerarm01.R")+length("lowerarm01.R","wrist.R"))*.96;
+  let lean=0;
+  while(lean<.85&&(lean<.12||B.Vector3.Distance(at("upperarm01.R"),grip(1))>reach)){
+   turnBone(bones.spine05,B.Quaternion.RotationAxis(direction(1,0,0),-.06));refresh();lean+=.06;
+  }
+  turnBone(bones.neck01,B.Quaternion.RotationAxis(direction(1,0,0),lean*.75));refresh();
+  for(const [letter,side] of [["L",-1],["R",1]]){
+   for(const [upper,lower,end,target,bend] of [
+    ["upperarm01.","lowerarm01.","wrist.",grip(side),direction(side*.6,-1,.2)],
+    ["upperleg01.","lowerleg01.","foot.",world(side*spot.foot[0],spot.foot[1],spot.foot[2]),direction(side*.25,.5,-1)]]){
+    const a=upper+letter,b=lower+letter,c=end+letter,flat=new B.Quaternion();
+    bones[c].getWorldMatrix().decompose(new B.Vector3(),flat,new B.Vector3());
+    aim(a,b,limbIK(at(a),target,length(a,b),length(b,c),bend));
+    aim(b,c,target);
+    if(end==="foot."){const now=new B.Quaternion();bones[c].getWorldMatrix().decompose(new B.Vector3(),now,new B.Vector3());turnBone(bones[c],flat.multiply(B.Quaternion.Inverse(now)));refresh();}
+   }
+  }
+  return true;
+ }
  function setClip(p,name,repeat=true,speed=1){
   if(!p?.v4)return false;
   const group=p.v4.groups.get(name);if(!group)return false;
+  standUp(p);
   if(p.v4.active===name)return true;
   if(p.v4.playing)p.v4.playing.stop();
   p.v4.active=name;p.v4.playing=group;p.mode=name;
@@ -207,12 +299,13 @@ const originalV4=(()=>{
  }
  function restorePerson(p){
   if(!p?.v4)return false;
+  standUp(p);
   p.root.parent=null;p.root.rotation.set(0,0,0);
   p.visual.position.y=0;p.visual.rotation.x=p.visual.rotation.z=0;
   p.v4.active=null;setClip(p,"Idle");
   return true;
  }
- return Object.freeze({exists,spec,prepare,makePerson,makeCar,setClip,seekClip,stopLoop,animateWheels,restorePerson,
+ return Object.freeze({exists,spec,prepare,makePerson,makeCar,setClip,seekClip,stopLoop,sit,animateWheels,restorePerson,
   inspect(){return {enabled:exists(),people:people.size,vehicles:cars.size,legacyLoaded:0,
    originalWorldPreserved:true};}});
 })();

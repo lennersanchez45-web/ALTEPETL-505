@@ -14,7 +14,10 @@ technical44.activeCandidates12=installActiveCandidates12(scene);
  Object.defineProperty(window.Nicaragua,'diagnostics09',{value:diagnostics09});
  const diagPanel09=document.createElement('div');diagPanel09.className='setting';const diagTitle09=document.createElement('b');diagTitle09.textContent='Diagnóstico de rendimiento';const record09=document.createElement('button');record09.textContent='Medir 15 segundos';record09.onclick=()=>{if(!homeMode)pause(false);diagnostics09.start(15);toast('Medición iniciada. Jugá durante 15 segundos y después descargá el informe.');};const export09=document.createElement('button');export09.textContent='Descargar informe';export09.onclick=()=>{if(!diagnostics09.download())toast('Primero iniciá una medición.');};diagPanel09.append(diagTitle09,document.createElement('br'),record09,export09);($('optionsPanel')||$('settings').querySelector('.sheet')).append(diagPanel09);
  
-engine.runRenderLoop(()=>{try{const now=performance.now();diagnostics09.frame(now);const dt=Math.min(.5,(now-last)/1000);last=now;const moving=driving?current.root:player.root;
+engine.runRenderLoop(()=>{try{
+// El tiempo del cuadro (vsync), no el momento en que arranca el código: en un
+// teléfono ese arranque varía y el vehículo parece avanzar y retroceder.
+const now=document.timeline?.currentTime??performance.now();diagnostics09.frame(now);const dt=Math.max(0,Math.min(.5,(now-last)/1000));last=now;const moving=driving?current.root:player.root;
 if(renderRestore&&renderRestore.node===moving){moving.position.copyFrom(renderRestore.p);moving.rotation.copyFrom(renderRestore.r);}renderRestore=null;restoreVehiclePoses13(fleet,driving?current:null);
 const clockResult=frameClock.advance(dt,step=>{beginVehiclePoses13(fleet,driving?current:null);renderPrevious={node:moving,p:moving.position.clone(),r:moving.rotation.clone()};tick(step);stepFleet13((playing||homeMode)?step:0);endVehiclePoses13(fleet,driving?current:null);});accumulator=clockResult.alpha/60;
 updatePeople25(playing?Math.min(dt,.20):0);updateFleet(0);sound(dt);

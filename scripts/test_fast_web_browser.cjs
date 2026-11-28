@@ -115,11 +115,15 @@ const server=http.createServer((req,res)=>{
     const n=Nicaragua,v=n.fleet.find(v=>v.garage&&v.caponera);
     if(!v)return {found:false};
     n.inspectDrive40(v);
+    // Altura de la cadera sobre el vehículo: la postura se arma en el esqueleto.
+    const hip=n.player.root.getDescendants(false).find(b=>/(?<!_)_root$/.test(b.name));
+    hip?.computeWorldMatrix(true);
     return {found:true,mounted:n.driving,visible:n.player.root.isEnabled(),
-      attached:n.player.root.parent===v.root,seatHeight:n.player.root.position.y};
+      attached:n.player.root.parent===v.root,
+      seatHeight:hip?hip.getAbsolutePosition().y-v.root.getAbsolutePosition().y:0};
   });
   console.log("V4_CAPONERA_DIAGNOSTIC "+JSON.stringify(caponera));
-  assert(caponera.found&&caponera.mounted&&caponera.visible&&caponera.attached&&caponera.seatHeight>.5,
+  assert(caponera.found&&caponera.mounted&&caponera.visible&&caponera.attached&&caponera.seatHeight>.8&&caponera.seatHeight<1.3,
     "Mateo debe mostrarse sentado en la caponera al subir");
   console.log("V4_CAPONERA_OK "+JSON.stringify(caponera));
   // Validación estática extra: los paquetes humanos y animaciones viejos no viajan.
