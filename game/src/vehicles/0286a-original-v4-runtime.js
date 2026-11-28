@@ -85,6 +85,7 @@ const originalV4=(()=>{
     if(required.some(n=>!names.has(n))){container.dispose();throw Error("Animaciones V4 incompletas: "+v.id);}
     for(const g of container.animationGroups)g.stop();
     if(kind==="people")dropStillTracks(container.animationGroups);
+    else joinStillParts(container,required);
     targets.set(v.id,{container,info:v});
     await loadYield25();
    }
@@ -117,6 +118,41 @@ const originalV4=(()=>{
   for(const group of groups){
    const list=group.targetedAnimations||[];
    for(let i=list.length-1;i>=0;i--)if(still(list[i].target,list[i].animation.targetProperty))list.splice(i,1);
+  }
+ }
+ // Une las piezas de un vehículo que comparten material y se mueven juntas, para
+ // dibujarlas de una vez. Solo quedan sueltas las que mueven los clips que el
+ // juego usa (ruedas y dirección). Las puertas no se abren en el juego: si algún
+ // día se abren, hay que sumar sus clips "Mover_*" a esa lista.
+ function joinStillParts(container,usedClips){
+  if(!B.VertexData)return;
+  const moving=new Set();
+  for(const group of container.animationGroups)if(usedClips.includes(group.name))
+   for(const {target} of group.targetedAnimations||[])moving.add(target);
+  const world=node=>{if(node.parent)world(node.parent);return node.computeWorldMatrix(true);};
+  const batches=new Map();
+  for(const mesh of container.meshes){
+   if(!mesh.getTotalVertices?.()||!mesh.material||mesh.skeleton||mesh.morphTargetManager||moving.has(mesh)||
+     mesh.getChildren().length||mesh.subMeshes?.length!==1||mesh.material.needAlphaBlending?.())continue;
+   let anchor=mesh.parent;
+   while(anchor?.parent&&!moving.has(anchor))anchor=anchor.parent;
+   if(!anchor)continue;
+   const key=[anchor.uniqueId,mesh.material.uniqueId,mesh.sideOrientation,mesh.overrideMaterialSideOrientation,
+     mesh.getVerticesDataKinds().sort().join()].join("|");
+   let batch=batches.get(key);if(!batch)batches.set(key,batch={anchor,meshes:[]});
+   batch.meshes.push(mesh);
+  }
+  for(const {anchor,meshes} of batches.values()){
+   if(meshes.length<2)continue;
+   const toAnchor=world(anchor).clone().invert();
+   const parts=meshes.map(mesh=>B.VertexData.ExtractFromMesh(mesh,true,true).transform(world(mesh).multiply(toAnchor)));
+   const first=meshes[0],joined=new B.Mesh(anchor.name+"_"+first.material.name+"_unida",scene);
+   parts[0].merge(parts.slice(1),true).applyToMesh(joined);
+   joined.material=first.material;
+   joined.sideOrientation=first.sideOrientation;
+   joined.overrideMaterialSideOrientation=first.overrideMaterialSideOrientation;
+   scene.removeMesh(joined);joined.parent=anchor;container.meshes.push(joined);
+   for(const mesh of meshes){container.meshes.splice(container.meshes.indexOf(mesh),1);mesh.dispose(false,false);}
   }
  }
  function instantiate(container,index){
@@ -265,6 +301,9 @@ const originalV4=(()=>{
   const visual=new B.TransformNode("carroceria_v4",scene);visual.parent=root;
   visual.rotation.y=-Math.PI/2;
   for(const node of instance.rootNodes)node.parent=visual;
+  // Los añadidos del juego (luces, patrulla) usan los ejes del vehículo, con el
+  // frente en -Z; este soporte deshace el giro del modelo y sigue su suspensión.
+  const mount=new B.TransformNode("accesorios_v4_"+id,scene);mount.parent=visual;mount.rotation.y=Math.PI/2;
   for(const mesh of root.getChildMeshes()){mesh.isPickable=false;mesh.receiveShadows=true;}
   root.position.set(x,groundAt(x,z),z);root.rotation.y=heading;
   for(const mesh of root.getChildMeshes()){
@@ -278,7 +317,7 @@ const originalV4=(()=>{
   steering.parent=root;
   const meta={radius:info.radius,width,length,wheelbase,mass,seat:[0,1,0],
     steeringPivot:[0,1,0],hands:[.4,1,0]};
-  const v={name,id,root,visual,heading,meta,radius:info.radius,wheelbase,width,length,
+  const v={name,id,root,visual,mount,heading,meta,radius:info.radius,wheelbase,width,length,
     maxSpeed,bike,caponera:info.type==="caponera",bus:false,bicycle:false,parts:{steering,body:visual},traffic:false,garage:false,
     spin:0,phase:0,distance:0,profile:{runningMassKg:mass},
     v4:{id:name,info,groups,instance,roll:0,lastPosition:root.position.clone(),lastDirection:null}};
