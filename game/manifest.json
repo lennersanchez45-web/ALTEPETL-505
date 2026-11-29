@@ -1026,6 +1026,14 @@
       "sha256": "9e3ebeceb281b9094c92fc45dfec808847f32391d03bca7c9e8653f4c2fd3da6"
     },
     {
+      "path": "game/src/characters/0126b-people-routines.js",
+      "group": "characters",
+      "symbol": "updateRoutines25",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 16051,
+      "sha256": "850dfc562b299e8085d04175dec1ee1ddfacf95537066afc74d11ff585878c5f"
+    },
+    {
       "path": "game/src/characters/0127-actor-shot25.js",
       "group": "characters",
       "symbol": "actorShot25",

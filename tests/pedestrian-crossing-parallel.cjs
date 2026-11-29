@@ -27,6 +27,12 @@ check(bike(-12,37,-Math.PI/2,5),true,"Perpendicular car approaching");
 check(bike(12,37,-Math.PI/2,5),false,"Perpendicular car going away");
 check(bike(-12,60,-Math.PI/2,5),false,"Perpendicular wrong road");
 check(bike(0,35,0,3),false,"Not approaching a crossing",ped(0,10,25));
+// Peatón que camina de este a oeste: misma regla con los ejes intercambiados.
+const side=(x=29,z=0,goal=51)=>({path:{axis:"x"},root:{position:{x,z}},brain25:{goal,pace:1.2}});
+check(bike(35,0,Math.PI/2,3),true,"East-west walker, vehicle approaching",side());
+check(bike(37,-12,Math.PI,5),true,"East-west walker, crossing traffic",side());
+check(bike(37,12,Math.PI,5),false,"East-west walker, traffic going away",side());
+check(bike(-12,0,-Math.PI/2,5),false,"East-west walker ignores traffic far along its own sidewalk",side(29,8.5,51));
 // Predictive test at the boundary of the conflict envelope.
 const near=bike(0,35,0,3);
 for(let i=0;i<500;i++){
