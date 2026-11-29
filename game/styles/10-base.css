@@ -20,7 +20,7 @@
 #cityWanted{text-align:left!important;font-size:10px}#cityCurrency{font-size:11px!important}
 #hud #stamina29{left:122px!important;top:132px!important;bottom:auto!important;width:112px!important;height:3px!important}
 #hud #equipmentHUD{top:60px!important;right:18px!important;left:auto!important;bottom:auto!important;width:156px!important;max-width:156px!important;padding:8px 10px!important;background:#10202c88!important;text-align:right;border:0!important;font-size:11px!important}
-#reloadHUD,#fightCity,#padLegend32,#sessionTools{display:none!important}
+#fightCity,#padLegend32,#sessionTools{display:none!important}
 #equippedName{font-size:12px!important}#equippedAmmo{font-size:10px!important}
 #hud #dashboard{left:calc(50% - 85px)!important;bottom:14px!important;width:170px!important;min-width:0!important;top:auto!important;border:1px solid #ffffff20;background:#10202c9e!important;border-radius:12px!important;gap:10px!important}
 #hud #near{top:auto!important;bottom:26px!important;left:50%!important;transform:translateX(-50%);font-size:11px!important;padding:8px 12px!important;max-width:34vw;pointer-events:none;background:#10202c9e}

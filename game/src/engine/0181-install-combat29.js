@@ -2,7 +2,7 @@ function installCombat29(){
  const originalEquip=equipItem;
  equipItem=function(name){
   if(!itemDefinitions[name])return;
-  if(!city.state.owned?.[name]&&name!=='hands'){toast('Esta herramienta se consigue en la ferretería.');return;}
+  if(!city.state.owned?.[name]&&name!=='hands'){toast('Se consigue en la Ferretería El Camino.');return;}
   originalEquip(name);
  };
  const originalRefresh=refreshEquipmentUI;

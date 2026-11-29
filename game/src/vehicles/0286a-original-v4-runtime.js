@@ -13,9 +13,12 @@ const originalV4=(()=>{
   "mototaxi-roja":[1.42,2.45,1.83,440,15],"canonera-abierta":[1.42,2.52,1.83,460,15]
  };
  // Instancias humanas creadas. Las ocultas no deben seguir evaluando huesos.
- const actors=new Set();let animationSync=null;
+ const actors=new Set(),aiming=new Set();let animationSync=null;
  function startClip(p){const q=p.v4,g=q.playing;g.start(q.repeat,q.speed,g.from,g.to,false);q.suspended=false;}
  function syncAnimations(){
+  // Antes de animar, devolver los brazos que se movieron para apuntar.
+  for(const p of aiming){const q=p.v4;for(const [node,rotation] of q.aimRest)node.rotationQuaternion.copyFrom(rotation);q.aimRest=null;}
+  aiming.clear();
   for(const p of actors){
    const q=p.v4;if(!q.playing)continue;
    const visible=p.root.isEnabled();
@@ -282,6 +285,38 @@ const originalV4=(()=>{
   }
   return true;
  }
+ // Brazos apuntando: se aplica después de animar, hacia un punto del mundo.
+ const ARMS=["upperarm01.","lowerarm01.","wrist."];
+ function aimArms(p,direction,long){
+  const q=p?.v4;if(!q||q.rest||q.aimRest)return false;
+  if(!q.arms){
+   const all=p.root.getDescendants(false);q.arms={};
+   for(const side of ["L","R"])q.arms[side]=ARMS.map(name=>all.find(n=>n.name.endsWith("_"+name+side)&&!n.name.endsWith("__"+name+side)));
+  }
+  if(Object.values(q.arms).some(list=>list.some(n=>!n)))return false;
+  const nodes=[...q.arms.R.slice(0,2),...q.arms.L.slice(0,2)];
+  q.aimRest=nodes.map(n=>[n,(n.rotationQuaternion||B.Quaternion.FromEulerVector(n.rotation)).clone()]);
+  for(const [node,rotation] of q.aimRest)node.rotationQuaternion=rotation.clone();
+  aiming.add(p);
+  const refresh=()=>{p.root.computeWorldMatrix(true);for(const n of p.root.getDescendants(false))n.computeWorldMatrix?.(true);};
+  refresh();
+  const forward=direction.normalizeToNew(),right=B.Vector3.Cross(forward,B.Vector3.Up()).normalize(),down=new B.Vector3(0,-1,0);
+  const chest=q.arms.R[0].getAbsolutePosition().add(q.arms.L[0].getAbsolutePosition()).scale(.5);
+  // La mano que dispara queda frente al pecho; la otra la acompaña o sostiene el cañón.
+  const grip=chest.add(forward.scale(long?.24:.46)).add(right.scale(long?.09:.04)).add(down.scale(long?.10:.02));
+  const targets={R:grip,L:long?grip.add(forward.scale(.27)).add(right.scale(-.05)):grip.add(right.scale(-.05)).add(down.scale(.03))};
+  for(const side of ["R","L"]){
+   const [upper,lower,wrist]=q.arms[side],at=n=>n.getAbsolutePosition().clone();
+   const aim=(node,child,target)=>{
+    const from=at(child).subtract(at(node)).normalize(),to=target.subtract(at(node)).normalize();
+    turnBone(node,B.Quaternion.FromUnitVectorsToRef(from,to,new B.Quaternion()));refresh();
+   };
+   const bend=down.add(right.scale(side==="R"?.6:-.6)).normalize();
+   aim(upper,lower,limbIK(at(upper),targets[side],B.Vector3.Distance(at(upper),at(lower)),B.Vector3.Distance(at(lower),at(wrist)),bend));
+   aim(lower,wrist,targets[side]);
+  }
+  return true;
+ }
  function setClip(p,name,repeat=true,speed=1){
   if(!p?.v4)return false;
   const group=p.v4.groups.get(name);if(!group)return false;
@@ -397,7 +432,7 @@ const originalV4=(()=>{
   p.v4.active=null;setClip(p,"Idle");
   return true;
  }
- return Object.freeze({exists,spec,prepare,makePerson,makeCar,setClip,seekClip,stopLoop,sit,animateWheels,restorePerson,
+ return Object.freeze({exists,spec,prepare,makePerson,makeCar,aimArms,setClip,seekClip,stopLoop,sit,animateWheels,restorePerson,
   inspect(){return {enabled:exists(),people:people.size,vehicles:cars.size,legacyLoaded:0,
    originalWorldPreserved:true};}});
 })();

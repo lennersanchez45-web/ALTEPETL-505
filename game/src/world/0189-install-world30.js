@@ -1,7 +1,7 @@
 function installWorld30(){
  // Conservar mapa, tiendas y facciones de la ciudad original.
  const hardware=expansion29.shops.find(s=>s.type==='tools');
- if(hardware){hardware.name='Ferretería El Camino';hardware.goods=hardware.goods.filter(i=>i.type!=='weapon'||i.weapon==='shovel');}
+ if(hardware){hardware.name='Ferretería El Camino';hardware.goods=[...hardware.goods.filter(i=>i.type!=='weapon'||i.weapon==='shovel'),...GUN_GOODS31];}
  stage30.markers=[];installMap30();
  const newModels=['mototaxi-roja','canonera-abierta'];
  for(let i=0;i<newModels.length;i++){

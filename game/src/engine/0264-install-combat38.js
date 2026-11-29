@@ -20,7 +20,7 @@ function installCombat38(){
    const dir=V(-Math.sin(person.root.rotation.y),0,-Math.cos(person.root.rotation.y));
    cityHitActor(person.root.position,dir,false,1.25,25);
    stage38.hitEvents++;
-   startAudio();tone(100,40,.08,.07,'triangle');
+   if(typeof gunSound31==='function')gunSound31('body',person.root.position);
   }
   return true;
  };

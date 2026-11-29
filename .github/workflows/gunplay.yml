@@ -1,22 +1,22 @@
-name: Juego sin armas de fuego
+name: Disparos y daño
 on:
   pull_request:
     branches: [main]
     paths:
       - 'game/src/**'
-      - 'tests/melee-only-no-firearms.cjs'
-      - '.github/workflows/melee-only.yml'
+      - 'tests/gunplay.cjs'
+      - '.github/workflows/gunplay.yml'
   push:
     branches: [main]
     paths:
       - 'game/src/**'
-      - 'tests/melee-only-no-firearms.cjs'
-      - '.github/workflows/melee-only.yml'
+      - 'tests/gunplay.cjs'
+      - '.github/workflows/gunplay.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  equipment:
+  gunplay:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -26,4 +26,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node tests/melee-only-no-firearms.cjs
+      - run: node tests/gunplay.cjs

@@ -15,6 +15,8 @@ function clearPedestriansV4(v){
   for(const direction of side<0?[-1,1]:[1,-1]){
    const out=direction*(width+.1),x=state.x+c*out+s*front,z=state.z-s*out+c*front;
    if(blocked(x,z,.25,v,false))continue;
+   if(typeof runOver31==='function')runOver31(v,q,Math.abs(state.speed));
+   if(q.downUntil)break;
    p.x=x;p.z=z;q.fleeUntil=gameplayTime+5;break;
   }
  }
@@ -263,6 +265,9 @@ function driveTrafficV4(v,dt,hero){
  const pace=.9+((v.id*7)%11)/50;
  let cruise=(v.bike?6.4:v.caponera?4.3:5.8)*pace;
  if(v.turnV4)cruise=Math.min(cruise,v.bike?3.4:v.caponera?2.6:3);
+ // Un vehículo averiado o con el conductor herido se detiene; si le disparan, huye.
+ const now=typeof gameplayTime==='number'?gameplayTime:0,halted=!!v.wrecked31||v.stalled31>now;
+ if(halted)cruise=0;else if(v.panic31>now)cruise*=1.45;
  const obstacle=trafficObstacleV4(v,hero);
  if(obstacle.gap<Infinity)limit=Math.min(limit,obstacle.gap<=obstacle.margin?0:trafficBrakeV4(obstacle.gap-obstacle.margin,obstacle.speed));
  const target=Math.min(cruise,limit),accel=v.bike?2.4:v.caponera?1.3:1.7;
@@ -297,10 +302,10 @@ function driveTrafficV4(v,dt,hero){
   const dx=pos.x-held.x,dz=pos.z-held.z;
   if(Math.hypot(dx,dz)>9.5+v.length*.5&&-Math.sin(v.heading)*dx-Math.cos(v.heading)*dz>0)v.commitV4=null;
  }
- v.waitV4=v.trafficSpeed<.15?(v.waitV4||0)+dt:0;
+ v.waitV4=v.trafficSpeed<.15&&!halted?(v.waitV4||0)+dt:0;
  pos.y=roadSurface50(pos.x,pos.z,!!v.overpass50);
  // Un atasco sin salida se recicla, pero solo lejos del jugador.
- v.stuckV4=v.trafficSpeed<.15&&!obstacle.person&&line===Infinity?(v.stuckV4||0)+dt:0;
+ v.stuckV4=v.trafficSpeed<.15&&!halted&&!obstacle.person&&line===Infinity?(v.stuckV4||0)+dt:0;
  if(v.streamV4&&(v.stuckV4>20||v.waitV4>75)&&Math.hypot(pos.x-hero.x,pos.z-hero.z)>60){v.streamV4NeedsPlace=true;v.stuckV4=0;}
  v.root.rotation.y=v.heading;
  const turned=Math.atan2(Math.sin(v.heading-before),Math.cos(v.heading-before));
