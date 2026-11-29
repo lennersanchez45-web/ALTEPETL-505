@@ -84,8 +84,9 @@ const originalV4=(()=>{
     const required=kind==="people"?["Idle","Walk","Run","Punch_L","Punch_R"]:["Direccion_Izquierda","Direccion_Derecha",...v.wheels.map(w=>"Rodar_"+w)];
     if(required.some(n=>!names.has(n))){container.dispose();throw Error("Animaciones V4 incompletas: "+v.id);}
     for(const g of container.animationGroups)g.stop();
-    if(kind==="people")dropStillTracks(container.animationGroups);
+    if(kind==="people"){dropStillTracks(container.animationGroups);shareSkeleton(container);}
     else joinStillParts(container,required);
+    shareImages(container);
     targets.set(v.id,{container,info:v});
     await loadYield25();
    }
@@ -95,6 +96,23 @@ const originalV4=(()=>{
    for(const p of targets.values())p.container.dispose();
    targets.clear();
    throw error;
+  }
+ }
+ // Varios modelos repiten la misma imagen byte por byte (pelo, ojos, tela,
+ // piel). Cada copia ocupaba memoria de video aparte: ahora comparten una.
+ const sharedImages=new Map();
+ function shareImages(container){
+  for(const texture of container.textures||[]){
+   const own=texture.getInternalTexture?.(),data=own?._buffer;
+   if(!own?.isReady||!ArrayBuffer.isView(data))continue;
+   // Mismos bytes y mismo modo de carga; si algo difiere, queda aparte.
+   const key=[data.byteLength,own.width,own.height,own.samplingMode,own.invertY,own.generateMipMaps,own._useSRGBBuffer].join();
+   let list=sharedImages.get(key);if(!list)sharedImages.set(key,list=[]);
+   // Se descartan las copias de un contenedor ya liberado.
+   const twin=list.find(other=>other===own||other._references>0&&other._buffer.byteLength===data.byteLength&&
+     data.every((byte,i)=>byte===other._buffer[i]));
+   if(!twin)list.push(own);
+   else if(twin!==own){twin.incrementReferences();texture.releaseInternalTexture();texture._texture=twin;}
   }
  }
  // Los GLB traen una pista por cada posición, giro y escala de cada hueso,
@@ -118,6 +136,35 @@ const originalV4=(()=>{
   for(const group of groups){
    const list=group.targetedAnimations||[];
    for(let i=list.length-1;i>=0;i--)if(still(list[i].target,list[i].animation.targetProperty))list.splice(i,1);
+  }
+ }
+ // Cada pieza de un personaje (cuerpo, pelo, ojos, ropa…) trae su propia copia
+ // del esqueleto, calculada aparte en cada cuadro. Las copias solo difieren en
+ // la escala y el origen de los vértices: se pasa ese ajuste a los vértices y
+ // todas las piezas usan el esqueleto del cuerpo.
+ function shareSkeleton(container){
+  const parts=(container.meshes||[]).filter(mesh=>mesh.skeleton&&mesh.getTotalVertices?.());
+  if(parts.length<2)return;
+  const body=parts.reduce((a,b)=>b.getTotalVertices()>a.getTotalVertices()?b:a),shared=body.skeleton;
+  const bind=bone=>bone.getAbsoluteInverseBindMatrix?.();
+  for(const mesh of parts){
+   const own=mesh.skeleton;
+   if(own===shared||mesh.morphTargetManager||mesh.geometry?.meshes?.length!==1||own.bones.length!==shared.bones.length||
+     !own.bones.every((bone,i)=>bind(bone)&&bone.getTransformNode()===shared.bones[i].getTransformNode()))continue;
+   const adjust=i=>bind(own.bones[i]).multiply(bind(shared.bones[i]).clone().invert());
+   const fit=adjust(0),m=fit.m;
+   // Solo escala uniforme y traslado: así normales y tangentes no cambian.
+   const simple=m[0]>0&&Math.abs(m[0]-m[5])<1e-4&&Math.abs(m[0]-m[10])<1e-4&&[1,2,4,6,8,9].every(k=>Math.abs(m[k])<1e-4);
+   if(!simple||!own.bones.every((_,i)=>adjust(i).m.every((value,k)=>Math.abs(value-m[k])<1e-4)))continue;
+   const source=mesh.getVerticesData(B.VertexBuffer.PositionKind),positions=new Float32Array(source.length);
+   for(let k=0;k<source.length;k+=3){
+    positions[k]=source[k]*m[0]+m[12];positions[k+1]=source[k+1]*m[5]+m[13];positions[k+2]=source[k+2]*m[10]+m[14];
+   }
+   mesh.setVerticesData(B.VertexBuffer.PositionKind,positions,false);
+   mesh.skeleton=shared;
+  }
+  for(const skeleton of container.skeletons.slice())if(!container.meshes.some(mesh=>mesh.skeleton===skeleton)){
+   container.skeletons.splice(container.skeletons.indexOf(skeleton),1);skeleton.dispose();
   }
  }
  // Une las piezas de un vehículo que comparten material y se mueven juntas, para
@@ -270,6 +317,12 @@ const originalV4=(()=>{
   visual.rotation.y=Math.PI;
   for(const node of instance.rootNodes)node.parent=visual;
   const nearMeshes=root.getChildMeshes();
+  // La caja del cuerpo cubre todas las piezas, también al sentarse o agacharse.
+  const skinned=nearMeshes.filter(mesh=>mesh.skeleton&&mesh.getTotalVertices?.());
+  const body=skinned.reduce((a,b)=>!a||b.getTotalVertices()>a.getTotalVertices()?b:a,null);
+  const box=body?.getBoundingInfo?.().boundingBox;
+  if(box)for(const mesh of skinned)if(mesh!==body&&mesh.skeleton===body.skeleton)
+   mesh.setBoundingInfo(new B.BoundingInfo(box.minimum.clone(),box.maximum.clone(),mesh.getWorldMatrix()));
   for(const mesh of nearMeshes){
    mesh.isPickable=false;mesh.receiveShadows=true;
    if(/eyes|eyebrows|tira_/i.test(mesh.name))cullDetail(mesh,18);
