@@ -33,7 +33,7 @@ function overpassLayer50(v,x,z,heading){
  const ew=Math.abs(z-overpass50.z)<overpass50.pedWidth57&&Math.abs(x-overpass50.x)<overpass50.pedHalf57;
  if(!overpass50.installed||(!ns&&!ew)){v.overpass50=false;return false;}
  if(v.traffic){
-  v.overpass50=v.route?.axis==='z'&&!v.turn29;
+  v.overpass50=v.route?.axis==='z'&&!v.turn29&&!v.turnV4;
   return v.overpass50;
  }
  if(v.overpass50===true)return true;

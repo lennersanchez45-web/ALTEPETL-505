@@ -3,26 +3,6 @@ function trafficLaneV4(axis,center,direction){
  return center+(axis==='z'?-direction:direction)*2.8;
 }
 
-// Velocidad máxima para detenerse antes de un semáforo en amarillo o rojo.
-function signalLimitV4(v){
- const {axis,lane,target}=v.route,center=lane-trafficLaneV4(axis,0,target);
- const coord=axis==='x'?v.root.position.x:v.root.position.z;
- let limit=Infinity;
- for(const c of [-111,-37,37,111]){
-  // 8,5 m antes del centro del cruce, medidos desde el frente.
-  const gap=(c-coord)*target-v.length*.5-8.5;
-  if(gap<-.6||gap>12)continue;
-  // El paso a desnivel no se cruza a nivel.
-  if(typeof overpass50!=='undefined'&&overpass50.installed&&
-   (axis==='z'&&center===37&&c===-37||axis==='x'&&center===-37&&c===37))continue;
-  const phase=trafficPhase28(axis,c,center);
-  // En amarillo, quien ya está encima de la línea termina de cruzar.
-  if(phase==='green'||phase==='yellow'&&gap<2)continue;
-  limit=Math.min(limit,gap<.15?0:gap*1.2);
- }
- return limit;
-}
-
 // El vehículo del jugador ya no atraviesa a los peatones: se apartan.
 function clearPedestriansV4(v){
  if(Math.abs(state.speed)<.3)return;
@@ -76,9 +56,13 @@ function streamTrafficV4(dt){
    const lane=trafficLaneV4(route.axis,route.center,dir);
    // Solo reaparecer a 65-113 m; no materializar autos delante de la cámara.
    const step=67+(i%6)*9+(j%3)*5;
-   const along=(route.axis==='z'?hero.z:hero.x)+dir*step;
+   // Aparece viniendo hacia el jugador: así cruza la zona en vez de irse enseguida.
+   const along=(route.axis==='z'?hero.z:hero.x)-dir*step;
    const x=route.axis==='x'?along:lane,z=route.axis==='z'?along:lane;
    const angle=route.axis==='x'?(dir>0?-Math.PI/2:Math.PI/2):(dir>0?Math.PI:0);
+   // Dentro del tramo de la calle y fuera de los cruces.
+   const range=roadRangeV4(route.axis,route.center);
+   if(along<range[0]+12||along>range[1]-12||roads.some(c=>Math.abs(along-c)<15))continue;
    if(!inWorld(x,z)||blocked(x,z,v.width*.53,v,true))continue;
    // No aparecer con un obstáculo justo delante.
    if(blocked(x-Math.sin(angle)*8,z-Math.cos(angle)*8,v.width*.5,v,true))continue;
@@ -87,7 +71,7 @@ function streamTrafficV4(dt){
    if(pool.some(other=>other!==v&&Math.hypot(other.root.position.x-x,other.root.position.z-z)<8))continue;
    v.root.position.set(x,roadSurface50(x,z,false),z);
    v.root.rotation.set(0,angle,0);
-   v.heading=angle;v.trafficSpeed=0;v.stuckV4=0;v.route={axis:route.axis,lane,min:-410,max:530,target:dir};
+   v.heading=angle;v.trafficSpeed=0;resetDriverV4(v);v.route={axis:route.axis,lane,min:range[0],max:range[1],target:dir};
    v.traffic=true;v.retired28=false;v.streamV4NeedsPlace=false;
    v.visibleRender49=undefined;
    found=true;
@@ -103,6 +87,227 @@ function streamTrafficV4(dt){
  traffic23.cars=pool.filter(v=>v.traffic);
 }
 
+// Calles reales: tramo transitable de cada una, para dar la vuelta al final.
+function roadRangeV4(axis,center){
+ if(center===37)return axis==='x'?[-382,389]:[-249,500];
+ return [-249,249];
+}
+const trafficForwardV4=(axis,dir)=>axis==='x'?[dir,0]:[0,dir];
+const trafficAngleV4=(fx,fz)=>Math.atan2(-fx,-fz);
+function bezierV4(p,t){
+ const u=1-t,w=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];
+ return [0,1].map(i=>w[0]*p[0][i]+w[1]*p[1][i]+w[2]*p[2][i]+w[3]*p[3][i]);
+}
+// Curva medida en 24 tramos para recorrerla a velocidad uniforme.
+function trafficPathV4(points,next){
+ const samples=[points[0]],arc=[0];
+ for(let i=1;i<=24;i++){
+  const q=bezierV4(points,i/24),last=samples[i-1];
+  samples.push(q);arc.push(arc[i-1]+Math.hypot(q[0]-last[0],q[1]-last[1]));
+ }
+ return {samples,arc,length:arc[24],next,done:0};
+}
+function trafficPointV4(path,distance){
+ const d=Math.max(0,Math.min(path.length,distance));
+ let i=1;while(i<24&&path.arc[i]<d)i++;
+ const a=path.samples[i-1],b=path.samples[i],span=path.arc[i]-path.arc[i-1]||1,t=(d-path.arc[i-1])/span;
+ const length=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+ return {x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,fx:(b[0]-a[0])/length,fz:(b[1]-a[1])/length};
+}
+// Punto del recorrido previsto a cierta distancia: la curva en marcha o la recta.
+function trafficAheadV4(v,distance){
+ const path=v.turnV4,pos=v.root.position;
+ if(!path)return {x:pos.x-Math.sin(v.heading)*distance,z:pos.z-Math.cos(v.heading)*distance};
+ const along=path.done+distance,q=trafficPointV4(path,along),extra=Math.max(0,along-path.length);
+ return {x:q.x+q.fx*extra,z:q.z+q.fz*extra};
+}
+
+// Lo primero que ocupa el recorrido: vehículos y personas del mismo nivel.
+function trafficObstacleV4(v,hero){
+ const pos=v.root.position,half=v.length*.5,reach=half+6+v.trafficSpeed*2.2;
+ const near=(p,extra)=>Math.abs((p.y||0)-(pos.y||0))<2.8&&Math.hypot(p.x-pos.x,p.z-pos.z)<reach+extra;
+ const cars=fleet.filter(o=>o!==v&&!o.retired28&&!(o.garage&&o!==current)&&(o.traffic||o.root.isEnabled())&&near(o.root.position,o.length));
+ const people=pedestrians.filter(p=>!p.trafficRider26&&p.root?.isEnabled?.()&&near(p.root.position,2)).map(p=>p.root.position);
+ if(!driving&&near(hero,2))people.push(hero);
+ // Qué ocupa un punto del recorrido.
+ const at=s=>{
+  const q=trafficAheadV4(v,s),gap=Math.max(0,s-half);
+  for(const p of people)if(Math.hypot(p.x-q.x,p.z-q.z)<v.width*.5+.55)return {gap,speed:0,margin:1,person:true};
+  for(const o of cars){
+   const dx=q.x-o.root.position.x,dz=q.z-o.root.position.z,c=Math.cos(o.heading),n=Math.sin(o.heading);
+   // Solo cuenta lo que está delante: un vehículo detrás no debe frenar a este.
+   const ahead=(o.root.position.x-pos.x)*-Math.sin(v.heading)+(o.root.position.z-pos.z)*-Math.cos(v.heading);
+   if(ahead<=0||Math.abs(c*dx-n*dz)>o.width*.5+v.width*.5+.15||Math.abs(n*dx+c*dz)>o.length*.5+.2)continue;
+   const speed=o===current&&driving?state.speed:o.traffic?o.trafficSpeed||0:0;
+   return {gap,speed:Math.max(0,speed*Math.cos(o.heading-v.heading)),margin:1.1,person:false};
+  }
+ };
+ const first=Math.max(0,half-.4);
+ if(cars.length||people.length)for(let s=first;s<=reach;s+=.4){
+  let found=at(s);if(!found)continue;
+  // Afinar la distancia para que el frenado no avance a saltos.
+  for(let low=Math.max(first,s-.4),high=s,i=0;i<4;i++){
+   const middle=(low+high)/2,nearer=at(middle);
+   if(nearer){found=nearer;high=middle;}else low=middle;
+  }
+  return found;
+ }
+ return {gap:Infinity,speed:0,margin:0,person:false};
+}
+
+// Dos recorridos se cruzan si vienen de calles distintas, o si de frente
+// alguno dobla a la izquierda. En fila por el mismo carril no hay conflicto.
+function trafficConflictV4(a,b){
+ if(a.axis!==b.axis)return true;
+ return a.dir!==b.dir&&(a.move==='left'||b.move==='left');
+}
+
+// Al acercarse a un cruce el conductor decide si sigue o dobla.
+function planTurnV4(v,c,center,key){
+ const {axis,target}=v.route,other=axis==='x'?'z':'x';
+ v.turnCountV4=(v.turnCountV4||0)+1;
+ const noise=Math.sin((v.id+1)*12.9898+v.turnCountV4*78.233+c*.37+center*.11)*43758.5453;
+ const choice=noise-Math.floor(noise);
+ const plan={key,from:axis+target,move:'straight',path:null};
+ // El paso a desnivel no tiene giros.
+ const bridge=axis==='z'&&center===37&&c===-37||axis==='x'&&center===-37&&c===37;
+ if(bridge||v.route.min===undefined||choice<.55)return plan;
+ const move=choice<.8?'right':'left';
+ const [fx,fz]=trafficForwardV4(axis,target),[gx,gz]=move==='right'?[-fz,fx]:[fz,-fx];
+ const dir=gx+gz,[min,max]=roadRangeV4(other,c),exit=center+dir*30;
+ if(exit<min||exit>max)return plan;
+ const entry=9,lane=trafficLaneV4(other,c,dir),own=v.route.lane;
+ const start=c-target*entry,end=center+dir*entry;
+ const p0=axis==='x'?[start,own]:[own,start],p3=other==='x'?[end,lane]:[lane,end];
+ const corner=axis==='x'?[lane,own]:[own,lane];
+ const k0=.55*Math.hypot(corner[0]-p0[0],corner[1]-p0[1]),k3=.55*Math.hypot(p3[0]-corner[0],p3[1]-corner[1]);
+ const path=trafficPathV4([p0,[p0[0]+fx*k0,p0[1]+fz*k0],[p3[0]-gx*k3,p3[1]-gz*k3],p3],
+  {axis:other,lane,target:dir,min,max});
+ for(let i=2;i<=24;i+=2)if(blocked(path.samples[i][0],path.samples[i][1],v.width*.45,v,false))return plan;
+ return {...plan,move,path,entry};
+}
+
+// Velocidad con la que todavía se puede frenar suave hasta un punto.
+// El frenado afloja al final, sin tirón al detenerse.
+const trafficBrakeV4=(gap,speed=0)=>Math.sqrt((speed+1)**2+2*2.4*Math.max(0,gap))-1;
+
+// Semáforo y paso por el cruce: distancia libre hasta la línea de alto.
+function trafficCrossingV4(v){
+ const {axis,lane,target}=v.route,center=lane-trafficLaneV4(axis,0,target);
+ const coord=axis==='x'?v.root.position.x:v.root.position.z;
+ const result={gap:Infinity,limit:Infinity};
+ let next=null,distance=Infinity;
+ for(const c of [-111,-37,37,111]){
+  const d=(c-coord)*target;
+  if(d>-1&&d<distance){distance=d;next=c;}
+ }
+ if(next===null||distance>34)return result;
+ const road=Math.round(center),key=axis==='x'?next+','+road:road+','+next;
+ // El paso a desnivel no se cruza a nivel.
+ if(typeof overpass50!=='undefined'&&overpass50.installed&&
+  (axis==='z'&&road===37&&next===-37||axis==='x'&&road===-37&&next===37))return result;
+ // La decisión vale para una sola pasada: cruce, calle y sentido.
+ if(v.planV4?.key!==key||v.planV4.from!==axis+target)v.planV4=planTurnV4(v,next,road,key);
+ const plan=v.planV4,turnSpeed=v.bike?3.4:v.caponera?2.6:3;
+ if(plan.path)result.limit=trafficBrakeV4(distance-plan.entry,turnSpeed);
+ // 8,5 m antes del centro del cruce, medidos desde el frente.
+ const gap=distance-v.length*.5-8.5;
+ if(v.commitV4?.key!==key&&gap>-.6){
+  const phase=trafficPhase28(axis,next,road);
+  // En amarillo, quien ya no puede frenar suave termina de cruzar.
+  const signal=phase==='green'||phase==='yellow'&&gap<Math.max(2,v.trafficSpeed*v.trafficSpeed/6);
+  const want={key,x:axis==='x'?next:road,z:axis==='x'?road:next,axis,dir:target,move:plan.move};
+  const holders=fleet.filter(o=>o!==v&&o.traffic&&!o.retired28&&o.commitV4?.key===key&&trafficConflictV4(want,o.commitV4));
+  // Si quienes ocupan el cruce están trabados, tras una espera larga se pasa con cuidado.
+  const free=!holders.length||v.waitV4>10&&holders.every(o=>o.trafficSpeed<.1);
+  const braking=v.trafficSpeed*v.trafficSpeed/4.8+1.2;
+  if(signal&&free&&gap<=braking)v.commitV4=want;
+  else if(!signal||!free)result.gap=Math.max(0,gap);
+ }
+ if(plan.path&&v.commitV4?.key===key&&distance<=plan.entry){
+  v.turnV4=plan.path;v.turnV4.done=Math.max(0,plan.entry-distance);
+ }
+ return result;
+}
+
+// Donde la calle termina, dar la vuelta hacia el otro carril.
+function trafficDeadEndV4(v){
+ const {axis,lane,target,min}=v.route;
+ if(min===undefined)return Infinity;
+ const center=Math.round(lane-trafficLaneV4(axis,0,target)),range=roadRangeV4(axis,center);
+ const pos=v.root.position,coord=axis==='x'?pos.x:pos.z,left=((target>0?range[1]:range[0])-coord)*target;
+ const start=v.length*.5+6;
+ if(left<=start){
+  const [fx,fz]=trafficForwardV4(axis,target),other=trafficLaneV4(axis,center,-target);
+  const p0=axis==='x'?[coord,lane]:[lane,coord],p3=axis==='x'?[coord,other]:[other,coord];
+  v.turnV4=trafficPathV4([p0,[p0[0]+fx*6.5,p0[1]+fz*6.5],[p3[0]+fx*6.5,p3[1]+fz*6.5],p3],
+   {axis,lane:other,target:-target,min:range[0],max:range[1]});
+ }
+ return trafficBrakeV4(left-start,2.2);
+}
+
+function resetDriverV4(v){v.turnV4=null;v.planV4=null;v.commitV4=null;v.waitV4=0;v.stuckV4=0;}
+
+function driveTrafficV4(v,dt,hero){
+ const pos=v.root.position;
+ // En la avenida norte-sur el tráfico sube por el paso a desnivel.
+ if(typeof overpassLayer50==='function')overpassLayer50(v,pos.x,pos.z,v.heading);
+ let limit=Infinity,line=Infinity;
+ if(!v.turnV4){
+  const crossing=trafficCrossingV4(v);
+  line=crossing.gap;
+  limit=Math.min(crossing.limit,line<Infinity?trafficBrakeV4(line-.1):Infinity);
+  if(!v.turnV4)limit=Math.min(limit,trafficDeadEndV4(v));
+ }
+ // Cada conductor tiene su propio ritmo.
+ const pace=.9+((v.id*7)%11)/50;
+ let cruise=(v.bike?6.4:v.caponera?4.3:5.8)*pace;
+ if(v.turnV4)cruise=Math.min(cruise,v.bike?3.4:v.caponera?2.6:3);
+ const obstacle=trafficObstacleV4(v,hero);
+ if(obstacle.gap<Infinity)limit=Math.min(limit,obstacle.gap<=obstacle.margin?0:trafficBrakeV4(obstacle.gap-obstacle.margin,obstacle.speed));
+ const target=Math.min(cruise,limit),accel=v.bike?2.4:v.caponera?1.3:1.7;
+ v.trafficSpeed=target<v.trafficSpeed?Math.max(target,v.trafficSpeed-7*dt):Math.min(target,v.trafficSpeed+accel*dt);
+ // Nunca avanzar sobre lo que está delante ni pasar la línea de alto.
+ const room=Math.max(0,Math.min(obstacle.gap-(obstacle.person?.6:.35),line+.15));
+ if(room<=0)v.trafficSpeed=0;
+ const step=Math.min(v.trafficSpeed*dt,room),before=v.heading,path=v.turnV4,route=v.route;
+ let nx,nz,heading;
+ if(path){
+  const q=trafficPointV4(path,path.done+step);
+  nx=q.x;nz=q.z;heading=trafficAngleV4(q.fx,q.fz);
+ }else{
+  const [fx,fz]=trafficForwardV4(route.axis,route.target),angle=trafficAngleV4(fx,fz);
+  const turn=Math.atan2(Math.sin(angle-v.heading),Math.cos(angle-v.heading));
+  heading=v.heading+clamp(turn,-dt*2,dt*2);
+  // Avanza por la calle y vuelve con suavidad al centro de su carril.
+  const side=Math.min(1,step*.35);
+  nx=route.axis==='x'?pos.x+fx*step:pos.x+(route.lane-pos.x)*side;
+  nz=route.axis==='z'?pos.z+fz*step:pos.z+(route.lane-pos.z)*side;
+ }
+ if(step>0&&(!inWorld(nx,nz)||blocked(nx,nz,v.width*.45,v,true)))v.trafficSpeed=0;
+ else{
+  pos.x=nx;pos.z=nz;v.heading=heading;
+  if(path){
+   path.done+=step;
+   if(path.done>=path.length-.01){v.route=path.next;v.turnV4=null;v.planV4=null;}
+  }
+ }
+ const held=v.commitV4;
+ if(held){
+  const dx=pos.x-held.x,dz=pos.z-held.z;
+  if(Math.hypot(dx,dz)>9.5+v.length*.5&&-Math.sin(v.heading)*dx-Math.cos(v.heading)*dz>0)v.commitV4=null;
+ }
+ v.waitV4=v.trafficSpeed<.15?(v.waitV4||0)+dt:0;
+ pos.y=roadSurface50(pos.x,pos.z,!!v.overpass50);
+ // Un atasco sin salida se recicla, pero solo lejos del jugador.
+ v.stuckV4=v.trafficSpeed<.15&&!obstacle.person&&line===Infinity?(v.stuckV4||0)+dt:0;
+ if(v.streamV4&&(v.stuckV4>20||v.waitV4>75)&&Math.hypot(pos.x-hero.x,pos.z-hero.z)>60){v.streamV4NeedsPlace=true;v.stuckV4=0;}
+ v.root.rotation.y=v.heading;
+ const turned=Math.atan2(Math.sin(v.heading-before),Math.cos(v.heading-before));
+ const steer=step>.001?clamp(Math.atan((v.wheelbase||v.length*.6)*turned/step),-.5,.5):0;
+ originalV4.animateWheels(v,v.trafficSpeed,steer,dt);
+}
+
 function stepFleet13(dt){
  if(driving&&current)clearPedestriansV4(current);
  updateTrafficSignals23(dt);
@@ -110,41 +315,7 @@ function stepFleet13(dt){
  streamTrafficV4(dt);
  const hero=driving?current.root.position:player.root.position;
  for(const v of fleet){
-  if(!v.traffic||v.retired28||v===current&&driving||v.garage)continue;
-  const route=v.route;
-  if(!route)continue;
-  const pos=v.root.position;
-  const angle=route.axis==='x'?(route.target>0?-Math.PI/2:Math.PI/2):(route.target>0?Math.PI:0);
-  const turn=Math.atan2(Math.sin(angle-v.heading),Math.cos(angle-v.heading));
-  v.heading+=clamp(turn,-dt*2,dt*2);
-  const dx=-Math.sin(v.heading),dz=-Math.cos(v.heading);
-  const aheadX=pos.x+dx*(v.length*.5+1.4),aheadZ=pos.z+dz*(v.length*.5+1.4);
-  const clear=inWorld(aheadX,aheadZ)&&!blocked(aheadX,aheadZ,v.width*.5,v,true);
-  const nearby=pedestrians.some(p=>{
-   if(!p.root?.isEnabled?.())return false;
-   return Math.hypot(p.root.position.x-aheadX,p.root.position.z-aheadZ)<1.6;
-  });
-  // El jugador a pie también detiene al tráfico.
-  const px=hero.x-pos.x,pz=hero.z-pos.z,front=px*dx+pz*dz;
-  const onFoot=!driving&&front>0&&front<v.length*.5+2.4&&Math.abs(px*dz-pz*dx)<v.width*.5+.55;
-  // Solo cuenta lo que está delante: un vehículo detrás no debe frenar a este.
-  const occupied=fleet.some(other=>other!==v&&other.root.isEnabled()&&
-   (other.root.position.x-pos.x)*dx+(other.root.position.z-pos.z)*dz>0&&
-   Math.hypot(other.root.position.x-aheadX,other.root.position.z-aheadZ)<(v.length+other.length)*.5);
-  const safe=clear&&!nearby&&!onFoot&&!occupied&&Math.abs(turn)<.3;
-  const signal=signalLimitV4(v);
-  const target=safe?Math.min(v.bike?5.5:v.caponera?3.6:4.8,signal):0;
-  v.trafficSpeed+=(target-v.trafficSpeed)*(1-Math.exp(-dt*(target<v.trafficSpeed?10:2.2)));
-  const nx=pos.x+dx*v.trafficSpeed*dt,nz=pos.z+dz*v.trafficSpeed*dt;
-  if(onFoot)v.trafficSpeed=0;
-  if(!onFoot&&inWorld(nx,nz)&&!blocked(nx,nz,v.width*.45,v,true)){
-   pos.x=nx;pos.z=nz;
-  }else v.trafficSpeed=0;
-  pos.y=roadSurface50(pos.x,pos.z,!!v.overpass50);
-  // Un atasco sin salida se recicla, pero solo lejos del jugador.
-  v.stuckV4=v.trafficSpeed<.15&&!nearby&&!onFoot&&signal>=1?(v.stuckV4||0)+dt:0;
-  if(v.streamV4&&v.stuckV4>30&&Math.hypot(pos.x-hero.x,pos.z-hero.z)>60){v.streamV4NeedsPlace=true;v.stuckV4=0;}
-  v.root.rotation.y=v.heading;
-  originalV4.animateWheels(v,v.trafficSpeed,turn,dt);
+  if(!v.traffic||v.retired28||v===current&&driving||v.garage){if(v.commitV4||v.turnV4)resetDriverV4(v);continue;}
+  if(v.route)driveTrafficV4(v,dt,hero);
  }
 }

@@ -47,6 +47,47 @@ function context(fleet,hero){
   assert(front()<4,"Debe cruzar en verde: "+front());
  }
 }
+{ // Sigue al de adelante sin tocarlo y frena suave hasta detenerse.
+ const rear=car(0,0,0),front=car(1,0,22);front.traffic=false;front.streamV4=false;
+ const ctx=context([rear,front],[50,0]);let previous=0,hardest=0;
+ for(let i=0;i<600;i++){ctx.stepFleet13(1/60);hardest=Math.max(hardest,(previous-rear.trafficSpeed)*60);previous=rear.trafficSpeed;}
+ const gap=front.root.position.z-rear.root.position.z-rear.length;
+ assert(gap>.3&&gap<2.5,"Distancia final: "+gap);assert(hardest<5,"Frenazo: "+hardest);assert(rear.trafficSpeed<.2);
+}
+{ // En los cruces a veces dobla: llega a la otra calle, en su carril y sin saltos.
+ const turned=new Set();
+ for(let id=0;id<24;id++){
+  const v=car(id,0,0),ctx=context([v],[80,80]);
+  const lane=ctx.trafficLaneV4("z",-111,1);v.route={axis:"z",lane,target:1,min:-249,max:249};v.root.position.set(lane,0,-70);v.streamV4=false;
+  let last={x:lane,z:-70};
+  for(let i=0;i<900&&v.route.axis==="z"&&v.root.position.z<0;i++){
+   ctx.stepFleet13(1/30);
+   assert(Math.hypot(v.root.position.x-last.x,v.root.position.z-last.z)<.35,"Salto en la curva");last=v.root.position.clone();
+  }
+  if(v.route.axis!=="x")continue;
+  assert.equal(v.route.lane,ctx.trafficLaneV4("x",-37,v.route.target));
+  assert(Math.abs(v.root.position.z-v.route.lane)<.05);turned.add(v.route.target);
+ }
+ assert.equal(turned.size,2,"Debe doblar a ambos lados");
+}
+{ // Al volver al mismo cruce por otra calle no reutiliza el giro anterior.
+ for(let id=0;id<24;id++){
+  const v=car(id,0,0),ctx=context([v],[80,80]);v.streamV4=false;
+  const lane=ctx.trafficLaneV4("z",-111,1);v.route={axis:"z",lane,target:1,min:-249,max:249};v.root.position.set(lane,0,-60);
+  for(let i=0;i<90;i++)ctx.stepFleet13(1/30);
+  const own=ctx.trafficLaneV4("x",-37,-1);v.route={axis:"x",lane:own,target:-1,min:-249,max:249};
+  v.root.position.set(-80,0,own);v.heading=Math.PI/2;v.commitV4=null;v.turnV4=null;
+  let last=v.root.position.clone();
+  for(let i=0;i<600;i++){ctx.stepFleet13(1/30);const q=v.root.position;assert(Math.hypot(q.x-last.x,q.z-last.z)<.35,"Salto por un giro viejo");last=q.clone();}
+ }
+}
+{ // Donde la calle termina da la vuelta y regresa por el otro carril.
+ const v=car(0,0,0),ctx=context([v],[80,80]);
+ const lane=ctx.trafficLaneV4("z",-111,1);v.route={axis:"z",lane,target:1,min:-249,max:249};v.root.position.set(lane,0,225);v.streamV4=false;
+ for(let i=0;i<900;i++)ctx.stepFleet13(1/30);
+ assert.equal(v.route.target,-1);assert.equal(v.route.lane,ctx.trafficLaneV4("z",-111,-1));
+ assert(v.root.position.z<225&&Math.abs(v.root.position.x-v.route.lane)<.05);
+}
 { // Las animaciones de personajes ocultos se detienen y se reanudan.
  let before;
  const group=name=>({name:"originalV4_1_"+name,from:0,to:30,isPlaying:false,start(){this.isPlaying=true;},stop(){this.isPlaying=false;}});
