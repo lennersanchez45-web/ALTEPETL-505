@@ -6,4 +6,4 @@ for(const name of ['tick','tickCity','updatePeople25','updateFleet','follow','wa
 scene.render=timed09('scene.render',scene.render);
 const rawLoop09=engine.runRenderLoop.bind(engine);
 engine.runRenderLoop=fn=>{window.__frame09=fn;rawLoop09(fn);};
-window.__bench09={setDt(){last=performance.now()-1000/60;},get B(){return B;}};
+window.__bench09={setDt(){last=(document.timeline?.currentTime??performance.now())-1000/60;},get B(){return B;}};

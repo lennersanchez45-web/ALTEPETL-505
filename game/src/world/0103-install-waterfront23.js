@@ -1,5 +1,5 @@
 function installWaterfront23(){
- const a=assetMats,wood=pbr('Madera del muelle','#9c8261',.9),leaf=pbr('Hojas costeras','#39714a',.86),bark=pbr('Tronco de palmera','#806b50',.95);wood.albedoTexture=fabric('Madera de muelle','#9c8261','stone');
+ const a=assetMats,wood=pbr('Madera del muelle','#9c8261',.9),leaf=pbr('Hojas costeras','#39714a',.86),bark=pbr('Tronco de palmera','#806b50',.95);wood.albedoTexture=fabric('Madera de muelle','#b89c75','stone');wood.albedoColor=new B.Color3(.9,.9,.9);
  const dock=makeDetailGroup('Detalle del muelle',({box,cylinder,tube,add})=>{for(let z=-277;z>=-293;z-=.55)box('Tabla del muelle',-222,.286,z,4.15,.045,.52,wood);for(const side of [-1,1]){for(const z of [-279,-286,-292]){cylinder('Bolardo',-222+side*1.73,.47,z,.12,.30,a.steel);const rope=B.MeshBuilder.CreateTorus('Anillo de amarre',{diameter:.33,thickness:.035,tessellation:14},scene);rope.position.set(-222+side*1.73,.52,z);rope.rotation.x=Math.PI/2;add(rope,a.toolWood);}}});
  mergeDetail23(dock);waterfront23.roots.push(dock);
  function boat(x,z,length,width,cabin,index){const root=new B.TransformNode('Embarcación turística original '+index,scene),positions=[],indices=[],normals=[];const sections=14,cross=[[-1,.60],[-.92,.22],[-.48,-.14],[0,-.30],[.48,-.14],[.92,.22],[1,.60]];

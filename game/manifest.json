@@ -1658,6 +1658,14 @@
       "sha256": "4a7e5f62b3af64c697a0d278928d50342a64a5fcd8d3a47cdad210f03fe18620"
     },
     {
+      "path": "game/src/world/0204b-install-lakeshore.js",
+      "group": "world",
+      "symbol": "installLakeshore",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 16999,
+      "sha256": "b96e6ca05ef657854842b3f47c3ef857a01a63716238316fbc9a1348507778e5"
+    },
+    {
       "path": "game/src/rendering/0205-pbr-shared-grass31.js",
       "group": "rendering",
       "symbol": "pbrSharedGrass31",
@@ -2781,8 +2789,8 @@
       "group": "interface",
       "symbol": "clearInput",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 374,
-      "sha256": "79aed5638d82a46e9b7f215e28e176435576fb8a568602b7b836933b4db530ce"
+      "utf8Bytes": 406,
+      "sha256": "46e7e39523886ea8c9dbf86691e0721584a0c9409ac3d972312a57b92e573093"
     },
     {
       "path": "game/src/interface/0345-pause.js",
