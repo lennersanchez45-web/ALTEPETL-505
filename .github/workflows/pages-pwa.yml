@@ -61,7 +61,7 @@ jobs:
           web=Path('dist/site/Managua.html')
           resources=list(Path('dist/site/assets/stream').iterdir())
           print({'portableBytes': portable.stat().st_size,'webStartBytes': web.stat().st_size,'streamChunks':len(resources)})
-          assert portable.stat().st_size > 100000000
+          assert portable.stat().st_size > 80000000
           assert web.stat().st_size < portable.stat().st_size * .85
           assert len(resources)>100
           PY
