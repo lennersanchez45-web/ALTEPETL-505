@@ -11,7 +11,9 @@ async function installFleet(){
   VEHICLE_PROFILES[m.id]={label:m.name||m.id,variant:descriptions[m.id][2],source:null,
    runningMassKg:motor?160:caponera?440:2300,hp:motor?19:caponera?12:140,
    torqueNm:motor?15:caponera?12:400,peakRpm:motor?8000:4200,
-   maxSpeed:motor?27:caponera?14:33,brake:8.5,grip:.85};
+   maxSpeed:motor?27:caponera?14:33,brake:8.5,grip:.85,
+   // La caponera usa un motor de moto: marchas cortas para no arrastrarse.
+   ...(caponera?{peakRpm:8000,finalDrive:12,gearRatios:[3.2,2.1,1.55,1.2,1]}:{})};
  }
  // Pool fijo de 18 autos/motos/caponeras: tres de cada tipo. Al cambiar
  // de barrio se REUTILIZAN las mismas instancias, sin crear modelos nuevos.
@@ -24,6 +26,7 @@ async function installFleet(){
   const x=axis==='x'?along:lane,z=axis==='z'?along:lane;
   const heading=axis==='x'?-target*Math.PI/2:(target>0?Math.PI:0);
   const v=createVehicle(id,x,z,heading,number++);
+  v.profile={...VEHICLE_PROFILES[id]};
   v.traffic=true;v.streamV4=true;v.retired28=false;v.trafficSpeed=0;
   v.route={axis,lane,min:-210,max:230,target};
   if(!inWorld(x,z)||blocked(x,z,v.width*.52,v,true)){
@@ -34,6 +37,7 @@ async function installFleet(){
  const positions=[[-34,111],[-29.5,111],[-25,111],[-20,111],[-34,122],[-28,122]];
  for(let i=0;i<classes.length;i++){
   const [x,z]=positions[i],v=createVehicle(classes[i],x,z,0,number++);
+  v.profile={...VEHICLE_PROFILES[classes[i]]};
   v.garage=true;v.traffic=false;
  }
  current=fleet.find(v=>v.garage&&v.name==='hilux');

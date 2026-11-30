@@ -18,9 +18,11 @@ var Driving={
  const drag=.5*1.225*(v.bike?.46:v.bus?4: .80)*s.speed*speed,rolling=mass*9.81*(v.bicycle?.006:.015)*Math.sign(s.speed);
  const engineBrake=v.bicycle?0:(1-Math.abs(t))*Math.sign(s.speed)*mass*(v.bike?.30:.22);let acceleration=(drive-drag-rolling-engineBrake)/mass;if(brake)acceleration-=Math.sign(s.speed)*(p.brake||8.5)*brake;
  if(s.shiftTimer41>.27&&t*s.speed>=0)acceleration-=drive/mass*.35;
- const rawSteer=c(i.steer||0,-1,1),steerInput=v.bike&&!v.bicycle?(Math.abs(rawSteer)<.035?0:Math.sign(rawSteer)*Math.pow(Math.abs(rawSteer),1.22)):rawSteer;
- const angle=.58/(1+Math.abs(s.speed)*(v.bike?.13:.10)),rate=v.bike?c(10-mass*.010,5.8,8.5):c(8.4/(1+mass/4500),2.8,7);
- s.steer+=(steerInput*angle-s.steer)*(1-Math.exp(-dt*rate));
+ const rawSteer=c(i.steer||0,-1,1),steerInput=v.bicycle?rawSteer:Math.abs(rawSteer)<.035?0:Math.sign(rawSteer)*Math.pow(Math.abs(rawSteer),v.bike?1.22:1.3);
+ const angle=.58/(1+Math.abs(s.speed)*(v.bike?.13:.10)),rate=v.bike?c(10-mass*.010,5.8,8.5):c(13/(1+mass/4500),5,10);
+ // El volante vuelve al centro más rápido de lo que gira.
+ const wanted=steerInput*angle,centering=!v.bike&&Math.abs(wanted)<Math.abs(s.steer)?1.5:1;
+ s.steer+=(wanted-s.steer)*(1-Math.exp(-dt*rate*centering));
  // Share a finite tyre-force budget. Reserve lateral grip for the ongoing turn,
  // rather than setting available yaw to zero in a single frame under braking.
  const grip=9.81*(p.grip||.85),ongoingLateral=Math.abs(s.speed*(s.yawRate||0));
@@ -33,7 +35,7 @@ var Driving={
  if((brake||!t||opposing)&&before*s.speed<0)s.speed=0;if(Math.abs(s.speed)<.04&&!t&&Math.abs(before)/dt<=longitudinalCapacity)s.speed=0;
  const stunt=!!i.stunt&&v.bike&&!v.bicycle&&s.speed>5&&s.speed<18&&t>.3&&!brake&&Math.abs(i.steer||0)<.55;
  const wheelie=stunt?c(.24+hp/mass*1.1,.26,.43):0;s.wheelie=(s.wheelie||0)+(wheelie-(s.wheelie||0))*(1-Math.exp(-dt*(stunt?3.8:6)));
- const yaw=-s.speed/(v.wheelbase||2.65)*Math.tan(s.steer)*(1-(s.wheelie||0)*.45),longitudinal=Math.min(grip,Math.abs((s.speed-before)/dt)),available=Math.sqrt(Math.max(0,grip*grip-longitudinal*longitudinal)),lateralLimit=Math.min(available,v.bike?9.81*Math.tan(.57):grip),limit=lateralLimit/Math.max(Math.abs(s.speed),.5);const desiredYaw=c(yaw,-limit,limit);const yawResponse=v.bike?6:c(7.4/(1+mass/2600+(v.wheelbase||2.65)*.12),1.65,5);s.yawRate=(s.yawRate||0)+(desiredYaw-(s.yawRate||0))*(1-Math.exp(-dt*yawResponse));s.yawRate=c(s.yawRate,-limit,limit);s.heading+=s.yawRate*dt;
+ const yaw=-s.speed/(v.wheelbase||2.65)*Math.tan(s.steer)*(1-(s.wheelie||0)*.45),longitudinal=Math.min(grip,Math.abs((s.speed-before)/dt)),available=Math.sqrt(Math.max(0,grip*grip-longitudinal*longitudinal)),lateralLimit=Math.min(available,v.bike?9.81*Math.tan(.57):grip),limit=lateralLimit/Math.max(Math.abs(s.speed),.5);const desiredYaw=c(yaw,-limit,limit);const yawResponse=v.bike?6:c(14/(1+mass/2600+(v.wheelbase||2.65)*.12),3.5,9);s.yawRate=(s.yawRate||0)+(desiredYaw-(s.yawRate||0))*(1-Math.exp(-dt*yawResponse));s.yawRate=c(s.yawRate,-limit,limit);s.heading+=s.yawRate*dt;
  const lateral=-s.speed*s.yawRate,lean=v.bike?c(Math.atan(lateral/9.81),-.57,.57):c(lateral/9.81*.09,-.055,.055);const leanTarget=v.bike?c(lean,-.49,.49)*c(Math.abs(s.speed)/2.5,0,1):lean;s.lean+=(leanTarget-s.lean)*(1-Math.exp(-dt*(v.bike?rate:9)));
  s.acceleration=(s.speed-before)/dt;
  if(!v.bike){

@@ -54,8 +54,8 @@
       "group": "vehicles",
       "symbol": "Driving",
       "type": "VariableDeclaration",
-      "utf8Bytes": 5728,
-      "sha256": "295499ea561fbd9f02c61e77118a7ad6c9604ebe779421a05f7af6b0064e0bfd"
+      "utf8Bytes": 5877,
+      "sha256": "19f2c5ae9ef53b065dfbee102b157df4f6ace32d94936a8aad5cd7b2490ab636"
     },
     {
       "path": "game/src/vehicles/0006-vehicle-contact13.js",
@@ -2310,8 +2310,8 @@
       "group": "rendering",
       "symbol": "contactShadow",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 943,
-      "sha256": "064d4e2f7e2875a52e715d2b9a3f7875182c83f1b4ab30f8043894f48b2e95d7"
+      "utf8Bytes": 958,
+      "sha256": "2313fd4b755042c133536a15a782e8ae7ab2d5b28613fd45f237921cdfed1c64"
     },
     {
       "path": "game/src/core/0286-place-contact.js",
@@ -2349,8 +2349,8 @@
       "group": "vehicles",
       "symbol": "installFleet",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1649,
-      "sha256": "e0a78d6ae12f93c3829616601492eeb1dd032e9402379b663a8d629da9285cfd"
+      "utf8Bytes": 2323,
+      "sha256": "660f1bb8d5911415a617c085b0009c28edbb81ef8d67804fe5a29cdb27360480"
     },
     {
       "path": "game/src/core/0290-primitive.js",
@@ -2997,16 +2997,16 @@
       "group": "engine",
       "symbol": "tick",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2719,
-      "sha256": "6f483bedde8281b7b26500b75ff9267bf2796da0f7392778a604f13a57688a38"
+      "utf8Bytes": 3352,
+      "sha256": "3069a278da231133bb05b5108b67033aba52164b355bbb14a56dd54a6ebe2d52"
     },
     {
       "path": "game/src/core/0371-follow.js",
       "group": "core",
       "symbol": "follow",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2550,
-      "sha256": "9a2c8ed151995c443d1f08baf7401d0d60396a63917b15accc75a7838dd968b4"
+      "utf8Bytes": 3784,
+      "sha256": "0b6691809fcb848239e9e7e8d06430afddf9785a7ca38f2e32a2f668fb283770"
     },
     {
       "path": "game/src/rendering/0372-map-draw.js",
