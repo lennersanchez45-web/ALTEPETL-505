@@ -246,16 +246,16 @@
       "group": "rendering",
       "symbol": "materials",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2036,
-      "sha256": "8e43b67f58c24c836607f9f68e207828dd88dd52b20ce7a7130f1aabff9b7bc5"
+      "utf8Bytes": 2168,
+      "sha256": "1eb844fd8b96b4d71b2089fe1f329b1670ca1afeb0847544d67e2509233885d1"
     },
     {
       "path": "game/src/characters/0030-install-surfaces.js",
       "group": "characters",
       "symbol": "installSurfaces",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 991,
-      "sha256": "a3986aaff83d52900a348ee82100ac9e2f1a940a2cd7762521ad167f5a4355e3"
+      "utf8Bytes": 1091,
+      "sha256": "d6c671b1e16025427be8c816c6baab60662eb296d12f9fdbe6b0327c9dc36d85"
     },
     {
       "path": "game/src/rendering/0031-mesh-data.js",
@@ -3705,6 +3705,14 @@
       "sha256": "ba822a3a9fa609eb476dd800b70b1f7e9ef9a6fe31ba3cfa611f3b72b6a7ad28"
     },
     {
+      "path": "game/src/engine/0458b-fast-materials49.js",
+      "group": "engine",
+      "symbol": "holdMaterialUpdates49",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 1487,
+      "sha256": "95af1171d13a07a825b3613ce71fb9d9ddb5e904b35d8bacbb953bc85bedfde3"
+    },
+    {
       "path": "game/src/core/0459-embedded48.js",
       "group": "core",
       "symbol": "embedded48",
@@ -3749,8 +3757,8 @@
       "group": "core",
       "symbol": "trystatement",
       "type": "TryStatement",
-      "utf8Bytes": 15053,
-      "sha256": "f88a5947a896cb218c4af2403f13c1c736ca23c004198d908aa1d540d1068b39"
+      "utf8Bytes": 15739,
+      "sha256": "22bcb3ead733b4ab8ac73cc4cb2a23ef04640160c7c75e1dd894be2a4e3619c5"
     },
     {
       "path": "game/src/bootstrap/0465-close-runtime.js",

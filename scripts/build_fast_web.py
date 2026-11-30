@@ -62,7 +62,8 @@ def split_web_game(path: Path, assets: Path) -> dict:
                 suffix = EXTENSIONS[mime]
             else:
                 payload = base64.b64decode(packed, validate=True)
-                suffix = ".jpg" if payload.startswith(bytes((255, 216))) else ".png"
+                suffix = (".jpg" if payload.startswith(bytes((255, 216)))
+                          else ".webp" if payload[8:12] == b"WEBP" else ".png")
             representation = "image"
         else:
             # Keep GLB/model data byte-for-byte; textures can be handed directly

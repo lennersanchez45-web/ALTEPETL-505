@@ -73,6 +73,12 @@ python3 scripts/build_modular.py
 node tests/module-source.cjs
 ```
 
+Para que el archivo que se juega en el teléfono pese menos (de unos 131 MB a 96 MB), aligerar las imágenes después de empaquetar los modelos V4. Requiere Pillow y no cambia la resolución:
+
+```sh
+python3 scripts/compress_textures.py dist/Managua-portable.html
+```
+
 - [Mapa de carpetas, pautas para editar y controles de seguridad](docs/ARQUITECTURA.md).
 - [Manifiesto de orden de ensamblado](game/manifest.json).
 
