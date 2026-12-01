@@ -742,8 +742,8 @@
       "group": "core",
       "symbol": "bindLook23",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 896,
-      "sha256": "0e08f4de350fbe9d21cbd9b68d238bea2990d3e5e6676f7bae2c721c6f230742"
+      "utf8Bytes": 918,
+      "sha256": "1a742437bb1366d58248e66b8b9a8cdc2816f2502c04abed5d6c5a6e05efca8b"
     },
     {
       "path": "game/src/interface/0092-polish-controls23.js",
@@ -1758,8 +1758,8 @@
       "group": "characters",
       "symbol": "firearm31",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2268,
-      "sha256": "bb183072cc30fd6b76e401b518fe4119bc92e373688a58a7cc04bee21f916448"
+      "utf8Bytes": 12715,
+      "sha256": "7c884398699c5d168f16ef58ff2d6e57a08e63c54640e65d66c3d1ccab8e305a"
     },
     {
       "path": "game/src/core/0217-effect-at31.js",
@@ -1798,8 +1798,8 @@
       "group": "interface",
       "symbol": "controls32",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 6092,
-      "sha256": "11b4c1dcd838b28aa5ac5facaabcf96111934be2e957e41b9bbac74210f7dd2d"
+      "utf8Bytes": 21656,
+      "sha256": "d04c19a42d276d18984efa0ac5fa156e676556d4335a1164de654a2633af469a"
     },
     {
       "path": "game/src/state/0222-stage33.js",
@@ -1830,8 +1830,8 @@
       "group": "engine",
       "symbol": "installStage33",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 4564,
-      "sha256": "2f2932195c586f336fe41489f554cd687d4277750baff9f526dd59efa41a31b1"
+      "utf8Bytes": 4410,
+      "sha256": "18b37386ef64035ffb1ce8edc2caa9cc29fae4fdf12cbdc9ca68561cb2543935"
     },
     {
       "path": "game/src/world/0226-install-road33.js",
@@ -2198,8 +2198,8 @@
       "group": "engine",
       "symbol": "installPerformance39",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 3404,
-      "sha256": "cbd6600d75bf4f67d09d37cbfe186d826b71ade7268f7dfd84bfcc793a039847"
+      "utf8Bytes": 3332,
+      "sha256": "78d693218df30b2418189860dab474a8ea2de807021c6245e0070fc3135403d2"
     },
     {
       "path": "game/src/rendering/0272-install-quality38.js",
@@ -2541,8 +2541,8 @@
       "group": "engine",
       "symbol": "itemDefinitions",
       "type": "VariableDeclaration",
-      "utf8Bytes": 486,
-      "sha256": "954b434a39816605537639c71907bc2235bf74aa7e9790d4ad8fb8e4c9293c89"
+      "utf8Bytes": 446,
+      "sha256": "130fe4aca412f4bd848908f54390c182ae40ab230504a3a7c21158aaaf8486c6"
     },
     {
       "path": "game/src/interface/0314-equipped-and-4-others.js",

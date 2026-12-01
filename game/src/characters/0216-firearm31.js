@@ -144,7 +144,7 @@ function alarmShot31(origin,hitSomeone){
  if(!hitSomeone&&gameplayTime-gunplay31.warned>1.2&&city.actors.some(a=>a.role==='police'&&!a.downUntil&&B.Vector3.Distance(a.root.position,origin)<40)){gunplay31.warned=gameplayTime;CityRules.report(city.state,1,gameplayTime);}
 }
 
-function gunAiming31(){return !driving&&equipped in GUNS31&&!!(stage32.controls?.held.has('L1')||keys.KeyQ||gunplay31.rightMouse);}
+function gunAiming31(){return !driving&&equipped in GUNS31&&!!(stage32.controls?.aiming?.()||keys.KeyQ||gunplay31.rightMouse);}
 // El arma está levantada al apuntar, al disparar y un momento después.
 function gunReady31(){return equipped in GUNS31&&!driving&&(expansion29.combat.aim||arsenal31.held||gameplayTime-(arsenal31.lastFire??-10)<1.4);}
 function gunDirection31(){
