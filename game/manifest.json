@@ -2222,8 +2222,8 @@
       "group": "core",
       "symbol": "crash32",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 892,
-      "sha256": "e99a804c5287bebc3e5bff1358763b6961284ed3c120fbbd9c381b2a7d694cad"
+      "utf8Bytes": 1340,
+      "sha256": "2aafe589fc78173bc55447c2fa62e76c4a18a997142c7d22541a6de8530a7b0b"
     },
     {
       "path": "game/src/engine/0274-install-stage32.js",
