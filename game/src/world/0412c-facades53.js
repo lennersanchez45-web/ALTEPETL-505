@@ -1,0 +1,14 @@
+// Etapa 53: pinturas variadas para fachadas (cada edificio recibe un color propio).
+function installFacades53(){
+ if(stage42.facades53)return;stage42.facades53={n:0};
+ const pal=['#f0c75e','#7ec4d8','#e9929f','#86c593','#eb9a62','#c8a6dd','#f3e6c4','#d9715f','#9fc1e8','#e3d27a'];
+ const re=/^(Piedra crema|Estuco|Pintura cream|Fachada\b|pared\d?\b|Pared residencial|Bloque desnudo|.*Bloque de patio)/i,wallMesh=/^(Casa|Vivienda)[^|]* white/i,skip=/Teatro|Catedral|Palacio|Banco|BANP|BAC|Iglesia|Hotel|Polic|Ministerio|Torre|Maxi|Eski|súper/i,cache=new Map();
+ const run=()=>{for(const m of scene.meshes){try{const mt=m.material;if(!mt||(m.metadata&&m.metadata.f53)||!(re.test(mt.name)||(mt.name==='white'&&wallMesh.test(m.name+' '+mt.name)))||skip.test(m.name))continue;m.metadata=Object.assign(m.metadata||{},{f53:1});
+  const c0=m.getBoundingInfo().boundingSphere.centerWorld;let h=Math.round(c0.x/6)*73856093^Math.round(c0.z/6)*19349663;for(const ch of m.name)h=(h*31+ch.charCodeAt(0))|0;
+  const i=Math.abs(h)%pal.length,key=mt.name+'|'+i;let c=cache.get(key);
+  if(!c){c=mt.clone(mt.name+' pintada53 '+i);const col=B.Color3.FromHexString(pal[i]);if('albedoColor' in c)c.albedoColor=col;else c.diffuseColor=col;cache.set(key,c);}
+  m.material=c;stage42.facades53.n++;}catch(e){stage42.facades53.err=String(e)+m.name;}}};
+ const soilRe=/Terreno residencial extendido|Pasaje residencial de tierra|Tierra compactada31|Suelo terroso|Suelo de solar34|Solar con tierra/,warm=[[1.55,1.22,.92],[1.4,1.2,1.0],[1.5,1.3,1.05],[1.35,1.1,.85]];
+ const soil=()=>{for(const m of scene.materials){if(!soilRe.test(m.name)||!m.albedoColor||(m.metadata&&m.metadata.s53))continue;m.metadata=Object.assign(m.metadata||{},{s53:1});const w=warm[Math.abs(m.name.length)%4];m.albedoColor=new B.Color3(w[0],w[1],w[2]);}};
+ run();soil();let k=0;scene.onBeforeRenderObservable.add(()=>{if(++k%45===0){run();soil();}});
+}

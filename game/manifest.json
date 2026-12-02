@@ -3269,8 +3269,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1856,
-      "sha256": "bd88ba860bddb72edb423be5ae5fe6336264214296414505ca5ab8db6103ffb3"
+      "utf8Bytes": 1875,
+      "sha256": "52edecf66b85b9f3eec16d145afc7e06ffd37bb545eb463dfb30bb4fa851b1f7"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3343,6 +3343,14 @@
       "type": "FunctionDeclaration",
       "utf8Bytes": 6074,
       "sha256": "900986564f20f74c36eda5ce7cb1b397164b2c5f411f5cbe8d50c7a241db4d5e"
+    },
+    {
+      "path": "game/src/world/0412c-facades53.js",
+      "group": "world",
+      "symbol": "installFacades53",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 1900,
+      "sha256": "49394b2a8f9113b59030faa79d61fca0c3668dadd704292a955ad18fad1d1aa9"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
