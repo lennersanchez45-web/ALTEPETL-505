@@ -3013,8 +3013,8 @@
       "group": "rendering",
       "symbol": "mapDraw",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1790,
-      "sha256": "ca1274da7872e8da1c80753b78cac430db26fa3bc7e96ee056ed605c4dd3cbc9"
+      "utf8Bytes": 3501,
+      "sha256": "2e85aef2b691c5e1fee59cddfe088788f81d2a48aaaddf45d445997e179c3d6d"
     },
     {
       "path": "game/src/rendering/0373-draw-atlas.js",
@@ -3269,8 +3269,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1875,
-      "sha256": "52edecf66b85b9f3eec16d145afc7e06ffd37bb545eb463dfb30bb4fa851b1f7"
+      "utf8Bytes": 1893,
+      "sha256": "9a560e87cd793556c4690d037334a5cbeefd5a2ee6f25583a5483a61fe68c765"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3351,6 +3351,14 @@
       "type": "FunctionDeclaration",
       "utf8Bytes": 1900,
       "sha256": "49394b2a8f9113b59030faa79d61fca0c3668dadd704292a955ad18fad1d1aa9"
+    },
+    {
+      "path": "game/src/world/0412d-barrio53.js",
+      "group": "world",
+      "symbol": "installBarrio53",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 2417,
+      "sha256": "416ab093ad2ed39553b2e5eaab77aef85fc5ca7e91d7548a41050cb22acb1155"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
@@ -3589,8 +3597,8 @@
       "group": "world",
       "symbol": "gardens46",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 5285,
-      "sha256": "b0917562c0c4fdde43106f8fc3d2ecf0e5f975f9ee8f39b8cff01a5837315054"
+      "utf8Bytes": 5877,
+      "sha256": "ae6ea676f7373594d1297cd09865c0db6179afa9ebf51bacbdd3712319fafd8b"
     },
     {
       "path": "game/src/rendering/0443-compact-geometry46.js",

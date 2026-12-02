@@ -24,9 +24,9 @@ function gardens46(){
  }
  const palmSource=stage42.sources.find(r=>r.name==='Fuente palma42');if(palmSource)prototypes.push(palmSource);
  art46.plantTypes=['árbol de sombra','árbol de patio','maceta tropical','guineo de portal','palmera de avenida'];
- const positions=[];for(const road of [-185,-111,-37,37,111,185])for(let z=-160;z<=232;z+=44)for(const side of [-1,1]){const x=road+side*10.8;if(inWorld(x,z)&&!blocked(x,z,.45,null,true))positions.push({x,z,zone:'avenida',type:Math.abs(Math.round(z/44+road))%2});}
+ const positions=[];for(const road of [-185,-111,-37,37,111,185])for(let z=-160;z<=232;z+=28)for(const side of [-1,1]){const x=road+side*10.8;if(inWorld(x,z)&&!blocked(x,z,.45,null,true))positions.push({x,z,zone:'avenida',type:Math.abs(Math.round(z/44+road))%2});}
  for(const [i,b] of data.buildings.entries())if(i%2===0&&b.type==='casa'){const x=b.x+b.w*.5+.72,z=b.y-b.d*.22;if(inWorld(x,z)&&!blocked(x,z,.18,null,true))positions.push({x,z,zone:'patio',type:i%4===0?3:2});}
- const placements=positions.slice(0,245).map((o,i)=>({...o,id:i,type:gardenSpecies46(o,i,!!palmSource)}));
+ const placements=positions.slice(0,420).map((o,i)=>({...o,id:i,type:gardenSpecies46(o,i,!!palmSource)}));
  // Register collision once, even for gardens whose render instances are not needed yet.
  for(const o of placements)addWorldBox(o.x,o.z,o.type===2||o.type===3?.38:.28,o.type===2||o.type===3?.38:.28);
  const residents=spatialResidents06(placements,o=>{

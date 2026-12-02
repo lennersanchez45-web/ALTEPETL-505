@@ -35,7 +35,7 @@ for(const item of placements){
  const withoutPalm=pick(base[item.id],item.id,false);
  assert(withoutPalm!==4,"Sin fuente de palmeras no generar referencias inválidas");
 }
-assert(source.includes("positions.slice(0,245)"),"Conservar límite preexistente");
+assert(source.includes("positions.slice(0,420)"),"Límite de vegetación ampliado en etapa 53");
 assert(source.includes("gardenSpecies46(o,i,!!palmSource)"),"Usar la clasificación en el constructor");
 assert(source.includes("spatialResidents06(placements"),"Conservar streaming por cercanía");
 assert(source.includes("addWorldBox(o.x,o.z"),"Conservar colisiones");
