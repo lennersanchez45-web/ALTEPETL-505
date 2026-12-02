@@ -2062,8 +2062,8 @@
       "group": "core",
       "symbol": "water36",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2874,
-      "sha256": "762adf60b077e391830dcbb51354a375a4370587de4dfdb9fca16ef3d714c280"
+      "utf8Bytes": 5031,
+      "sha256": "9fbae510575e1b5f49e4dab71258198c328edca0e156d04440b4ea66e99d5565"
     },
     {
       "path": "game/src/rendering/0254-details36.js",
@@ -3349,8 +3349,8 @@
       "group": "world",
       "symbol": "installBeach53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 6074,
-      "sha256": "900986564f20f74c36eda5ce7cb1b397164b2c5f411f5cbe8d50c7a241db4d5e"
+      "utf8Bytes": 6783,
+      "sha256": "186ba01817057de80dfeb63bba6492a349c1212dcb05dd05ae408cec7402daa6"
     },
     {
       "path": "game/src/world/0412c-facades53.js",

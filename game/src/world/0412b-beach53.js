@@ -2,16 +2,16 @@
 // y un tramo poco profundo por el que se puede caminar con el agua a las rodillas.
 function installBeach53(){
  if(stage42.beach53)return;const state=stage42.beach53={wade:0,rings:[]};
- const X0=-262,X1=-184,Z0=-287,Z1=-304,DEEP=-.62;
+ const X0=-700,X1=-184,Z0=-287,Z1=-304,DEEP=-.62;
  const rng=(seed=5331)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  // Arena: base dorada, manchas suaves, ondas del viento, granos y conchitas.
- const sandTex=(()=>{const t=new B.DynamicTexture('Arena fina53',{width:512,height:512},scene,true),c=t.getContext(),r=rng();
+ const mkSand=nm=>{const t=new B.DynamicTexture(nm,{width:512,height:512},scene,true),c=t.getContext(),r=rng();
   c.fillStyle='#d8bf89';c.fillRect(0,0,512,512);
-  for(let i=0;i<70;i++){const s=30+r()*60,x=s+r()*(512-2*s),y=s+r()*(512-2*s),g=c.createRadialGradient(x,y,0,x,y,s);const light=r()>.5;g.addColorStop(0,light?'#f1dfb440':'#a8895a28');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(x-s,y-s,s*2,s*2);}
+  for(let i=0;i<70;i++){const s=30+r()*60,x=s+r()*(512-2*s),y=s+r()*(512-2*s),g=c.createRadialGradient(x,y,0,x,y,s);const light=r()>.5;g.addColorStop(0,light?'#f1dfb440':'#a8895a16');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(x-s,y-s,s*2,s*2);}
   c.lineWidth=1;for(let k=0;k<26;k++){const y0=k*20+r()*10;c.strokeStyle=k%2?'#f4e6c012':'#9b7e5212';c.beginPath();for(let x=0;x<=512;x+=8)c.lineTo(x,y0+Math.sin(x*.045+k)*3.2+Math.sin(x*.13+k*2)*1.2);c.stroke();}
   for(let i=0;i<40000;i++){const q=r();c.fillStyle=q<.4?'#f6e8c640':q<.75?'#a98b5c48':'#7a6240450';c.fillRect(r()*512,r()*512,1+(r()>.8),1);}
   for(let i=0;i<40;i++){c.fillStyle=r()>.5?'#fbf4e2':'#e9c9b0';c.fillRect(r()*512,r()*512,2+r()*2,1+r()*2);}
-  t.update();t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=4;return t;})();
+  t.update();t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=4;return t;},sandTex=mkSand('Arena fina53');
  const sand=assetMats.sand;if(sand){const old=sand.albedoTexture;sandTex.uScale=old?.vScale||9;sandTex.vScale=old?.uScale||28;sand.albedoTexture=sandTex;sand.albedoColor=B.Color3.White();}
  const shore=scene.getMaterialByName('Orilla de arena oscura');if(shore){const t=sandTex.clone();t.uScale=38;t.vScale=7;shore.albedoTexture=t;shore.albedoColor=new B.Color3(.92,.88,.80);}
  // Franja de arena mojada que se oscurece hacia el agua.
@@ -20,6 +20,11 @@ function installBeach53(){
  const wet=new B.StandardMaterial('Arena mojada53',scene);wet.diffuseColor=new B.Color3(.30,.24,.15);wet.specularColor=new B.Color3(.25,.25,.22);wet.specularPower=40;
  wet.opacityTexture=gradient([[0,'#000'],[.5,'#555'],[1,'#c8c8c8']]);wet.backFaceCulling=false;wet.zOffset=-2;
  plane('Arena mojada53',X0-4,X1+4,-287.2,-277,.018,wet);
+ // Playa oeste: arena corrida desde el puerto hacia el oeste, sin paredes invisibles.
+ const westMat=new B.StandardMaterial('Playa oeste53',scene),westTex=mkSand('Arena oeste53');westTex.uScale=(-266-X0)/14;westTex.vScale=4;westMat.diffuseTexture=westTex;westMat.specularColor=new B.Color3(.05,.05,.04);
+ plane('Playa oeste53',X0,-266,-288,-262,.03,westMat);
+ const eastMat=new B.StandardMaterial('Playa este53',scene),eastTex=mkSand('Arena este53');eastTex.uScale=236/14;eastTex.vScale=4;eastMat.diffuseTexture=eastTex;eastMat.specularColor=new B.Color3(.05,.05,.04);
+ plane('Playa este53',108,344,-295.5,-271,.07,eastMat);
  // Espuma: tres franjas que avanzan y se retiran con la marea de olas.
  const foamTex=(()=>{const t=new B.DynamicTexture('Espuma53',{width:512,height:64},scene,false),c=t.getContext(),r=rng(77);c.clearRect(0,0,512,64);
   for(let i=0;i<1400;i++){const y=22+(r()-.5)*(r()*r()*52),x=r()*512;c.fillStyle=`rgba(255,255,250,${.18+r()*.5})`;c.beginPath();c.arc(x,y,.8+r()*2.6,0,6.3);c.fill();}
@@ -34,7 +39,7 @@ function installBeach53(){
  const baseGround=groundAt,baseWorld=inWorld;
  const inWade=(x,z)=>x>X0&&x<X1&&z<Z0&&z>Z1;
  groundAt=function(x,z){if(inWade(x,z)){const t=clamp((Z0-z)/(Z0-Z1),0,1),edge=Math.min(1,(x-X0)/6,(X1-x)/6);return baseGround(x,Z0+.01)*(1-t)+DEEP*t*clamp(edge,0,1)+(1-clamp(edge,0,1))*t*baseGround(x,Z0+.01);}return baseGround(x,z);};
- inWorld=function(x,z){return inWade(x,z)||baseWorld(x,z);};
+ inWorld=function(x,z){return inWade(x,z)||(x>X0&&x<=-270&&z>=-288&&z<-262)||(x>=108&&x<344&&z>-295.5&&z<-262)||baseWorld(x,z);};
  const walk0=GAIT.walkSpeed,run0=GAIT.runSpeed;let clock=0,drop=0;
  scene.onBeforeRenderObservable.add(()=>{
   const dt=Math.min(engine.getDeltaTime()/1000,.1);clock+=dt;

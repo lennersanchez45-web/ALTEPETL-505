@@ -32,15 +32,15 @@ function water36(){
  vec3 sky=mix(horizon36*.96,vec3(.15,.31,.46),pow(up,.42));
  sky=mix(sky,horizon36*.66,(1.-smoothstep(.012,.05,up))*step(r.z,0.));
  float offshore=smoothstep(-296.,-352.,p.z);
- vec3 body=mix(vec3(.215,.225,.115),vec3(.050,.158,.165),offshore)*(.86+.30*gust);
- vec3 color=mix(body,sky,fres);
+ vec3 body=mix(vec3(.20,.27,.11),vec3(.03,.20,.24),offshore)*(.86+.30*gust);
+ vec3 color=mix(body,sky,fres*.78);
  vec3 halfv=normalize(v+sunDirection);float glint=pow(max(dot(n,halfv),0.),180.);color+=sunColor*glint*.85;
  float beach=step(-263.,p.x)*step(p.x,-181.);float edge=mix(-297.,-293.,beach);float away=edge-p.z;
  float lap=texture2D(ripple,vec2(q.x/23.,time*.035)).b;float broken=texture2D(ripple,q/5.2+vec2(time*.02,time*.055)).b;
  float foam=(1.-smoothstep(0.,.5+lap*1.3,away))*smoothstep(.52,.74,broken);
  foam+=beach*(1.-smoothstep(0.,.55,abs(away-3.4-sin(time*.7+q.x*.11)*1.6)))*smoothstep(.52,.74,broken)*.6;
  color=mix(color,mix(horizon36,vec3(.86,.88,.82),.7),clamp(foam,0.,1.)*.48);
- float haze=smoothstep(fogStart36,fogEnd36*1.5,length(cameraPosition-p));color=mix(color,horizon36,haze*.88);gl_FragColor=vec4(color,1.);}`;
+ float haze=smoothstep(fogStart36,fogEnd36*1.5,length(cameraPosition-p));color=mix(color,horizon36,haze*.66);gl_FragColor=vec4(color,1.);}`;
  const mt=new B.ShaderMaterial('water36',scene,{vertex:'water36',fragment:'water36'},{attributes:['position'],uniforms:['worldViewProjection','time','cameraPosition','sunDirection','sunColor','horizon36','fogStart36','fogEnd36'],samplers:['ripple']});mt.backFaceCulling=false;
  mt.setTexture('ripple',ripple36());
  const mesh=B.MeshBuilder.CreateGround('Xolotlan',{width:750,height:300,subdivisions:100},scene);mesh.position.set(-30,-.18,-437);mesh.bakeCurrentTransformIntoVertices();mesh.position.set(0,0,0);mesh.material=mt;mesh.isPickable=false;stage36.water=mt;
