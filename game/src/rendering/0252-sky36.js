@@ -1,8 +1,17 @@
 function sky36(){
  B.Effect.ShadersStore.sky36VertexShader='precision highp float;attribute vec3 position;uniform mat4 world;uniform mat4 worldViewProjection;varying vec3 p;void main(){p=(world*vec4(position,1.)).xyz;gl_Position=worldViewProjection*vec4(position,1.);}';
  B.Effect.ShadersStore.sky36FragmentShader=`precision highp float;varying vec3 p;uniform vec3 cameraPosition,sunDirection,sunColor,horizon36;uniform float time;
- float hash(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 q){vec2 k=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hash(k),hash(k+vec2(1.,0.)),f.x),mix(hash(k+vec2(0.,1.)),hash(k+vec2(1.)),f.x),f.y);}float cloud(vec2 q){q+=vec2(noise(q*.7),noise(q*.7+31.7))*.32;return noise(q)*.50+noise(q*2.03+17.1)*.25+noise(q*4.11+9.2)*.125+noise(q*8.21+4.1)*.065+noise(q*16.4+8.7)*.035+noise(q*32.7+1.2)*.025;}
- void main(){vec3 d=normalize(p-cameraPosition);float h=max(d.y,0.);vec3 c=mix(horizon36,mix(vec3(.42,.55,.62),vec3(.14,.27,.38),pow(h,.43)),smoothstep(0.,.16,h));float s=max(dot(d,sunDirection),0.);c+=sunColor*pow(s,32.)*.14;c+=sunColor*smoothstep(.99998,.999991,s)*1.4;if(d.y>.04){vec2 q=d.xz/(d.y+.20)*1.9+vec2(time*.0018,0.);float v=cloud(q);float cover=smoothstep(.55,.69,v)*smoothstep(.04,.22,d.y);vec3 lit=mix(horizon36*.86,vec3(.96,.95,.91),smoothstep(.56,.80,v));c=mix(c,lit,cover*.88);}gl_FragColor=vec4(c,1.);}`;
+ vec2 hash2(vec2 q){vec3 a=fract(vec3(q.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.xx+a.yz)*a.zy)*2.-1.;}
+ float noise(vec2 q){vec2 k=floor(q),f=fract(q),u=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(dot(hash2(k),f),dot(hash2(k+vec2(1.,0.)),f-vec2(1.,0.)),u.x),mix(dot(hash2(k+vec2(0.,1.)),f-vec2(0.,1.)),dot(hash2(k+vec2(1.)),f-vec2(1.)),u.x),u.y)*.5+.5;}
+ float fbm(vec2 q,int n){float a=.5,t=0.,w=0.;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){if(i>=n)break;t+=noise(q)*a;w+=a;q=r*q*2.03+7.1;a*=.5;}return t/w;}
+ float cloud(vec2 q,int n){q+=vec2(fbm(q*.6,3),fbm(q*.6+31.7,3))*.9;return fbm(q,n);}
+ void main(){vec3 d=normalize(p-cameraPosition);float h=max(d.y,0.);vec3 c=mix(horizon36,mix(vec3(.42,.55,.62),vec3(.14,.27,.38),pow(h,.43)),smoothstep(0.,.16,h));float s=max(dot(d,sunDirection),0.);c+=sunColor*pow(s,32.)*.14;c+=sunColor*smoothstep(.99998,.999991,s)*1.4;if(d.y>.02){vec2 q=d.xz/(d.y+.22)*1.05+vec2(time*.0022,time*.0007);float v=cloud(q,5);float dens=smoothstep(.43,.56,v);
+ vec2 toSun=normalize(sunDirection.xz+vec2(.001))*.10;float v2=cloud(q+toSun,3);float shade=clamp(.78+(v-v2)*6.,.25,1.);
+ float edge=smoothstep(.43,.50,v)*(1.-smoothstep(.50,.62,v));
+ vec3 top=mix(vec3(1.,.98,.94),sunColor*.9+vec3(.2),.35),base=mix(vec3(.70,.74,.80),horizon36*.9,.3);
+ vec3 lit=mix(base,top,shade);lit+=sunColor*edge*pow(s,4.)*.35;lit=mix(lit,horizon36*.9,smoothstep(.0,.14,.14-d.y)*.8);
+ float cover=dens*smoothstep(.02,.16,d.y);c=mix(c,lit,cover*.94);}
+ gl_FragColor=vec4(c,1.);}`;
  const sphere=B.MeshBuilder.CreateSphere('sky',{diameter:1800,segments:24,sideOrientation:B.Mesh.BACKSIDE},scene);sphere.infiniteDistance=true;sphere.isPickable=false;
  const mt=new B.ShaderMaterial('sky36',scene,{vertex:'sky36',fragment:'sky36'},{attributes:['position'],uniforms:['world','worldViewProjection','cameraPosition','sunDirection','sunColor','horizon36','time']});mt.backFaceCulling=false;mt.disableDepthWrite=true;sphere.material=mt;stage36.sky=mt;
  scene.onBeforeRenderObservable.add(()=>{const d=sun.direction.negate().normalize();stage36.sunDirection=d.asArray();mt.setVector3('sunDirection',d);mt.setVector3('cameraPosition',camera.position);mt.setColor3('sunColor',sun.diffuse);mt.setColor3('horizon36',scene.fogColor);mt.setFloat('time',time);});

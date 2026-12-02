@@ -1654,8 +1654,8 @@
       "group": "engine",
       "symbol": "installPort31",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 3084,
-      "sha256": "4a7e5f62b3af64c697a0d278928d50342a64a5fcd8d3a47cdad210f03fe18620"
+      "utf8Bytes": 3401,
+      "sha256": "66243e7266fe2c9e0f793a48729f0a7194b7eb4525eedb4932822468ce53359a"
     },
     {
       "path": "game/src/world/0204b-install-lakeshore.js",
@@ -1702,8 +1702,8 @@
       "group": "world",
       "symbol": "installWorld31",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1021,
-      "sha256": "35058c40ac96f0d4b78dd839e9076c2e754811afd1ecd3d47be0085d256ac08b"
+      "utf8Bytes": 1034,
+      "sha256": "4a31f1c285c95b412e82df6ca66d04a99b6c84bfeea8ce7e0f3b4bbae8841bb0"
     },
     {
       "path": "game/src/interface/0210-sign-panel31.js",
@@ -2046,8 +2046,8 @@
       "group": "rendering",
       "symbol": "sky36",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2163,
-      "sha256": "f1683bb384905c59172f0b6b4a86c15a301d21446aba96e0094a060828893c8f"
+      "utf8Bytes": 2718,
+      "sha256": "8d11e95e2146fef603459ca5219a461c68eb3a55ee62a81f054cbe90dda81725"
     },
     {
       "path": "game/src/core/0253-water36.js",
@@ -3269,8 +3269,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1831,
-      "sha256": "c7fcaa30d672f6f733f1fdd4cda659661ffbb03ce425a2426078bbde0184b924"
+      "utf8Bytes": 1856,
+      "sha256": "bd88ba860bddb72edb423be5ae5fe6336264214296414505ca5ab8db6103ffb3"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3335,6 +3335,14 @@
       "type": "FunctionDeclaration",
       "utf8Bytes": 552,
       "sha256": "a00331d7bb01ac76edb41b5a15629a2325039518b44f42cf6e3c9579953fba97"
+    },
+    {
+      "path": "game/src/world/0412b-beach53.js",
+      "group": "world",
+      "symbol": "installBeach53",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 6074,
+      "sha256": "900986564f20f74c36eda5ce7cb1b397164b2c5f411f5cbe8d50c7a241db4d5e"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
