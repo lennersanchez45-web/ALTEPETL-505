@@ -502,8 +502,8 @@
       "group": "world",
       "symbol": "installSandinoDistrict",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 4982,
-      "sha256": "828045033be8d1d855e6f50a34c26264461c0bbf3f63a038431c832be1f24ca9"
+      "utf8Bytes": 4988,
+      "sha256": "8a7c25823ad0ac71b319876be18895e624fc0812a32e1800ca4cc05656c5ee51"
     },
     {
       "path": "game/src/world/0062-stage21-landmarks.js",
@@ -574,8 +574,8 @@
       "group": "world",
       "symbol": "citySign",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 494,
-      "sha256": "d07b836e7d3b733f247ac97660ebcdd6feb7bffab4dcbe9a49aef3d80ba0f504"
+      "utf8Bytes": 622,
+      "sha256": "d3ed2462cceb941b29ba05c94b5f51f37741e07482435de4c07a7b2d1d728934"
     },
     {
       "path": "game/src/characters/0071-apply-city-outfit.js",
@@ -1146,6 +1146,14 @@
       "sha256": "c2652cc5ef4e8682046f879bb9948299747257761864b77c7fbac73aea32320a"
     },
     {
+      "path": "game/src/vehicles/0140b-drivers53.js",
+      "group": "vehicles",
+      "symbol": "installDrivers53",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 1138,
+      "sha256": "31ca59ea1e30425c5c9fecc3bfcc57fd4e1a681d6f15a4bc1763a9821b530de7"
+    },
+    {
       "path": "game/src/characters/0141-organize-people26.js",
       "group": "characters",
       "symbol": "organizePeople26",
@@ -1710,8 +1718,8 @@
       "group": "interface",
       "symbol": "signPanel31",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 756,
-      "sha256": "18a35285027b010cd2618c4851b5932f965dbbbc92782b44558514f97f17988d"
+      "utf8Bytes": 892,
+      "sha256": "4d1994317610d2f83632889e7a1396d4c82b52b046f409ce8b9bf33902523237"
     },
     {
       "path": "game/src/state/0211-arsenal31.js",
@@ -3781,8 +3789,8 @@
       "group": "core",
       "symbol": "trystatement",
       "type": "TryStatement",
-      "utf8Bytes": 15739,
-      "sha256": "22bcb3ead733b4ab8ac73cc4cb2a23ef04640160c7c75e1dd894be2a4e3619c5"
+      "utf8Bytes": 15758,
+      "sha256": "e2169f99f2299c99f6cb2f66d6cf52abcb9d7b648fefb21e5d76a5c45cef735b"
     },
     {
       "path": "game/src/bootstrap/0465-close-runtime.js",
