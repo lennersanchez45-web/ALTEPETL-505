@@ -3277,8 +3277,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1926,
-      "sha256": "b7386c75e5f33536a76243755ca7ff1a2cc81095b754fa05e93cd6debda54243"
+      "utf8Bytes": 1910,
+      "sha256": "d8fd1cb01311b2b8ba6151e48a96c9cc246f040c000909d31f30091faa53172b"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3375,14 +3375,6 @@
       "type": "FunctionDeclaration",
       "utf8Bytes": 2804,
       "sha256": "e1827912c125117576d9f337e2d9b612b58033126f51e15fbe18c374b31a3a29"
-    },
-    {
-      "path": "game/src/world/0412f-lots53.js",
-      "group": "world",
-      "symbol": "installLots53",
-      "type": "FunctionDeclaration",
-      "utf8Bytes": 5532,
-      "sha256": "289f06109b505176b6345db6aac19ee2181d9abdeadce6d233535c58d361bd37"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
@@ -3621,8 +3613,8 @@
       "group": "world",
       "symbol": "gardens46",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 5877,
-      "sha256": "ae6ea676f7373594d1297cd09865c0db6179afa9ebf51bacbdd3712319fafd8b"
+      "utf8Bytes": 6743,
+      "sha256": "11b4135fa428f2064587a5a58b1629fba829da3c8a8fd38b26c746335ef42f93"
     },
     {
       "path": "game/src/rendering/0443-compact-geometry46.js",

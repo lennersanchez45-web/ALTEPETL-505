@@ -26,7 +26,11 @@ function gardens46(){
  art46.plantTypes=['árbol de sombra','árbol de patio','maceta tropical','guineo de portal','palmera de avenida'];
  const positions=[];for(const road of [-185,-111,-37,37,111,185])for(let z=-160;z<=232;z+=28)for(const side of [-1,1]){const x=road+side*10.8;if(inWorld(x,z)&&!blocked(x,z,.45,null,true))positions.push({x,z,zone:'avenida',type:Math.abs(Math.round(z/44+road))%2});}
  for(const [i,b] of data.buildings.entries())if(i%2===0&&b.type==='casa'){const x=b.x+b.w*.5+.72,z=b.y-b.d*.22;if(inWorld(x,z)&&!blocked(x,z,.18,null,true))positions.push({x,z,zone:'patio',type:i%4===0?3:2});}
- const placements=positions.slice(0,420).map((o,i)=>({...o,id:i,type:gardenSpecies46(o,i,!!palmSource)}));
+ // Etapa 53: árboles detallados (mismos modelos) en lotes de la ciudad y en Sandino.
+ {const hs=(x,z)=>Math.abs(Math.imul(Math.round(x*3)^Math.imul(Math.round(z*7),374761393),668265263)>>>0)%97,rd=[-185,-111,-37,37,111,185],dist=(x,z)=>Math.min(...rd.map(r=>Math.min(Math.abs(x-r),Math.abs(z-r))));
+  for(let x=-250;x<=250;x+=11)for(let z=-250;z<=250;z+=11){const h=hs(x,z);if(h%3)continue;const px=x+(h%7-3)*.9,pz=z+(h%5-2)*.9;if(dist(px,pz)<9.5||!inWorld(px,pz)||blocked(px,pz,1.1,null,true))continue;positions.push({x:px,z:pz,zone:'lote',type:[0,1,0,1,3,2][h%6]});}
+  for(let x=-400;x<=-264;x+=7)for(let z=20;z<=102;z+=7){const h=hs(x,z);if(h%2)continue;const px=x+(h%7-3)*.8,pz=z+(h%5-2)*.8;if(Math.abs(pz-37)<6.5||!inWorld(px,pz)||blocked(px,pz,1.1,null,true))continue;positions.push({x:px,z:pz,zone:'lote',type:h%7===0&&palmSource?4:[0,1,0,3,1,2][h%6]});}}
+ const placements=positions.slice(0,1100).map((o,i)=>({...o,id:i,type:gardenSpecies46(o,i,!!palmSource)}));
  // Register collision once, even for gardens whose render instances are not needed yet.
  for(const o of placements)addWorldBox(o.x,o.z,o.type===2||o.type===3?.38:.28,o.type===2||o.type===3?.38:.28);
  const residents=spatialResidents06(placements,o=>{
