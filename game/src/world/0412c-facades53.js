@@ -1,6 +1,8 @@
 // Etapa 53: pinturas variadas para fachadas (cada edificio recibe un color propio).
 function installFacades53(){
  if(stage42.facades53)return;stage42.facades53={n:0};
+ // Colores más vivos en toda la ciudad (saturación global, una sola vez al instalar).
+ try{const ipc=scene.imageProcessingConfiguration,cc=new B.ColorCurves();cc.globalSaturation=26;ipc.colorCurves=cc;ipc.colorCurvesEnabled=true;}catch(e){}
  const pal=['#f0c75e','#7ec4d8','#e9929f','#86c593','#eb9a62','#c8a6dd','#f3e6c4','#d9715f','#9fc1e8','#e3d27a'];
  const re=/^(Piedra crema|Estuco|Pintura cream|Fachada\b|pared\d?\b|Pared residencial|Bloque desnudo|.*Bloque de patio)/i,wallMesh=/^(Casa|Vivienda)[^|]* white/i,skip=/Teatro|Catedral|Palacio|Banco|BANP|BAC|Iglesia|Hotel|Polic|Ministerio|Torre|Maxi|Eski|súper/i,cache=new Map();
  const run=()=>{for(const m of scene.meshes){try{const mt=m.material;if(!mt||(m.metadata&&m.metadata.f53)||!(re.test(mt.name)||(mt.name==='white'&&wallMesh.test(m.name+' '+mt.name)))||skip.test(m.name))continue;m.metadata=Object.assign(m.metadata||{},{f53:1});

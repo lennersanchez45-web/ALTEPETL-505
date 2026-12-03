@@ -3277,8 +3277,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1893,
-      "sha256": "9a560e87cd793556c4690d037334a5cbeefd5a2ee6f25583a5483a61fe68c765"
+      "utf8Bytes": 1926,
+      "sha256": "b7386c75e5f33536a76243755ca7ff1a2cc81095b754fa05e93cd6debda54243"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3357,8 +3357,8 @@
       "group": "world",
       "symbol": "installFacades53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2161,
-      "sha256": "f05c315c6ad9a97385b37d34f49b9444a65358d3e9b0167b0ec4b8bd890e7f34"
+      "utf8Bytes": 2405,
+      "sha256": "3a284d08c69cb61c45240ed07eda3a8c4803318e8d57fd671cfa7e1e6ff38071"
     },
     {
       "path": "game/src/world/0412d-barrio53.js",
@@ -3367,6 +3367,22 @@
       "type": "FunctionDeclaration",
       "utf8Bytes": 2417,
       "sha256": "416ab093ad2ed39553b2e5eaab77aef85fc5ca7e91d7548a41050cb22acb1155"
+    },
+    {
+      "path": "game/src/world/0412e-poles53.js",
+      "group": "world",
+      "symbol": "installPoles53",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 2804,
+      "sha256": "e1827912c125117576d9f337e2d9b612b58033126f51e15fbe18c374b31a3a29"
+    },
+    {
+      "path": "game/src/world/0412f-lots53.js",
+      "group": "world",
+      "symbol": "installLots53",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 5532,
+      "sha256": "289f06109b505176b6345db6aac19ee2181d9abdeadce6d233535c58d361bd37"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
