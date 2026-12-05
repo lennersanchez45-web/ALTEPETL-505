@@ -256,3 +256,9 @@ Prueba pura: `node tests/performance-block15.cjs`. No certifica FPS en Android f
 Sin bajar calidad. `stepTraffic25` reconstruía el snapshot de toda la flota y la lista de peatones (filter/map) una vez por vehículo y frame; ahora se construyen una vez por frame y todos planifican desde el mismo estado de inicio de frame, con niveles por altura cacheados. El giro de tráfico reutiliza la misma lista de peatones. En `contact40`, `groundAt(x,z)` se muestreaba dentro del bucle de vehículos; ahora es una sola muestra por llamada.
 
 Prueba pura: `node tests/performance-block16.cjs` (18 vehículos × 60 frames: 60 snapshots en vez de 1080). No certifica FPS en Android físico.
+
+## Bloque 17 — rocas y juncos del lago solo cerca de la orilla
+
+Sin bajar calidad. Las rocas (1.051 instancias finas de 60 vértices) y los juncos (114 instancias de 198 vértices) tienen la esfera envolvente de toda la orilla, así que se dibujaban también tierra adentro: 85.632 vértices por cuadro activos en el spawn, ya tapados por la niebla (fin a 280 m; la orilla está a z≈-294). Ahora residen solo cuando el jugador está a menos de ~264 m de la orilla (z<-30, con histéresis hasta z<-15), con la misma geometría y materiales al acercarse.
+
+Prueba pura: `node tests/performance-block17.cjs`. No certifica FPS en Android físico.
