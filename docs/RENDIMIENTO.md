@@ -268,3 +268,10 @@ Prueba pura: `node tests/performance-block17.cjs`. No certifica FPS en Android f
 Sin bajar calidad. Los peatones mantienen la raíz activa hasta 140 m pero apagan sus mallas cercanas más allá del detalle (45 m en calidad media) y los actores hasta 110 m con detalle a 40 m; no hay LOD humano. Su `AnimationGroup` seguía evaluando huesos invisibles cada cuadro. Ahora `syncAnimations` y `setClip` usan la misma visibilidad real: raíz activa y (cerca o LOD visible). Lejos sin LOD el clip se suspende y se reanuda al acercarse; con LOD visible sigue animando igual.
 
 Prueba pura: `node tests/performance-block18.cjs`. No certifica FPS en Android físico.
+
+## Bloque 19 — Traffic.plan sin recálculos ni escaneos de locks
+
+Sin bajar calidad. Cada `plan()` recalculaba el extent (seno/coseno del heading) de cada vecino en el bucle de líderes y otra vez en las comprobaciones de salida/cruce, y buscaba el dueño de cada lock con `all.find` por vehículo. Ahora el snapshot por frame cachea `extX`/`extZ` una vez por vehículo, el nivel por altura trae su índice `byId` y `plan()` lo usa para los locks; el bucle de líderes descarta primero por distancia longitudinal antes de medir el lateral.
+
+Prueba pura: `node tests/performance-block19.cjs` (6.600 planes aleatorios con equivalencia exacta de velocidad, razón, límite, locks, claims y denied contra el camino sin caché; lecturas de heading 0 con caché contra 3.030 sin caché en el fixture). No certifica FPS en Android físico.
+Banco local del fixture (40 vehículos, 80 peatones, 120.000 planes, mismo resultado): 9,98-10,64 s sin caché contra 2,57-2,91 s con caché/índice. Es CPU de escritorio con un fixture mayor que el tráfico real, no FPS de Android.

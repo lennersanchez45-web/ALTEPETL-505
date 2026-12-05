@@ -7,7 +7,9 @@ function trafficFrame25(){
  const frame=typeof scene!=='undefined'&&scene.getFrameId?scene.getFrameId():-1;
  if(trafficFrameCache25&&trafficFrameCache25.frame===frame&&trafficFrameCache25.time===gameplayTime)return trafficFrameCache25;
  const snapshots=fleetSnapshot25(),byId=new Map();
- for(const o of snapshots)byId.set(o.id,o);
+ // Bloque 19: extents por snapshot una vez por frame; plan() los reutiliza
+ // en vez de recalcular seno/coseno por vehículo, cruce y vecino.
+ for(const o of snapshots){o.extX=Logic25.extent(o,'x');o.extZ=Logic25.extent(o,'z');byId.set(o.id,o);}
  const peopleRefs=[...pedestrians,...city.actors,...(!homeMode&&!driving?[player]:[])].filter(p=>!p.downUntil);
  const people=peopleRefs.map(p=>({x:p.root.position.x,z:p.root.position.z,y:p.root.position.y}));
  trafficFrameCache25={frame,time:gameplayTime,snapshots,byId,peopleRefs,people,levels:new Map()};
@@ -17,8 +19,10 @@ function trafficPeopleRefs25(){return trafficFrame25().peopleRefs;}
 function trafficLevel25(frame,y){
  let level=frame.levels.get(y);
  if(!level){
+  const vehicles=frame.snapshots.filter(o=>Math.abs(o.y-y)<2.8);
   level={
-   vehicles:frame.snapshots.filter(o=>Math.abs(o.y-y)<2.8),
+   vehicles,
+   byId:new Map(vehicles.map(o=>[o.id,o])),
    people:frame.people.filter(p=>Math.abs(p.y-y)<2.8)
   };
   frame.levels.set(y,level);
@@ -32,7 +36,7 @@ function stepTraffic25(v,dt){
  const sameLevel=level.vehicles.some(o=>o.id===v.id)?level.vehicles:[...level.vehicles,snap];
  if(overpass50.installed)simulation25.traffic.locks.delete('37,-37');
  const bridgePhase=(axis,c,center)=>overpass50.installed&&(axis==='z'&&center===37&&c===-37||axis==='x'&&center===-37&&c===37)?'green':trafficPhase28(axis,c,center);
- const plan=simulation25.traffic.plan(snap,sameLevel,level.people,bridgePhase);
+ const plan=simulation25.traffic.plan(snap,sameLevel,level.people,bridgePhase,level.byId);
  const acc=plan.speed<v.trafficSpeed?3:1.15;
  v.trafficSpeed+=clamp(plan.speed-v.trafficSpeed,-acc*dt,acc*dt);
  let delta=Math.min(v.trafficSpeed*dt,plan.moveLimit);

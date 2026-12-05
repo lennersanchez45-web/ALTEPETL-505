@@ -11,6 +11,7 @@ const ctx={
  fleetSnapshot25(){snapshotBuilds++;return cars.map(v=>({id:v.id,x:v.root.position.x,z:0,y:0,width:2,length:4,axis:'x',dir:1,active:true,speed:5}));},
  simulation25:{traffic:{locks:new Map(),plan(snap,all,people){plans++;assert(all.some(o=>o.id===snap.id));assert.equal(people.length,31);return{speed:6,reason:'cruise',moveLimit:Infinity};}}},
  overpass50:{installed:false},trafficPhase28:()=>'green',
+ Logic25:{extent:(o,axis)=>(axis==='x'?o.length:o.width)/2},
  clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),blocked:()=>false,groundAt:()=>0,traffic23:{respawns:0},
 };
 vm.createContext(ctx);
