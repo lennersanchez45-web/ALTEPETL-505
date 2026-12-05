@@ -12,5 +12,5 @@ function installFacades53(){
   m.material=c;stage42.facades53.n++;}catch(e){stage42.facades53.err=String(e)+m.name;}}};
  const soilRe=/Terreno residencial extendido|Pasaje residencial de tierra|Tierra compactada31|Suelo terroso|Suelo de solar34|Solar con tierra/,warm=[[1.55,1.22,.92],[1.4,1.2,1.0],[1.5,1.3,1.05],[1.35,1.1,.85]];
  const soil=()=>{for(const m of scene.materials){if(m.name!=='Rotulos_integrados'||!m.albedoTexture||(m.metadata&&m.metadata.r53))continue;m.metadata=Object.assign(m.metadata||{},{r53:1});const t=m.albedoTexture;if(!t.metadata?.r53){t.metadata={r53:1};t.vScale=-1;t.vOffset=1;}}for(const m of scene.materials){if(!soilRe.test(m.name)||!m.albedoColor||(m.metadata&&m.metadata.s53))continue;m.metadata=Object.assign(m.metadata||{},{s53:1});const w=warm[Math.abs(m.name.length)%4];m.albedoColor=new B.Color3(w[0],w[1],w[2]);}};
- run();soil();let k=0;scene.onBeforeRenderObservable.add(()=>{if(++k%45===0){run();soil();}});
+ run();soil();let k=0,seen=scene.meshes.length+'|'+scene.materials.length;scene.onBeforeRenderObservable.add(()=>{if(++k%45===0){const key=scene.meshes.length+'|'+scene.materials.length;if(key!==seen){seen=key;run();soil();}}}); // Bloque 15: sin re-escanear si no llegó nada nuevo
 }

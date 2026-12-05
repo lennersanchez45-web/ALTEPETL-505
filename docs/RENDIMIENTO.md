@@ -244,3 +244,9 @@ En su lugar se atacan las llamadas de dibujo innecesarias. `mergeDetail23` fusio
 Las plantillas del guineo modelado de patios (`plants37`) y de los árboles Sapling (`vegetation38`) también se fusionan por material antes de crear instancias, para no instanciar cada pieza suelta del modelo. Las palmas y jardines ya estaban fusionados por material (2 mallas por planta) y no cambian.
 
 La prueba `tests/performance-block14.cjs` es pura (sin LFS ni navegador): registra las fusiones con un Babylon simulado y comprueba los grupos por material y el conteo estimado de las matas. No certifica FPS en un teléfono físico.
+
+## Bloque 15 — sombras sin suelo plano, fachadas sin re-escaneo, HUD sin DOM repetido
+
+Sin bajar calidad. La lista de sombras excluía suelo por nombre, pero no atrapaba mallas fusionadas planas (parches de tierra/asfalto, charcos, arena mojada, playas, solar con tierra): su sombra cae bajo ellas mismas y era trabajo de dibujo inútil en el pase de sombras. Fachadas53 re-escaneaba todas las mallas y materiales cada 45 frames para siempre; ahora solo corre si cambió el conteo de mallas/materiales (llegó algo por streaming). El HUD de combate escribía ancho/aria/hidden en cada llamada y la vegetación apagada llamaba `setEnabled(false)` sin guarda en cada frame; ahora solo se escribe si el valor cambió.
+
+Prueba pura: `node tests/performance-block15.cjs`. No certifica FPS en Android físico.
