@@ -250,3 +250,9 @@ La prueba `tests/performance-block14.cjs` es pura (sin LFS ni navegador): regist
 Sin bajar calidad. La lista de sombras excluía suelo por nombre, pero no atrapaba mallas fusionadas planas (parches de tierra/asfalto, charcos, arena mojada, playas, solar con tierra): su sombra cae bajo ellas mismas y era trabajo de dibujo inútil en el pase de sombras. Fachadas53 re-escaneaba todas las mallas y materiales cada 45 frames para siempre; ahora solo corre si cambió el conteo de mallas/materiales (llegó algo por streaming). El HUD de combate escribía ancho/aria/hidden en cada llamada y la vegetación apagada llamaba `setEnabled(false)` sin guarda en cada frame; ahora solo se escribe si el valor cambió.
 
 Prueba pura: `node tests/performance-block15.cjs`. No certifica FPS en Android físico.
+
+## Bloque 16 — snapshot de tráfico compartido por frame, colisión sin re-muestreo
+
+Sin bajar calidad. `stepTraffic25` reconstruía el snapshot de toda la flota y la lista de peatones (filter/map) una vez por vehículo y frame; ahora se construyen una vez por frame y todos planifican desde el mismo estado de inicio de frame, con niveles por altura cacheados. El giro de tráfico reutiliza la misma lista de peatones. En `contact40`, `groundAt(x,z)` se muestreaba dentro del bucle de vehículos; ahora es una sola muestra por llamada.
+
+Prueba pura: `node tests/performance-block16.cjs` (18 vehículos × 60 frames: 60 snapshots en vez de 1080). No certifica FPS en Android físico.
