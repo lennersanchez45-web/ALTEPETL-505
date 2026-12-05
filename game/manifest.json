@@ -1810,6 +1810,14 @@
       "sha256": "d04c19a42d276d18984efa0ac5fa156e676556d4335a1164de654a2633af469a"
     },
     {
+      "path": "game/src/interface/0221b-radio53.js",
+      "group": "interface",
+      "symbol": "installRadio53",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 4250,
+      "sha256": "c415a8a76f5e0cf3fc7c960f0114af930521214ff5a9db932eba7db872e4b907"
+    },
+    {
       "path": "game/src/state/0222-stage33.js",
       "group": "state",
       "symbol": "stage33",
@@ -3277,8 +3285,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1910,
-      "sha256": "d8fd1cb01311b2b8ba6151e48a96c9cc246f040c000909d31f30091faa53172b"
+      "utf8Bytes": 1927,
+      "sha256": "8c81bb68e3219d2a8b319cf9de7e73a4fc0d862fc7666a83b3e38d2a042c5284"
     },
     {
       "path": "game/src/state/0405-story42.js",

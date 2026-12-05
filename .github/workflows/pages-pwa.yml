@@ -65,6 +65,8 @@ jobs:
           assert web.stat().st_size < portable.stat().st_size * .85
           assert len(resources)>100
           PY
+      - name: Añadir la música y locuciones de la radio
+        run: python3 scripts/add_radio.py
       - name: Verificar que la web usa los módulos JavaScript verdaderos
         run: node tests/module-source.cjs dist/site/Managua.html
       - name: Probar instalación y archivos PWA
