@@ -83,3 +83,5 @@ python3 scripts/compress_textures.py dist/Managua-portable.html
 - [Manifiesto de orden de ensamblado](game/manifest.json).
 
 La primera migración comprobó una **identidad SHA-256 completa** entre el HTML anterior y el reorganizado; las 13 regresiones existentes continuaron pasando. Para futuras mejoras, modificar los archivos en `game/src/` y `game/styles/` y ejecutar las pruebas correspondientes, no el bloque `appSource` a mano.
+
+Nagua City — juego de Nicaragua en desarrollo.
