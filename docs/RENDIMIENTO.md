@@ -262,3 +262,9 @@ Prueba pura: `node tests/performance-block16.cjs` (18 vehículos × 60 frames: 6
 Sin bajar calidad. Las rocas (1.051 instancias finas de 60 vértices) y los juncos (114 instancias de 198 vértices) tienen la esfera envolvente de toda la orilla, así que se dibujaban también tierra adentro: 85.632 vértices por cuadro activos en el spawn, ya tapados por la niebla (fin a 280 m; la orilla está a z≈-294). Ahora residen solo cuando el jugador está a menos de ~264 m de la orilla (z<-30, con histéresis hasta z<-15), con la misma geometría y materiales al acercarse.
 
 Prueba pura: `node tests/performance-block17.cjs`. No certifica FPS en Android físico.
+
+## Bloque 18 — sin animar personajes lejanos invisibles
+
+Sin bajar calidad. Los peatones mantienen la raíz activa hasta 140 m pero apagan sus mallas cercanas más allá del detalle (45 m en calidad media) y los actores hasta 110 m con detalle a 40 m; no hay LOD humano. Su `AnimationGroup` seguía evaluando huesos invisibles cada cuadro. Ahora `syncAnimations` y `setClip` usan la misma visibilidad real: raíz activa y (cerca o LOD visible). Lejos sin LOD el clip se suspende y se reanuda al acercarse; con LOD visible sigue animando igual.
+
+Prueba pura: `node tests/performance-block18.cjs`. No certifica FPS en Android físico.

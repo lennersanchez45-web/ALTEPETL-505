@@ -15,13 +15,18 @@ const originalV4=(()=>{
  // Instancias humanas creadas. Las ocultas no deben seguir evaluando huesos.
  const actors=new Set(),aiming=new Set();let animationSync=null;
  function startClip(p){const q=p.v4,g=q.playing;g.start(q.repeat,q.speed,g.from,g.to,false);q.suspended=false;}
+ // Lejos, las mallas cercanas se apagan y no hay LOD humano: animar huesos
+ // invisibles es trabajo por cuadro sin ningún píxel que lo aproveche.
+ function personVisible(p){
+  return p.root?.isEnabled?.()!==false&&(!p.far||p.lodMeshes?.some(m=>m.isEnabled()));
+ }
  function syncAnimations(){
   // Antes de animar, devolver los brazos que se movieron para apuntar.
   for(const p of aiming){const q=p.v4;for(const [node,rotation] of q.aimRest)node.rotationQuaternion.copyFrom(rotation);q.aimRest=null;}
   aiming.clear();
   for(const p of actors){
    const q=p.v4;if(!q.playing)continue;
-   const visible=p.root.isEnabled();
+   const visible=personVisible(p);
    if(!visible&&!q.suspended){q.playing.stop();q.suspended=true;}
    else if(visible&&q.suspended)startClip(p);
   }
@@ -325,8 +330,8 @@ const originalV4=(()=>{
   if(p.v4.playing)p.v4.playing.stop();
   p.v4.active=name;p.v4.playing=group;p.mode=name;
   p.v4.repeat=repeat;p.v4.speed=speed;
-  // Un personaje oculto solo recuerda el clip; arranca al volver a verse.
-  if(p.root?.isEnabled?.()===false)p.v4.suspended=true;else startClip(p);
+  // Un personaje oculto o lejano sin LOD solo recuerda el clip; arranca al verse.
+  if(!personVisible(p))p.v4.suspended=true;else startClip(p);
   return true;
  }
  function seekClip(p,name,phase){
