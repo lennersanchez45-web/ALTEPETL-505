@@ -161,7 +161,7 @@ function updateLakeshore(){
   for(const b of lakeshore.birds){const t=time*b.speed+b.phase,flap=Math.sin(time*6.5+b.phase*3),glide=Math.sin(time*.7+b.phase)>.35;
    b.m.position.set(b.x+Math.cos(t)*b.radius,b.height+Math.sin(time*.9+b.phase)*.6,b.z+Math.sin(t)*b.radius*.7);
    const dx=-Math.sin(t)*b.speed,dz=Math.cos(t)*b.speed*.7;b.m.rotation.set(0,Math.atan2(dx,dz),b.speed>0?-.18:.18);b.m.scaling.y=glide?.55:flap;}
-  for(const f of lakeshore.floating){if(!f.root.isEnabled())continue;f.root.position.y=(f.buoy?-.02:-.1)+Math.sin(time*.85+f.phase)*.05;if(!f.buoy){f.root.rotation.z=Math.sin(time*.67+f.phase)*.014;f.root.rotation.x=Math.sin(time*.51+f.phase*2)*.008;}}
+  for(const f of lakeshore.floating){if(!f.root.isEnabled())continue;f.root.position.y=(f.buoy?-.02:.03)+Math.sin(time*.85+f.phase)*.05;if(!f.buoy){f.root.rotation.z=Math.sin(time*.67+f.phase)*.014;f.root.rotation.x=Math.sin(time*.51+f.phase*2)*.008;}}
  }
  // Oleaje contra la orilla, más fuerte cuanto más cerca del agua.
  if(audio&&playing&&!homeMode&&hero.z<-245&&gameplayTime>=lakeshore.nextWave){

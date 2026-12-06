@@ -37,7 +37,8 @@ function installBeach53(){
  for(let i=0;i<7;i++){const m=new B.StandardMaterial('Anillo53 '+i,scene);m.disableLighting=true;m.emissiveColor=new B.Color3(.95,.98,1);m.diffuseColor=B.Color3.Black();m.opacityTexture=ringTex;m.backFaceCulling=false;m.disableDepthWrite=true;m.alpha=0;
   const d=B.MeshBuilder.CreateGround('Anillo de agua53',{width:1,height:1},scene);d.material=m;d.isPickable=false;d.position.y=-.16;d.setEnabled(false);state.rings.push({mesh:d,mat:m,age:9});}
  const baseGround=groundAt,baseWorld=inWorld;
- const inWade=(x,z)=>x>X0&&x<X1&&z<Z0&&z>Z1;
+ const onPier=(x,z)=>Math.abs(x+222)<2.6&&z<-276&&z>-312;
+ const inWade=(x,z)=>x>X0&&x<X1&&z<Z0&&z>Z1&&!onPier(x,z);
  groundAt=function(x,z){if(inWade(x,z)){const t=clamp((Z0-z)/(Z0-Z1),0,1),edge=Math.min(1,(x-X0)/6,(X1-x)/6);return baseGround(x,Z0+.01)*(1-t)+DEEP*t*clamp(edge,0,1)+(1-clamp(edge,0,1))*t*baseGround(x,Z0+.01);}return baseGround(x,z);};
  inWorld=function(x,z){return inWade(x,z)||(x>X0&&x<=-270&&z>=-288&&z<-262)||(x>=108&&x<344&&z>-295.5&&z<-262)||baseWorld(x,z);};
  const walk0=GAIT.walkSpeed,run0=GAIT.runSpeed;let clock=0,drop=0;
