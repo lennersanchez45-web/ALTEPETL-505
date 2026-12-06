@@ -8,6 +8,8 @@ function installSignals24(){
  // Las luces de un mismo eje cambian juntas: bastan seis materiales para toda la ciudad.
  const leds={x:null,z:null};for(const axis in leds)leds[axis]=['#ca322f','#efb647','#60b76c'].map((c,n)=>pbr('LED '+axis+n,c,.5));
  for(const [x,z] of [[-111,37],[-37,37],[37,37],[111,37],[37,-111],[37,-37],[37,111]])for(const axis of ['x','z'])for(const direction of [-1,1]){
+ // En el paso a desnivel la avenida central pasa por arriba: un pórtico a ras de suelo cortaría la rampa.
+ if(axis==='z'&&x===37&&z===-37)continue;
  const root=new B.TransformNode('Pórtico vial '+axis+' '+direction,scene);root.position.set(x,0,z);root.rotation.y=axis==='x'?Math.PI/2:0;
  const postx=direction*8.3,postz=direction*9.8;
  const mast=B.MeshBuilder.CreateTube('Brazo elevado amarillo',{path:[V(postx,0,postz),V(postx,5.1,postz),V(postx*.98,5.65,postz),V(postx*.91,5.90,postz),V(-postx*.62,5.90,postz)],radius:.11,tessellation:10},scene);mast.parent=root;mast.material=yellow;mast.isPickable=false;
