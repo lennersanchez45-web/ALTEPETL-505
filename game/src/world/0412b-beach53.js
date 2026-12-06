@@ -2,7 +2,7 @@
 // y un tramo poco profundo por el que se puede caminar con el agua a las rodillas.
 function installBeach53(){
  if(stage42.beach53)return;const state=stage42.beach53={wade:0,rings:[]};
- const X0=-700,X1=-184,Z0=-287,Z1=-304,DEEP=-.62;
+ const X0=-700,X1=-184,Z0=-287,Z1=-304,Z2=-352,DEEP=-.62,SWIM=-.3;state.swim=0;
  const rng=(seed=5331)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  // Arena: base dorada, manchas suaves, ondas del viento, granos y conchitas.
  const mkSand=nm=>{const t=new B.DynamicTexture(nm,{width:512,height:512},scene,true),c=t.getContext(),r=rng();
@@ -38,17 +38,21 @@ function installBeach53(){
   const d=B.MeshBuilder.CreateGround('Anillo de agua53',{width:1,height:1},scene);d.material=m;d.isPickable=false;d.position.y=-.16;d.setEnabled(false);state.rings.push({mesh:d,mat:m,age:9});}
  const baseGround=groundAt,baseWorld=inWorld;
  const onPier=(x,z)=>Math.abs(x+222)<2.6&&z<-276&&z>-312;
- const inWade=(x,z)=>x>X0&&x<X1&&z<Z0&&z>Z1&&!onPier(x,z);
- groundAt=function(x,z){if(inWade(x,z)){const t=clamp((Z0-z)/(Z0-Z1),0,1),edge=Math.min(1,(x-X0)/6,(X1-x)/6);return baseGround(x,Z0+.01)*(1-t)+DEEP*t*clamp(edge,0,1)+(1-clamp(edge,0,1))*t*baseGround(x,Z0+.01);}return baseGround(x,z);};
+ const inWade=(x,z)=>x>X0&&x<X1&&z<Z0&&z>Z2&&!onPier(x,z);
+ groundAt=function(x,z){if(inWade(x,z)){const t=clamp((Z0-z)/(Z0-Z1),0,1),edge=clamp(Math.min(1,(x-X0)/6,(X1-x)/6),0,1),deep=z<Z1?DEEP+(SWIM-DEEP)*clamp((Z1-z)/4,0,1):DEEP,b=baseGround(x,Z0+.01);return b*(1-t)+deep*t*edge+(1-edge)*t*b;}return baseGround(x,z);};
  inWorld=function(x,z){return inWade(x,z)||(x>X0&&x<=-270&&z>=-288&&z<-262)||(x>=108&&x<344&&z>-295.5&&z<-262)||baseWorld(x,z);};
+ {const bm=B.MeshBuilder.CreateSphere('Boya de límite de nado53',{diameter:.7,segments:8},scene),bmat=new B.StandardMaterial('Boya de nado53',scene);bmat.diffuseColor=new B.Color3(.95,.45,.1);bmat.emissiveColor=new B.Color3(.35,.14,.03);bm.material=bmat;bm.isPickable=false;bm.position.set(X0+6,-.12,Z2-1.2);bm.freezeWorldMatrix();for(let x=X0+18;x<X1-4;x+=12){const c=bm.createInstance('Boya de límite de nado53');c.position.set(x,-.12,Z2-1.2);c.isPickable=false;c.freezeWorldMatrix();}}
  const walk0=GAIT.walkSpeed,run0=GAIT.runSpeed;let clock=0,drop=0;
  scene.onBeforeRenderObservable.add(()=>{
   const dt=Math.min(engine.getDeltaTime()/1000,.1);clock+=dt;
   foams.forEach((m,i)=>{const ph=clock*.55+i*2.1,s=Math.sin(ph),push=.5+.5*s;m.alpha=clamp(.15+.85*push,0,1)*(.75-i*.1);foamTex.vOffset=0;foamTex.uOffset=clock*.01;});
-  const p=playing&&!driving?player.root.position:null;let depth=0;
-  if(p&&inWade(p.x,p.z)){depth=clamp((Z0-p.z)/(Z0-Z1),0,1);}
+  const rider=!!stage42.boats53?.boat,p=playing&&!driving&&!rider?player.root.position:null;let depth=0,swim=0;
+  if(p&&inWade(p.x,p.z)){depth=clamp((Z0-p.z)/(Z0-Z1),0,1);swim=clamp((Z1-p.z)/5,0,1);}
+  state.swim+=(swim-state.swim)*(1-Math.exp(-dt*5));
+  // Nado: cuerpo tumbado sobre el agua, más lento, con brazadas de la animación de caminar.
+  if(p&&state.swim>.01){player.root.rotation.x=-1.2*state.swim;}else if(!rider&&player.root.rotation.x!==0&&Math.abs(player.root.rotation.x)<1.3){player.root.rotation.x=0;}
   state.wade+=(depth-state.wade)*(1-Math.exp(-dt*6));
-  const f=1-state.wade*.42;GAIT.walkSpeed=walk0*f;GAIT.runSpeed=run0*f;
+  const f=1-state.wade*.42+state.swim*.5;GAIT.walkSpeed=walk0*f;GAIT.runSpeed=run0*f;
   drop-=dt;
   if(p&&state.wade>.04&&(frameMoveSpeed||0)>.35&&drop<=0){drop=.32;const ring=state.rings.reduce((a,b)=>b.age>a.age?b:a);ring.age=0;ring.mesh.position.set(p.x,-.16,p.z);ring.mesh.setEnabled(true);}
   for(const r of state.rings){if(r.age>=2)continue;r.age+=dt;const k=r.age/1.4;r.mesh.scaling.setAll(.5+k*2.4);r.mat.alpha=Math.max(0,.75*(1-k));if(r.age>=1.4)r.mesh.setEnabled(false);}

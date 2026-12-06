@@ -838,8 +838,8 @@
       "group": "world",
       "symbol": "installWaterfront23",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 4910,
-      "sha256": "0e18ae560da3df04d5ba0650afa1c7f024a4f11aca6b9696046fd8b795fd8a0f"
+      "utf8Bytes": 4947,
+      "sha256": "c2d825e74dbc0b15183cbbb66848caaa852208e9a29ef6117f106c26b4942ac0"
     },
     {
       "path": "game/src/world/0104-city24.js",
@@ -1670,8 +1670,8 @@
       "group": "world",
       "symbol": "installLakeshore",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 16773,
-      "sha256": "abf348714f16dd06c117f18f5471f9a3be7534d500fe10ee9a5a44ef8f6640f0"
+      "utf8Bytes": 16877,
+      "sha256": "a344d84035309c977d154edca37e144b8815d793b90973c03a7f4889a6fcf79e"
     },
     {
       "path": "game/src/rendering/0205-pbr-shared-grass31.js",
@@ -3357,8 +3357,8 @@
       "group": "world",
       "symbol": "installBeach53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 6855,
-      "sha256": "00ffabfcba412615236daca1622e5398b92cf174f9411a01495e6c84866bd4fb"
+      "utf8Bytes": 7809,
+      "sha256": "98c35d293290a8ea977e678b2f88474d01dac7fc031e531fc05c42fdba65fdec"
     },
     {
       "path": "game/src/world/0412c-facades53.js",
@@ -3389,8 +3389,8 @@
       "group": "world",
       "symbol": "installBoats53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 5611,
-      "sha256": "3c1f5c41d7949a22c8a6b5cdf2e8125f8e572e4cade75c29c3c3dd19f37dcc28"
+      "utf8Bytes": 12261,
+      "sha256": "3f2c9f8eaaf41c088db20299c41443c0238941360b4613502743ed0ef7988c00"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
