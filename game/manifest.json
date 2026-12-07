@@ -3389,16 +3389,16 @@
       "group": "world",
       "symbol": "installBoats53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 11311,
-      "sha256": "dcf12cdce4c50a98df97901fd5c169c3b7d86891464ab009c22cd89023feae2f"
+      "utf8Bytes": 11354,
+      "sha256": "3687a6a9b0860a6b48fb6799d99b148c1efe7c741c2e5fc7f6934b9156b26bdf"
     },
     {
       "path": "game/src/world/0412h-boatmodel53.js",
       "group": "world",
       "symbol": "buildBoat53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 5785,
-      "sha256": "4510061f4a295dafd5f2cc033dd276d2299181be06a175d259a97a1e823abf4a"
+      "utf8Bytes": 6261,
+      "sha256": "c814815acec385d14d7d8b9844cf372869738ce104117aca3ba07d268651dbbc"
     },
     {
       "path": "game/src/world/0412i-sandino54.js",

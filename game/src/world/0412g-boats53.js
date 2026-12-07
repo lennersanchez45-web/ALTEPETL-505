@@ -36,7 +36,7 @@ function installBoats53(){
  const dress=b=>{const root=b.root;if(root.__boat53)return root.__boat53;if(b.kind!=='panga')root.rotation.y+=Math.PI;
   const pos0=root.position.clone(),rot0=root.rotation.clone();root.position.set(0,0,0);root.rotation.set(0,0,0);root.computeWorldMatrix(true);
   const sp=specOf(root),info=buildBoat53(root,sp);mergeDetail23(root);root.position.copyFrom(pos0);root.rotation.copyFrom(rot0);
-  return root.__boat53={spec:sp,info,helm:{x:0,z:sp.L*(sp.kind==='panga'?-.3:-.28),deck:info.floorTop}};};
+  return root.__boat53={spec:sp,info,helm:{x:0,z:sp.L*(sp.kind==='panga'?-.2:-.28),deck:info.floorTop-.34}};};
  const helm=b=>dress(b).helm;
  for(const b of list())dress(b);
  const btn=document.createElement('button');btn.id='boat53';btn.type='button';
@@ -73,7 +73,7 @@ function installBoats53(){
   const m=r.metadata;if(m){if('x31' in m){m.x31=r.position.x;m.z31=r.position.z;}if(m.center){m.center.x=r.position.x;m.center.z=r.position.z;}}
   // Piloto de pie junto al motor, mirando hacia la proa.
   const h=helm(b),c=Math.cos(st.heading),s=Math.sin(st.heading),pp=player.root.position;
-  pp.x=r.position.x+h.x*c+h.z*s;pp.z=r.position.z-h.x*s+h.z*c;pp.y=r.position.y+h.deck;player.root.rotation.y=Math.atan2(-fx,-fz);player.moveX=player.moveZ=0;
+  pp.x=r.position.x+h.x*c+h.z*s;pp.z=r.position.z-h.x*s+h.z*c;pp.y=r.position.y+h.deck;player.root.rotation.y=Math.atan2(-fx,-fz);player.root.rotation.x=.12+st.pitch*.5;player.moveX=player.moveZ=0;
   // La cámara se coloca detrás de la proa, como al conducir la camioneta.
   if(Math.abs(fwd)>1.5&&time-lastLook>1.2){const tgt=Math.atan2(fx,-fz),d=Math.atan2(Math.sin(tgt-yaw),Math.cos(tgt-yaw));yaw+=d*(1-Math.exp(-dt*2.8*clamp(Math.abs(fwd)/7,.35,1)));}
   wake(r,fx,fz,fwd,dt,half);
