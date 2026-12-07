@@ -3541,8 +3541,8 @@
       "group": "world",
       "symbol": "updateHouses44",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1183,
-      "sha256": "341457d0afe5557280b5c42b2134a4b40d245f9a23a9c8fb6d286d21b243dfac"
+      "utf8Bytes": 1708,
+      "sha256": "4c81e4b485a23a26ace92e6df1083f2ab4015199b015a24268e2802dcb53c13a"
     },
     {
       "path": "game/src/engine/0431-install-technical44.js",
