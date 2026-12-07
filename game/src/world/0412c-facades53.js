@@ -5,7 +5,8 @@ function installFacades53(){
  try{const ipc=scene.imageProcessingConfiguration,cc=new B.ColorCurves();cc.globalSaturation=26;ipc.colorCurves=cc;ipc.colorCurvesEnabled=true;}catch(e){}
  const pal=['#f0c75e','#7ec4d8','#e9929f','#86c593','#eb9a62','#c8a6dd','#f3e6c4','#d9715f','#9fc1e8','#e3d27a'];
  const re=/^(Piedra crema|Estuco|Pintura cream|Fachada\b|pared\d?\b|Pared residencial|Bloque desnudo|.*Bloque de patio)/i,wallMesh=/^(Casa|Vivienda)[^|]* white/i,skip=/Teatro|Catedral|Palacio|Banco|BANP|BAC|Iglesia|Hotel|Polic|Ministerio|Torre|Maxi|Eski|súper/i,cache=new Map();
- const run=()=>{for(const m of scene.meshes){try{const mt=m.material;if(!mt||(m.metadata&&m.metadata.f53)||!(re.test(mt.name)||(mt.name==='white'&&wallMesh.test(m.name+' '+mt.name)))||skip.test(m.name))continue;m.metadata=Object.assign(m.metadata||{},{f53:1});
+ const bigWall=m=>{const e=m.getBoundingInfo().boundingBox.extendSizeWorld;return Math.max(e.x,e.z)>=2.5&&e.y>=1&&/Panader|Pulper|Ferreter|Local|Barrio|Tienda|Casa|Vivienda|Farmacia|Taller|Comedor/i.test(m.name);};
+ const run=()=>{for(const m of scene.meshes){try{const mt=m.material;if(!mt||(m.metadata&&m.metadata.f53)||!(re.test(mt.name)||(mt.name==='white'&&(wallMesh.test(m.name+' '+mt.name)||bigWall(m))))||skip.test(m.name))continue;m.metadata=Object.assign(m.metadata||{},{f53:1});
   const c0=m.getBoundingInfo().boundingSphere.centerWorld;let h=Math.round(c0.x/6)*73856093^Math.round(c0.z/6)*19349663;for(const ch of m.name)h=(h*31+ch.charCodeAt(0))|0;
   const i=Math.abs(h)%pal.length,key=mt.name+'|'+i;let c=cache.get(key);
   if(!c){c=mt.clone(mt.name+' pintada53 '+i);const col=B.Color3.FromHexString(pal[i]);if('albedoColor' in c)c.albedoColor=col;else c.diffuseColor=col;cache.set(key,c);}

@@ -3365,8 +3365,8 @@
       "group": "world",
       "symbol": "installFacades53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2405,
-      "sha256": "3a284d08c69cb61c45240ed07eda3a8c4803318e8d57fd671cfa7e1e6ff38071"
+      "utf8Bytes": 2634,
+      "sha256": "0efd6c3f66c2a028f0c43d21611502fbcdd4247dc626914b66a241bea2e29fdc"
     },
     {
       "path": "game/src/world/0412d-barrio53.js",
