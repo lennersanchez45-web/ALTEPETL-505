@@ -3285,8 +3285,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1944,
-      "sha256": "d59c819cb21c10dd2d78a54367cb949279bdeeaa64cd682f8b42208a6f92cfa8"
+      "utf8Bytes": 1963,
+      "sha256": "3d5d0611f4d83cef3e869fdee7c4ad3275b8c747405a305d2528c767103bc109"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3399,6 +3399,14 @@
       "type": "FunctionDeclaration",
       "utf8Bytes": 5785,
       "sha256": "4510061f4a295dafd5f2cc033dd276d2299181be06a175d259a97a1e823abf4a"
+    },
+    {
+      "path": "game/src/world/0412i-sandino54.js",
+      "group": "world",
+      "symbol": "installSandino54",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 3849,
+      "sha256": "01f3f716117ec4955c74389e029e089377a47e6362a84d4004f6b0453e840555"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
