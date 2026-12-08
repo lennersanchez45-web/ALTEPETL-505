@@ -54,8 +54,8 @@
       "group": "vehicles",
       "symbol": "Driving",
       "type": "VariableDeclaration",
-      "utf8Bytes": 5877,
-      "sha256": "19f2c5ae9ef53b065dfbee102b157df4f6ace32d94936a8aad5cd7b2490ab636"
+      "utf8Bytes": 5895,
+      "sha256": "ae4e814e4934159fa19d6c83e98a1d19c0503690f37de28ee067ba6c2d4428df"
     },
     {
       "path": "game/src/vehicles/0006-vehicle-contact13.js",
