@@ -55,9 +55,13 @@ function overpassGuardrails53(x,z,upper,r=0){
  if(!upper||!overpass50.installed||overpassRise50(z)<=.75)return false;
  if(Math.abs(z-overpass50.z)>=overpass50.halfLength)return false;
  const edge=overpass50.halfWidth+.21;
- const northRail=Math.abs(Math.abs(x-overpass50.x)-edge)<Math.max(0,r)+.18;
+ const northRail=Math.abs(z-overpass50.z)>overpass50.pedWidth57+1.4&&
+  Math.abs(Math.abs(x-overpass50.x)-edge)<Math.max(0,r)+.18;
  const eastRail=Math.abs(x-overpass50.x)>overpass50.halfWidth+1.3&&
   Math.abs(z-overpass50.z)<overpass50.pedHalf57&&pedRise57(x)>.75&&
   Math.abs(Math.abs(z-overpass50.z)-(overpass50.pedWidth57+.18))<Math.max(0,r)+.18;
  return northRail||eastRail;
 }
+
+// Los vehículos del tablero no pueden salir por la apertura hacia la rampa peatonal.
+function overpassGap54(x,z,r=0){return overpass50.installed&&Math.abs(z-overpass50.z)<=overpass50.pedWidth57+1.4&&Math.abs(Math.abs(x-overpass50.x)-overpass50.halfWidth)<Math.max(0,r)+.6&&Math.abs(x-overpass50.x)>overpass50.halfWidth-.6;}

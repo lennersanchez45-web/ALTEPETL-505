@@ -414,16 +414,16 @@
       "group": "world",
       "symbol": "groundAt",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 3647,
-      "sha256": "6d41a5a96029bf66b766716cfe9aa4eceb2bd4cd6bd491885646418b9c7952fc"
+      "utf8Bytes": 4029,
+      "sha256": "9d4e14e1d13e42df4293b73c171b92ad298d8050bb36635df49c901611a3f0cd"
     },
     {
       "path": "game/src/core/0051-blocked.js",
       "group": "core",
       "symbol": "blocked",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 849,
-      "sha256": "d9ba253c1b1932f49d7858226ea7fd39ae1c47e3b538c5d7b8626a2ea2836c5e"
+      "utf8Bytes": 1081,
+      "sha256": "a107b29b79d4165a33e28fdcb89e7413ebd372f45feec267c725440508c1c9c6"
     },
     {
       "path": "game/src/core/0052-slide.js",
