@@ -390,8 +390,8 @@
       "group": "world",
       "symbol": "inWorld",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 352,
-      "sha256": "0930e051b2197f7bf68ca181ac9e3cfb91d7b1e0434cf14cc5b450caa87bba6b"
+      "utf8Bytes": 383,
+      "sha256": "e5f5cef477c047f58cd3df00b08003c545a54fd856cb33c35ff667b6259b7bfd"
     },
     {
       "path": "game/src/characters/0048-surface-grid.js",
@@ -414,8 +414,8 @@
       "group": "world",
       "symbol": "groundAt",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 529,
-      "sha256": "90199ffcf83d742df6cc51d35ad5d647c10d2c9ef46ad92b3a83d620dcc9b93a"
+      "utf8Bytes": 3647,
+      "sha256": "6d41a5a96029bf66b766716cfe9aa4eceb2bd4cd6bd491885646418b9c7952fc"
     },
     {
       "path": "game/src/core/0051-blocked.js",
@@ -3285,8 +3285,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1963,
-      "sha256": "3d5d0611f4d83cef3e869fdee7c4ad3275b8c747405a305d2528c767103bc109"
+      "utf8Bytes": 1982,
+      "sha256": "4bbb2b0cf92c0ef413cc13215a20a8b9f7ae5aba9a316e7a4e14e4995ce51cdb"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3407,6 +3407,14 @@
       "type": "FunctionDeclaration",
       "utf8Bytes": 3849,
       "sha256": "01f3f716117ec4955c74389e029e089377a47e6362a84d4004f6b0453e840555"
+    },
+    {
+      "path": "game/src/world/0412j-airport54.js",
+      "group": "world",
+      "symbol": "installAirport54",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 8267,
+      "sha256": "3a00d4fe5da324f42560b4bbc45fcd999a09c97bfb7fd8b430fcf3c7a91fbaa9"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
