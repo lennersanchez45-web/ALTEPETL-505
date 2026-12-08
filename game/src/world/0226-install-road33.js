@@ -188,9 +188,9 @@ function installPedestrianCross57(){
  if(overpass50.cross57)return;
  const {x,z,pedHalf57,pedWidth57,halfWidth}=overpass50;
  overpass50.cross57=true;
- const paving=pbr('Pavimento peatonal mineral del puente57','#b5aaa0',.94);
- const shared=surfaceTextures31.concrete_wall_003;
- if(shared?.diff){paving.albedoTexture=shared.diff;paving.bumpTexture=shared.nor_gl;}
+ const paving=pbr('Pavimento peatonal asfaltado58','#6b6f6f',.97);
+ const shared=surfaceTextures31.asphalt_03;
+ if(shared?.diff){paving.albedoTexture=shared.diff;paving.bumpTexture=shared.nor_gl;paving.invertNormalMapY=true;if(paving.bumpTexture)paving.bumpTexture.level=.18;}
  const stone=assetMats.monument,steel=assetMats.steel,white=assetMats.white,green=pbrSharedGrass31();
  const root=makeDetailGroup('Pasarela elevada este-oeste en cruz57',({box})=>{
   const sections=40,length=pedHalf57*2/sections;
@@ -211,6 +211,12 @@ function installPedestrianCross57(){
     const r=box('Reflector pasivo de pasarela57',mid,y+.54,z+side*(pedWidth57+.31),.36,.10,.035,white);
     r.rotation.z=grade;
    }
+  }
+  // Conectores: la losa llega hasta el borde del tablero, sin hueco entre la pasarela y el puente.
+  for(const side of [-1,1]){
+   const cx=x+side*(halfWidth+.2+1.0),cy=roadSurface50(x,z,true);
+   box('Losa de unión con el tablero58',cx,cy-.10,z,2.4,.20,pedWidth57*2,paving);
+   for(const sd of [-1,1])box('Pretil de unión58',cx,cy+.38,z+sd*(pedWidth57+.18),2.4,.74,.22,stone);
   }
   for(let i=-5;i<=5;i++)
    box('Cebra del cruce peatonal elevado57',x+i*.72,roadSurface50(x,z,true)+.052,z,

@@ -1854,8 +1854,8 @@
       "group": "world",
       "symbol": "installRoad33",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1271,
-      "sha256": "94d483ec0e940c3a49a62cb3d6fb508f8780d95a35d0f0206622ca47f50c520b"
+      "utf8Bytes": 13917,
+      "sha256": "5e02d90e1767034769fd7bf34a5be8920f999738dddfd7b78330129e2aa73898"
     },
     {
       "path": "game/src/vehicles/0227-install-vehicle33.js",
