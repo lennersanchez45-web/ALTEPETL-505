@@ -3405,8 +3405,8 @@
       "group": "world",
       "symbol": "installSandino54",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 3849,
-      "sha256": "01f3f716117ec4955c74389e029e089377a47e6362a84d4004f6b0453e840555"
+      "utf8Bytes": 14935,
+      "sha256": "bcb251e38372db0f8a601bbb01142a9fc70ec5daa295dfebfd91bee78b6413db"
     },
     {
       "path": "game/src/world/0412j-airport54.js",
