@@ -145,9 +145,7 @@ function installAirport54(){
    box('Portón de hangar54',hx,3.4,hz-d/2-.08,22,6.8,.2,dark);addWorldBox(hx,hz,w,d);}
   for(let k=0;k<3;k++){cylinder('Tanque de combustible54',-650+k*6,3.1,-215,2.5,6.2,tank);}addWorldBox(-644,-215,18,6);
   for(let x=X0;x<=X1;x+=10){box('Poste de cerca54',x,1,-285.5,.12,2,.12,pole);box('Poste de cerca54',x,1,-96.5,.12,2,.12,pole);}
-  box('Malla54',(X0+X1)/2,1,-96.5,X1-X0,1.8,.04,mesh);
   for(let z=-285;z<=-96;z+=10)box('Poste de cerca54',X0,1,z,.12,2,.12,pole);
-  box('Malla54',X0,1,-190.5,.04,1.8,189,mesh);
   for(let x=-675;x<-318;x+=24)for(const z of [-128.4,-95.6]){cylinder('Base de luz de pista54',x,.05,z,.14,.1,steel);cylinder('Luz de pista54',x,.2,z,.08,.2,yel);}
   box('Mástil de manga54',-330,3,-136,.12,6,.12,pole);box('Manga de viento54',-329,5.6,-136,2.4,.7,.7,orange);
   // equipo de plataforma: carritos de equipaje y camión de combustible
@@ -336,6 +334,33 @@ function installAirport54(){
   box('Acera del camino54',-420,.05,-266.4,300,.1,2.4,curb);box('Acera del camino54',-420,.05,-283.6,300,.1,2.4,curb);addWorldBox(-300,-286.2,3.4,2.4);
  });
  uvFix(gate);registerDetail31(gate,-300,-278,120);
+ // ---------- Alambre de púas sobre la malla (frente al lado de Barrio Sandino, oeste y norte) ----------
+ {const wire=makeDetailGroup('Alambre de púas54',({box})=>{
+   const strands=(x0,z0,len,alongX,out)=>{
+    // postes inclinados hacia afuera cada 5 m con 4 hilos y púas
+    for(let t=0;t<=len;t+=5){const x=alongX?x0+t:x0,z=alongX?z0:z0+t;
+     const ax=alongX?0:out,az=alongX?out:0;
+     box('Brazo de púas54',x+ax*.28,2.45,z+az*.28,alongX?.09:.7,.09,alongX?.7:.09,pole).rotation[alongX?'x':'z']=alongX?-out*.5:out*.5;
+     box('Poste de púas54',x,2.3,z,.1,.6,.1,pole);}
+    for(const [o,y] of [[-.05,2.22],[.3,2.5],[.55,2.74],[-.05,2.58]]){
+     const bx=alongX?x0+len/2:x0+out*o,bz=alongX?z0+out*o:z0+len/2;
+     box('Hilo de púas54',bx,y,bz,alongX?len:.05,.05,alongX?.05:len,pole);
+     for(let t=1;t<len;t+=1.6){const px=alongX?x0+t:x0+out*o,pz=alongX?z0+out*o:z0+t;
+      box('Púa54',px,y,pz,.26,.05,.05,pole).rotation.y=.8;box('Púa54',px,y,pz,.26,.05,.05,pole).rotation.y=-.8;}}
+    // espirales de concertina en el hilo bajo
+    for(let t=.5;t<len;t+=1.2){const px=alongX?x0+t:x0+out*.1,pz=alongX?z0+out*.1:z0+t;box('Concertina54',px,2.4,pz,.04,.34,.34,pole).rotation[alongX?'y':'x']=.0;}
+   };
+   const links=(x0,z0,len,alongX)=>{
+    for(const y of [.12,1.05,2.1])box('Riel de malla54',alongX?x0+len/2:x0,y,alongX?z0:z0+len/2,alongX?len:.06,.07,alongX?.06:len,pole);
+    for(let t=0;t<=len;t+=.9)box('Alambre vertical54',alongX?x0+t:x0,1.1,alongX?z0:z0+t,.025,2.05,.025,pole);
+    for(let t=0;t<len;t+=2.2)for(const sg of [-1,1]){const d=box('Alambre en diagonal54',alongX?x0+t+1.1:x0,1.1,alongX?z0:z0+t+1.1,.02,2.9,.02,pole);d.rotation[alongX?'z':'x']=sg*.6*(alongX?1:-1);}
+   };
+   links(X0,-96.4,X1-X0,true);links(X0,-285.6,X1-X0-120,true);links(X0,-285.6,189.2,false);
+   strands(X0,-96.4,X1-X0,true,1);          // sur: mira hacia Barrio Sandino
+   strands(X0-.0,-285.6,X1-X0-120,true,-1); // norte
+   strands(X0,-285.6,189.2,false,-1);       // oeste
+  });
+  registerDetail31(wire,-478,-190,340);}
  // ---------- Nombres y matrículas en los aviones ----------
  {const names=[['VOLCÁN AIR','YN-VAA',planes[0],-505,-168,PI,38],['LAGO XOLOTLÁN','YN-LXB',planes[1],-466,-170,PI,38],['NICA JET','YN-NJC',planes[2],-428,-168,PI,32],['MOMOTOMBO AIR','YN-MAD',planes[3],-335,-143,-PI/2,38]];
   for(const [nm,reg,root,px,pz,th,len] of names){const T=new B.DynamicTexture('Nombre de avión54',{width:1024,height:128},scene,true),c=T.getContext();c.clearRect(0,0,1024,128);c.fillStyle=th===PI&&nm[0]==='V'?'#1f4e8c':'#b8282b';c.font='bold 92px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,512,66);T.hasAlpha=true;T.update(false);

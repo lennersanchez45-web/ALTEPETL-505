@@ -3413,8 +3413,8 @@
       "group": "world",
       "symbol": "installAirport54",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 40889,
-      "sha256": "f304d01aedd6d031e25e56fa3e7cc236f16b718ba3e77441245b22e656128062"
+      "utf8Bytes": 42815,
+      "sha256": "e52e84e81d66a5f813dfa2def1ceab660377d5916d0dd0702cef61995fa5a163"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",
