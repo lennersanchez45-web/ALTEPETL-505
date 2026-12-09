@@ -8,6 +8,30 @@ function installSandino54(){
  const trim=pbr('Moldura barrio54','#f1ede3',.88),door=pbr('Puerta barrio54','#5b3a22',.8),
   grass=pbr('Pasto de patio54','#5d8a3a',.97),block=pbr('Bloque de cerca54','#b9b3a6',.97),
   doorCols=['#2d5a7a','#7a2d2d','#2d6a4a','#5b3a22'].map((c,i)=>pbr('Puerta de color54 '+i,c,.8));
+ // Mapas de normales dibujados a mano (relieve real en luz): estuco, tablas, zinc y tierra.
+ const nrm=(name,size,strength,hf)=>{const t=new B.DynamicTexture(name,{width:size,height:size},scene,true),c=t.getContext(),img=c.createImageData(size,size),H=new Float32Array(size*size);for(let y=0;y<size;y++)for(let x=0;x<size;x++)H[y*size+x]=hf(x/size,y/size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const dx=H[y*size+(x+1)%size]-H[y*size+(x+size-1)%size],dy=H[((y+1)%size)*size+x]-H[((y+size-1)%size)*size+x];let nx=-dx*strength,ny=-dy*strength,nz=1;const l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;const i=(y*size+x)*4;img.data[i]=(nx*.5+.5)*255;img.data[i+1]=(ny*.5+.5)*255;img.data[i+2]=(nz*.5+.5)*255;img.data[i+3]=255;}
+  c.putImageData(img,0,0);t.update(false);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;return t;};
+ const waves=(n,fmax,seed)=>{let q=seed;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};const L=[];for(let i=0;i<n;i++)L.push([1+Math.floor(rr()*fmax),1+Math.floor(rr()*fmax),rr()*6.28,.6/(1+i*.35)]);return (u,v)=>{let h=0;for(const [a2,b2,ph,am] of L)h+=am*Math.sin(2*Math.PI*(a2*u+b2*v)+ph);return h;};};
+ const wFine=waves(14,40,77),wMed=waves(8,9,91);
+ const stuccoN=nrm('Relieve de estuco54',256,3.2,(u,v)=>wFine(u,v)*.5+wMed(u,v)*.35+(Math.abs(Math.sin(2*Math.PI*(u*3+v*2)))<.02?-.6:0));stuccoN.uScale=stuccoN.vScale=3;
+ const plankN=nrm('Relieve de tablas54',256,5,(u,v)=>-Math.exp(-Math.pow(((u*6)%1)/.07,2))*1.6+wFine(u,v)*.12+Math.sin(v*50+Math.floor(u*6)*2)*.05);plankN.uScale=2;
+ const zincN=nrm('Relieve de zinc54',256,5,(u,v)=>Math.sin(2*Math.PI*u*10)*.9+wFine(u,v)*.1);zincN.uScale=2;
+ const plankA=(()=>{const t=new B.DynamicTexture('Tablas de casita54',{width:256,height:256},scene,true),c=t.getContext();c.fillStyle='#e3e0da';c.fillRect(0,0,256,256);let q=4321;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
+  for(let i=0;i<6;i++){c.fillStyle='rgba(0,0,0,'+(.04+rr()*.1)+')';c.fillRect(i*256/6,0,256/6,256);}
+  for(let i=0;i<900;i++){c.strokeStyle='rgba(60,40,20,'+(.05+rr()*.12)+')';c.lineWidth=.6+rr();const x=rr()*256,y=rr()*256;c.beginPath();c.moveTo(x,y);c.lineTo(x+(rr()-.5)*3,y+10+rr()*40);c.stroke();}
+  c.fillStyle='rgba(20,15,10,.75)';for(let i=0;i<6;i++){c.fillRect(i*256/6,0,2.5,256);for(const y of [12,128,244]){c.beginPath();c.arc(i*256/6+12,y,1.8,0,6.3);c.fill();}}
+  for(let i=0;i<10;i++){const x=rr()*256,y=rr()*256,g=c.createRadialGradient(x,y,1,x,y,30);g.addColorStop(0,'rgba(30,20,10,.28)');g.addColorStop(1,'rgba(30,20,10,0)');c.fillStyle=g;c.fillRect(x-30,y-30,60,60);}
+  t.update(true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.uScale=2;t.anisotropicFilteringLevel=8;return t;})();
+ const zincA=(()=>{const t=new B.DynamicTexture('Zinc corrugado54',{width:256,height:256},scene,true),c=t.getContext();c.fillStyle='#d6d9da';c.fillRect(0,0,256,256);let q=99;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
+  for(let i=0;i<10;i++){const g=c.createLinearGradient(i*25.6,0,(i+1)*25.6,0);g.addColorStop(0,'rgba(0,0,0,.28)');g.addColorStop(.5,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(0,0,0,.28)');c.fillStyle=g;c.fillRect(i*25.6,0,25.6,256);}
+  for(let i=0;i<70;i++){const x=rr()*256,y=rr()*256,rrw=3+rr()*14,g=c.createRadialGradient(x,y,1,x,y,rrw*2);g.addColorStop(0,'rgba(140,62,28,'+(.25+rr()*.4)+')');g.addColorStop(1,'rgba(140,62,28,0)');c.fillStyle=g;c.fillRect(x-rrw*2,y-rrw*2,rrw*4,rrw*4);}
+  for(let i=0;i<30;i++){c.strokeStyle='rgba(90,45,20,.35)';c.lineWidth=1.2;const x=rr()*256;c.beginPath();c.moveTo(x,0);c.lineTo(x+(rr()-.5)*8,60+rr()*190);c.stroke();}
+  t.update(true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.uScale=2;t.anisotropicFilteringLevel=8;return t;})();
+ for(const m of tints){m.bumpTexture=stuccoN;m.bumpTexture.level=1.1;m.roughness=.97;}
+ block.bumpTexture=stuccoN;trim.bumpTexture=stuccoN;
+ const bulbM=pbr('Bombillo54','#fff0b8',.4),pot=pbr('Maceta54','#a8572f',.9),leafM=pbr('Hoja de maceta54','#3f8a3a',.9),dishM=pbr('Antena54','#d8d8d8',.5,.5),pipeM=pbr('Tubo54','#7b7f82',.5,.4),stepM=pbr('Escalón54','#aaa498',.97),meterM=pbr('Medidor54','#d9d9d2',.6),chairM=pbr('Silla plástica54','#e8e8e8',.6);
+ bulbM.emissiveColor=new B.Color3(1,.9,.6);stepM.bumpTexture=stuccoN;
  const rows=[{z:56,face:-1},{z:88,face:1}];
  let n=0;
  for(const row of rows){
@@ -50,6 +74,17 @@ function installSandino54(){
      for(const px of [x-w/2-1,gx-.6,gx+.6,x+w/2+1])box('Pilar cerca54',px,y0+.65,cz2,.22,1.3,.22,trim);
      box('Portón54',gx,y0+.62,cz2,1.1,1.0,.04,dc);
      if(rnd()<.5){const tx=x+(rnd()<.5?-1:1)*(w/2-1.2);box('Tinaco54',tx,y0+h+.55,z-f*1.2,.9,.9,.9,a.white).rotation.y=.4;}
+     // más detalle: escalones, bombillo, canaleta, ventilas, antena, medidor, macetas, número y silla
+     box('Escalón54',x+dx,y0+.08,fz+f*.45,1.5,.16,.7,stepM);box('Escalón54',x+dx,y0+.15,fz+f*.2,1.3,.1,.4,stepM);
+     cylinder('Bombillo54',x+dx+.7,y0+2.35,fz+f*.14,.1,.18,bulbM);box('Brazo de bombillo54',x+dx+.7,y0+2.45,fz+f*.09,.04,.04,.14,a.steel);
+     box('Canaleta54',x,y0+h+.05,fz+f*.5,w+.8,.08,.1,pipeM);cylinder('Bajante54',x+w/2+.4,y0+h/2,fz+f*.5,.045,h,pipeM);
+     for(const vx of [-.3,.35])cylinder('Ventila54',x+vx*w,y0+h+.75,z-f*d*.12,.07,.55,pipeM);
+     if(rnd()<.55){const ax=x-w*.3,az=z-f*d*.2;box('Mástil antena54',ax,y0+h+1.7,az,.04,1.7,.04,a.steel);for(let q=0;q<4;q++)box('Varilla antena54',ax,y0+h+1.1+q*.3,az,.7-q*.1,.025,.025,a.steel);}
+     else{const sp=B.MeshBuilder.CreateSphere('Parabólica54',{diameter:.7,segments:8,slice:.5},scene);sp.rotation.x=-1.0*f;sp.position.set(x+w*.3,y0+h+.75,z-f*d*.2);add(sp,dishM);}
+     box('Medidor54',x+w/2+.12,y0+1.3,fz-f*.9,.24,.3,.16,meterM);
+     for(const px of [x+dx-1.15,x+dx+1.15]){cylinder('Maceta54',px,y0+.28,fz+f*.7,.2,.4,pot);const lf=B.MeshBuilder.CreateSphere('Planta de maceta54',{diameter:.55,segments:6},scene);lf.scaling.y=.8;lf.position.set(px,y0+.7,fz+f*.7);add(lf,leafM);}
+     box('Número de casa54',x+dx-.8,y0+1.95,fz+f*.14,.28,.2,.025,a.white);
+     if(rnd()<.5){const cx2=x+dx-(w*.32),cz3=fz+f*1.0;box('Asiento de silla54',cx2,y0+.46,cz3,.45,.05,.45,chairM);box('Respaldo de silla54',cx2,y0+.72,cz3-f*.2,.45,.5,.04,chairM);for(const sx of [-.2,.2])for(const sz of [-.2,.2])box('Pata de silla54',cx2+sx,y0+.22,cz3+sz,.04,.44,.04,chairM);}
      addWorldBox(x,z,w,d);
      data.buildings.push({x,y:z,w,d,h,type:'Vivienda barrio54'});n++;
     }
@@ -70,16 +105,18 @@ function installSandino54(){
    for(let i=0;i<70;i++){c.fillStyle='rgba('+(150+r2()*70)+','+(130+r2()*50)+','+(100+r2()*40)+',.75)';const x=30+r2()*(W-60),y=r2()*H,rr=1+r2()*3;c.beginPath();c.ellipse(x,y,rr*1.3,rr,r2()*3,0,6.3);c.fill();}
    for(let i=0;i<14;i++){c.strokeStyle='rgba(20,14,8,.35)';c.lineWidth=1.5;c.beginPath();let x=30+r2()*(W-60),y=r2()*H;c.moveTo(x,y);for(let q=0;q<6;q++){x+=(r2()-.5)*24;y+=6+r2()*14;c.lineTo(x,y);}c.stroke();}
    c.restore();t.hasAlpha=true;t.update(true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;return t;})();
-  const dirtM=pbr('Calle de tierra54','#ffffff',.93);dirtM.albedoTexture=mudTex;dirtM.albedoColor=new B.Color3(1,1,1);dirtM.useAlphaFromAlbedoTexture=true;dirtM.transparencyMode=B.Material.MATERIAL_ALPHATEST;dirtM.alphaCutOff=.5;dirtM.backFaceCulling=false;dirtM.zOffset=-2;
+  const dirtM=pbr('Calle de tierra54','#ffffff',.93);dirtM.albedoTexture=mudTex;dirtM.albedoColor=new B.Color3(1,1,1);dirtM.useAlphaFromAlbedoTexture=true;dirtM.transparencyMode=B.Material.MATERIAL_ALPHATEST;dirtM.alphaCutOff=.5;dirtM.backFaceCulling=false;dirtM.zOffset=-2;dirtM.bumpTexture=nrm('Relieve de tierra54',256,4.5,(u,v)=>-Math.exp(-Math.pow((u-.3)/.09,2))*1.1-Math.exp(-Math.pow((u-.7)/.09,2))*1.1+wFine(u,v)*.3+wMed(u,v)*.25);dirtM.bumpTexture.level=1.4;
   const puddleM=pbr('Charco54','#4f6166',.04,.25);puddleM.alpha=.78;puddleM.transparencyMode=B.Material.MATERIAL_ALPHABLEND;puddleM.backFaceCulling=false;puddleM.zOffset=-3;
   const holeM=pbr('Bache54','#251a12',1),rimM=pbr('Borde de bache54','#6f5638',.98),moundM=pbr('Montículo54','#7b5d3e',.98),
    stoneM=pbr('Piedra54','#8d877c',.95),trashCols=['#c9c9c9','#2f6fb0','#b3262b','#d9a21b','#2f2f2f','#e8e0c8'].map((c,i)=>pbr('Basura54 '+i,c,.7)),
-   woodM=pbr('Madera de poste54','#5a3d28',.9),rustM=pbr('Zinc oxidado54','#9a5a3a',.7,.35),zincM=pbr('Zinc viejo54','#aeb4b6',.55,.5),
+   woodM=pbr('Madera de poste54','#5a3d28',.9),rustM=pbr('Zinc oxidado54','#b9805f',.7,.35),zincM=pbr('Zinc viejo54','#c9cfd1',.55,.5),
    plankCols=['#b8794a','#8e8b6a','#9a6b4f','#7c9a8a','#c9b88a','#a64b3f','#5e7f9c'].map((c,i)=>pbr('Tabla de casita54 '+i,c,.92)),
    tankM=pbr('Tanque azul54','#2f6fb0',.5),tireM=pbr('Llanta de techo54','#1b1b1c',.9),clothCols=['#d9d9d9','#c8473a','#3b7bbf','#e0b83c','#59a05a'].map((c,i)=>pbr('Ropa54 '+i,c,.9)),darkG=pbr('Vano54','#1f2a30',.4);
+  for(const m of [rustM,zincM]){m.albedoTexture=zincA;m.bumpTexture=zincN;m.bumpTexture.level=1.3;}
+  for(const m of plankCols){m.albedoTexture=plankA;m.bumpTexture=plankN;m.bumpTexture.level=1.4;}
   // Calles: centro de cada una (vueltas y curvas); se suavizan con Catmull-Rom
   const streets=[
-   {w:5.2,pts:[[-406,44],[-388,41],[-368,46],[-346,40],[-322,45],[-300,41],[-276,44]]},
+   {w:11.5,pts:[[-406,37],[-382,35.5],[-358,38.5],[-334,36],[-310,38.4],[-284,36.5],[-257,37.5]]},
    {w:4.4,pts:[[-406,64],[-388,62],[-366,66],[-344,62],[-320,65],[-298,61],[-276,64]]},
    {w:4.4,pts:[[-406,81],[-386,83],[-364,79],[-340,83],[-316,80],[-294,82],[-276,80]]},
    {w:5.4,pts:[[-406,103],[-382,100],[-356,104],[-330,100],[-304,104],[-276,101]]},
@@ -91,6 +128,10 @@ function installSandino54(){
    const nm=[];B.VertexData.ComputeNormals(pos,idx,nm);if(nm[1]<0){for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}B.VertexData.ComputeNormals(pos,idx,nm);}
    const m=new B.Mesh('Calle de tierra54',scene),vd=new B.VertexData();vd.positions=pos;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);return m;};
   const paths=streets.map(st=>({w:st.w,P:smooth(st.pts)}));
+  // Calles libres: se quitan árboles, palmas, matas y zacate que quedaron en medio de las calles.
+  {const reg=/rbol|alma|Mata de guineo|Zacate|rbusto|Matorral/i,near=(x,z)=>{for(const pt of paths)for(const q of pt.P)if(Math.hypot(q[0]-x,q[1]-z)<pt.w/2+1.4)return true;return false;};
+   for(const nd of scene.transformNodes.concat(scene.meshes)){if(nd.isDisposed()||!reg.test(nd.name||''))continue;const ps=nd.getAbsolutePosition();if(ps.x<-412||ps.x>-250||ps.z<26||ps.z>112)continue;if(near(ps.x,ps.z))nd.dispose();}
+   for(let i=district31.roots.length-1;i>=0;i--)if(district31.roots[i].isDisposed&&district31.roots[i].isDisposed())district31.roots.splice(i,1);}
   const nearStreet=(x,z,own,pad)=>{for(let si=0;si<paths.length;si++){if(si===own)continue;for(const q of paths[si].P)if(Math.hypot(q[0]-x,q[1]-z)<paths[si].w/2+pad)return true;}return false;};
   const keep=(x,z)=>(x>-392&&x<-276&&((z>43&&z<61)||(z>83&&z<99.5)));
   const placed=[];

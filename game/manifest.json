@@ -502,8 +502,8 @@
       "group": "world",
       "symbol": "installSandinoDistrict",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 4988,
-      "sha256": "8a7c25823ad0ac71b319876be18895e624fc0812a32e1800ca4cc05656c5ee51"
+      "utf8Bytes": 4698,
+      "sha256": "0e45f454549af50ddccf1673dd59bd81c0c145d4158ee27447d2a5153bde5415"
     },
     {
       "path": "game/src/world/0062-stage21-landmarks.js",
@@ -1654,8 +1654,8 @@
       "group": "world",
       "symbol": "installDistrict31",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2767,
-      "sha256": "f7b6950421c1813fca7839ec815cc99247ef4084418c8fd2ab69c66852f3fc26"
+      "utf8Bytes": 4888,
+      "sha256": "854732cb2660b87b6d55bfc0de769ac6f5b857eb9c58d7639391ee866c7541b8"
     },
     {
       "path": "game/src/engine/0204-install-port31.js",
@@ -3405,8 +3405,8 @@
       "group": "world",
       "symbol": "installSandino54",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 14935,
-      "sha256": "bcb251e38372db0f8a601bbb01142a9fc70ec5daa295dfebfd91bee78b6413db"
+      "utf8Bytes": 21942,
+      "sha256": "dabe960e72740c87ff348b53bdf93712b1681f45d58d9ea0dc89b67e96a58ec5"
     },
     {
       "path": "game/src/world/0412j-airport54.js",
