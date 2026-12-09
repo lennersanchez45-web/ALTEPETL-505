@@ -12,20 +12,38 @@ function installAirport54(){
   hang=M('Hangar','#b4bcc1',.75,.3),pole=M('Poste','#777c80',.6,.4),orange=M('Manga de viento','#e8721c',.9),
   grassM=M('Pasto aeropuerto','#58a02e',.98),mesh=M('Cerca perimetral','#8d9296',.7,.5),stone=M('Piedra de monumento','#8fa9a6',.7),
   curb=M('Bordillo','#b9b6ad',.9),bus=M('Bus amarillo','#e8b81d',.55),shrub=M('Arbusto','#3f7a2a',.95),hyd=M('Hidrante','#c0262b',.7),
-  tank=M('Tanque','#d9d9d2',.6,.3),wheel=M('Llanta','#18191b',.9);
+  tank=M('Tanque','#d9d9d2',.6,.3),wheel=M('Llanta','#18191b',.9),paver=M('Adoquín del aeropuerto','#a79d90',.92);
  // paneles solares con cuadrícula
  const panel=M('Panel solar','#1d3358',.35,.4);
  {const t=new B.DynamicTexture('Cuadrícula solar54',{width:256,height:256},scene,false),c=t.getContext();c.fillStyle='#1b2f55';c.fillRect(0,0,256,256);c.strokeStyle='#8fa8d0';c.lineWidth=2;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32,256);c.stroke();c.beginPath();c.moveTo(0,i*32);c.lineTo(256,i*32);c.stroke();}t.update(false);panel.albedoTexture=t;panel.albedoColor=new B.Color3(1,1,1);}
  const carCols=['#161616','#b3262b','#d9d9d9','#2f4b7a','#7c7f84','#e8e8e8','#1c3d2a','#8a5a2b'].map((c,i)=>M('Carro '+i,c,.35,.35));
  const X0=-690,X1=-266,cx=-470,cz=-212;
  // Texturas del juego (asfalto, concreto, pasto, muro) proyectadas en coordenadas de mundo.
- const uvScale=new Map([[asph,6],[apron,5],[grassM,4],[wall,4],[hang,4],[curb,3]]);
+ const uvScale=new Map([[asph,9],[apron,12],[grassM,14],[paver,3],[wall,4],[hang,4],[curb,3]]);
  for(const [m,sc] of uvScale)m.metadata={...(m.metadata||{}),uv54:sc};
  const texTries={n:0};
+ // Texturas dibujadas a mano: asfalto con grietas, parches, manchas de aceite y huellas; losas con juntas; adoquín.
+ let rs=5454;const rr=()=>{rs=(Math.imul(rs,1664525)+1013904223)>>>0;return rs/4294967296;};
+ const mkTex=(name,size,draw)=>{const t=new B.DynamicTexture(name,{width:size,height:size},scene,true),c=t.getContext();draw(c,size);t.update(true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;return t;};
+ const speck=(c,n,z)=>{for(let k=0;k<n;k++){const v=rr()>.5?255:0;c.fillStyle='rgba('+v+','+v+','+v+','+(.03+rr()*.08)+')';c.fillRect(rr()*z,rr()*z,1+rr()*2.4,1+rr()*2.4);}};
+ const crack=(c,z,col,w)=>{let x=rr()*z,y=rr()*z,a=rr()*6.28;c.strokeStyle=col;c.lineWidth=w*(.6+rr()*.8);c.beginPath();c.moveTo(x,y);for(let k=0;k<16;k++){a+=(rr()-.5)*1.2;x+=Math.cos(a)*(7+rr()*14);y+=Math.sin(a)*(7+rr()*14);c.lineTo(x,y);if(rr()<.12){const x2=x,y2=y;c.moveTo(x2,y2);a+=.9;}}c.stroke();};
+ const stain=(c,z,al)=>{const x=rr()*z,y=rr()*z,r=12+rr()*36,g=c.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,'rgba(8,8,10,'+al+')');g.addColorStop(.6,'rgba(8,8,10,'+al*.4+')');g.addColorStop(1,'rgba(8,8,10,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);};
+ const patch=(c,z,tone)=>{const x=rr()*z*.8,y=rr()*z*.8,w=50+rr()*110,h=30+rr()*80;c.fillStyle=tone;c.fillRect(x,y,w,h);c.strokeStyle='rgba(15,15,16,.55)';c.lineWidth=2;c.strokeRect(x,y,w,h);};
+ const asphaltTex=(name,base,patches,cracks,stains)=>mkTex(name,512,(c,z)=>{c.fillStyle=base;c.fillRect(0,0,z,z);speck(c,14000,z);for(let k=0;k<patches;k++)patch(c,z,rr()>.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.14)');
+  for(let k=0;k<4;k++){const y=rr()*z;c.fillStyle='rgba(5,5,6,.13)';c.fillRect(0,y,z,10+rr()*12);}
+  for(let k=0;k<stains;k++)stain(c,z,.34);for(let k=0;k<cracks;k++)crack(c,z,'rgba(14,14,16,.82)',1.6);for(let k=0;k<3;k++)crack(c,z,'rgba(190,190,185,.18)',1);speck(c,2500,z);});
+ const slabTex=mkTex('Losa de concreto54',512,(c,z)=>{const h=z/2;for(let a=0;a<2;a++)for(let b=0;b<2;b++){const v=150+Math.floor(rr()*22);c.fillStyle='rgb('+v+','+(v-1)+','+(v-5)+')';c.fillRect(a*h,b*h,h,h);}speck(c,16000,z);
+  for(let k=0;k<7;k++)stain(c,z,.3);for(let k=0;k<5;k++)crack(c,z,'rgba(40,40,38,.75)',1.3);
+  c.strokeStyle='#4c4c4a';c.lineWidth=4;for(let k=0;k<=2;k++){c.beginPath();c.moveTo(k*h,0);c.lineTo(k*h,z);c.stroke();c.beginPath();c.moveTo(0,k*h);c.lineTo(z,k*h);c.stroke();}
+  c.strokeStyle='rgba(215,215,205,.35)';c.lineWidth=1.2;for(let k=0;k<=2;k++){c.beginPath();c.moveTo(k*h+3,0);c.lineTo(k*h+3,z);c.stroke();c.beginPath();c.moveTo(0,k*h+3);c.lineTo(z,k*h+3);c.stroke();}
+  speck(c,2000,z);});
+ const paverTex=mkTex('Adoquín54',256,(c,z)=>{c.fillStyle='#69645d';c.fillRect(0,0,z,z);for(let r=0;r<16;r++)for(let q=0;q<8;q++){const v=Math.floor(150+rr()*50);c.fillStyle='rgb('+v+','+(v-14)+','+(v-30)+')';const ox=(r%2)*16;c.fillRect(q*32+ox+1,r*16+1,30,14);}speck(c,3000,z);});
+ const asphaltT=asphaltTex('Asfalto con detalles54','#454749',6,7,7),oldT=asphaltTex('Asfalto viejo54','#5c5f5e',10,12,9);
  function applyTex54(){
   const T=stage42.textures||{};let pending=false;
-  const put=(mat,fam,sc,tint)=>{if(T[fam]?.diff)surface42(mat,fam,sc,tint);else pending=true;};
-  put(asph,'asphalt_02',6,'#b4b7ba');put(apron,'concrete_pavement',5,'#d2d2cc');put(grassM,'aerial_grass_rock',4,'#86c24f');put(curb,'concrete_pavement',3,'#e0ded6');
+  const flat=(m,t)=>{m.albedoTexture=t;m.albedoColor=new B.Color3(1,1,1);m.roughness=.93;};
+  flat(asph,asphaltT);flat(apron,slabTex);flat(grassM,oldT);flat(paver,paverTex);
+  if(T.concrete_pavement?.diff)surface42(curb,'concrete_pavement',3,'#e0ded6');else pending=true;
   const wl=surfaceTextures31.concrete_wall_003;
   if(wl?.diff){for(const m of [wall,hang]){m.albedoTexture=wl.diff;if(wl.nor_gl)m.bumpTexture=wl.nor_gl;}}else pending=true;
   if(pending&&texTries.n++<30)setTimeout(applyTex54,1500);
@@ -49,11 +67,13 @@ function installAirport54(){
   for(const z of [-126.2,-97.8])for(let x=-680;x<-318;x+=4)box('Borde de pista54',x,.036,z,3,.01,.35,line);
   for(let x=-640;x<-330;x+=20)box('Eje de rodaje54',x,.036,-143,8,.01,.3,yel);
   box('Raya de parada54',-470,.036,-190.6,150,.01,.35,yel);
-  box('Césped base54',-478,.008,-190,424,.012,188,grassM);
+  for(const sx of [-505,-466,-428,-335]){if(sx>-340)continue;box('Línea de guía54',sx,.036,-168.5,.3,.01,44,yel);box('Barra de parada54',sx,.036,-152,6,.01,.35,yel);box('Barra de parada54',sx,.036,-149,.3,.01,6,yel);}
+  for(const sx of [-640,-360])for(const dz of [-1,1]){box('Punto de mira54',sx,.036,-112+dz*5.2,22,.01,1.9,line);for(let k=1;k<=2;k++)box('Zona de toma54',sx+(sx<-500?1:-1)*k*20,.036,-112+dz*3.2,10,.01,1.1,line);}
+  box('Terreno de asfalto base54',-478,.008,-190,424,.012,188,grassM);
   // jardines con pasto verde
-  for(const gx of [-541,-399]){box('Jardín54',gx,.03,-247,36,.05,30,grassM);}
-  box('Jardín frente54',cx,.03,-262.5,110,.05,3,grassM);
-  box('Jardín del camino54',-590,.03,-262,140,.05,12,grassM);
+  for(const gx of [-541,-399]){box('Jardín54',gx,.03,-247,36,.05,30,paver);}
+  box('Jardín frente54',cx,.03,-262.5,110,.05,3,paver);
+  box('Jardín del camino54',-590,.03,-262,140,.05,12,paver);
  });
  uvFix(ground);
  registerDetail31(ground,-480,-180,330);
@@ -88,7 +108,15 @@ function installAirport54(){
   // pasarelas de embarque
   for(const px of [-503,-464,-430]){box('Pasarela de embarque54',px,3.6,-192,3,3,12,wall);box('Cabina de pasarela54',px,3.6,-185.6,3.8,3.2,2.2,dark);}
   // torre de control
-  const tx=-385,tz=-205;box('Fuste de la torre54',tx,15,tz,5,30,5,wall);box('Cabina de control54',tx,31.5,tz,10,3.4,10,glass);box('Techo de torre54',tx,33.7,tz,11.5,.6,11.5,roof);box('Antena54',tx+3,36.6,tz+3,.15,5,.15,pole);box('Base de torre54',tx,.4,tz,7,.8,7,band);
+  const tx=-385,tz=-205;
+  {const sh=add(B.MeshBuilder.CreateCylinder('Fuste de la torre54',{height:30,diameterBottom:6.6,diameterTop:4.4,tessellation:28},scene),wall);sh.position.set(tx,15,tz);
+   const cab=add(B.MeshBuilder.CreateCylinder('Cabina de control54',{height:3.6,diameterBottom:7,diameterTop:11,tessellation:28},scene),glass);cab.position.set(tx,31.8,tz);
+   const rf=add(B.MeshBuilder.CreateCylinder('Techo de torre54',{height:1.1,diameterBottom:12,diameterTop:2.2,tessellation:28},scene),roof);rf.position.set(tx,34.2,tz);
+   const bs=add(B.MeshBuilder.CreateCylinder('Base de torre54',{height:1,diameter:9,tessellation:28},scene),band);bs.position.set(tx,.5,tz);
+   for(let q=0;q<14;q++){const a=q/14*PI*2;const mu=box('Montante de cabina54',tx+Math.cos(a)*4.6,31.8,tz+Math.sin(a)*4.6,.18,3.6,.18,dark);}
+   const rg=add(B.MeshBuilder.CreateTorus('Anillo de balcón54',{diameter:11.2,thickness:.3,tessellation:32},scene),steel);rg.position.set(tx,30,tz);
+   for(let q=0;q<4;q++){box('Ventana del fuste54',tx+(q%2?0:(q<2?2.6:-2.6)),19+q*2.6,tz+(q%2?(q<2?2.6:-2.6):0),.9,1.2,.2,dark);}
+   box('Antena54',tx+2,37.6,tz+2,.12,5,.12,pole);box('Antena54',tx-2,36.6,tz-1,.1,3,.1,pole);}
   addWorldBox(cx,cz,w,d);addWorldBox(tx,tz,6,6);
  });
  uvFix(terminal);
@@ -105,9 +133,6 @@ function installAirport54(){
   for(let i=0;i<10;i++){const x=-525+i*11.5;box('Poste solar54',x,3.8,-228.8,.18,7.6,.18,pole);const pn=box('Panel de lámpara54',x,7.7,-228.8,1.6,.08,1,panel);pn.rotation.x=-.5;box('Brazo de lámpara54',x,7.4,-229.8,.14,.14,1.8,pole);box('Lámpara54',x,7.3,-230.6,.6,.12,.3,line);}
   // arbustos y hidrantes
   for(const x of [-520,-470,-420])box('Hidrante54',x,.4,-227,.28,.8,.28,hyd);
-  // bus amarillo
-  box('Bus54',-492,1.9,-268.2,11,2.5,2.6,bus);box('Ventanas del bus54',-492,2.3,-266.9,9.8,.9,.08,dark);box('Ventanas del bus54',-492,2.3,-269.5,9.8,.9,.08,dark);box('Franja del bus54',-492,1.2,-266.88,11,.2,.05,dark);
-  for(const wx of [-495,-489])for(const wz of [-266.9,-269.5])box('Llanta bus54',wx,.55,wz,1.1,1.1,.3,wheel);
  });
  uvFix(lot);
  registerDetail31(lot,-470,-245,170);
@@ -115,14 +140,15 @@ function installAirport54(){
  const yard=makeDetailGroup('Hangares y cerca del aeropuerto54',({box,cylinder})=>{
   for(const hx of [-610,-572]){const hz=-198,w=32,d=22,h=8;
    box('Hangar54',hx,h/2,hz,w,h,d,hang);
-   for(const s of [-1,1]){const r=box('Techo de hangar54',hx,h+1.1,hz+s*d*.25,w+1,.3,d*.52,roof);r.rotation.x=-s*.12;}
+   {const a=.9,R=d/2/Math.sin(a),yc=h-R*Math.cos(a),n=9;for(let k=0;k<n;k++){const t0=-a+2*a*k/n,t1=-a+2*a*(k+1)/n,tm=(t0+t1)/2,ln=2*R*Math.sin((t1-t0)/2)+.12;box('Techo curvo de hangar54',hx,yc+R*Math.cos(tm),hz+R*Math.sin(tm),w+1,.3,ln,roof).rotation.x=tm;}
+    for(let k=0;k<=4;k++)box('Costilla de hangar54',hx-w/2+k*w/4,h+.7,hz,.3,.4,d+.4,steel);}
    box('Portón de hangar54',hx,3.4,hz-d/2-.08,22,6.8,.2,dark);addWorldBox(hx,hz,w,d);}
   for(let k=0;k<3;k++){cylinder('Tanque de combustible54',-650+k*6,3.1,-215,2.5,6.2,tank);}addWorldBox(-644,-215,18,6);
   for(let x=X0;x<=X1;x+=10){box('Poste de cerca54',x,1,-285.5,.12,2,.12,pole);box('Poste de cerca54',x,1,-96.5,.12,2,.12,pole);}
   box('Malla54',(X0+X1)/2,1,-96.5,X1-X0,1.8,.04,mesh);
   for(let z=-285;z<=-96;z+=10)box('Poste de cerca54',X0,1,z,.12,2,.12,pole);
   box('Malla54',X0,1,-190.5,.04,1.8,189,mesh);
-  for(let x=-675;x<-318;x+=24)for(const z of [-128.4,-95.6]){box('Luz de pista54',x,.2,z,.18,.4,.18,yel);}
+  for(let x=-675;x<-318;x+=24)for(const z of [-128.4,-95.6]){cylinder('Base de luz de pista54',x,.05,z,.14,.1,steel);cylinder('Luz de pista54',x,.2,z,.08,.2,yel);}
   box('Mástil de manga54',-330,3,-136,.12,6,.12,pole);box('Manga de viento54',-329,5.6,-136,2.4,.7,.7,orange);
   // equipo de plataforma: carritos de equipaje y camión de combustible
   for(let i=0;i<6;i++){const x=-520+i*2.6;box('Carro de equipaje54',x,.45,-188.6,2.2,.5,1.4,dark);box('Maleta54',x,.9,-188.6,1.6,.35,1,carCols[(i*2)%8]);}
@@ -149,12 +175,14 @@ function installAirport54(){
   // enlaces de rodaje y luces azules
   for(const x of [-340,-500,-640])box('Enlace pista54',x,.017,-135,12,.03,18,asph);
   for(const x of [-340,-500,-640])for(const dz of [-3.6,3.6])box('Raya de espera54',x+dz*1.4,.04,-126.8,.3,.01,12,yel);
-  for(let x=-670;x<-325;x+=12)for(const z of [-150.5,-135.5])box('Luz azul54',x,.18,z,.2,.36,.2,lamp);
+  for(let x=-670;x<-325;x+=12)for(const z of [-150.5,-135.5]){cylinder('Base de luz azul54',x,.04,z,.13,.08,steel);cylinder('Luz azul54',x,.16,z,.07,.2,lamp);}
   box('Cabina PAPI54',-350,.4,-122,6,.8,1,hang);
  });
  uvFix(env);
  registerDetail31(env,-480,-190,380);
  // ---------- Aviones ----------
+ const navR=M('Luz roja de ala','#ff2222',.4),navG=M('Luz verde de ala','#22ff55',.4),strobe=M('Estroboscópica','#ffffff',.4);navR.emissiveColor=new B.Color3(1,.1,.1);navG.emissiveColor=new B.Color3(.1,1,.3);strobe.emissiveColor=new B.Color3(1,1,1);
+ const hexa=(pts)=>{const P=[],N=[],I=[];const cen=pts.reduce((a,q)=>[a[0]+q[0]/8,a[1]+q[1]/8,a[2]+q[2]/8],[0,0,0]);for(const f of [[0,1,2,3],[7,6,5,4],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]){const q=f.map(k=>pts[k]),u=[q[1][0]-q[0][0],q[1][1]-q[0][1],q[1][2]-q[0][2]],v=[q[3][0]-q[0][0],q[3][1]-q[0][1],q[3][2]-q[0][2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;n=n.map(a=>a/l);const fc=q.reduce((a,w)=>[a[0]+w[0]/4,a[1]+w[1]/4,a[2]+w[2]/4],[0,0,0]);const flip=n[0]*(fc[0]-cen[0])+n[1]*(fc[1]-cen[1])+n[2]*(fc[2]-cen[2])<0;if(flip)n=n.map(a=>-a);const b=P.length/3;for(const w of q){P.push(...w);N.push(...n);}I.push(...(flip?[b,b+3,b+2,b,b+2,b+1]:[b,b+1,b+2,b,b+2,b+3]));}const m=new B.Mesh('Pieza de avión54',scene),vd=new B.VertexData();vd.positions=P;vd.normals=N;vd.uvs=new Array(P.length/3*2).fill(0);vd.indices=I;vd.applyToMesh(m);return m;};
  const jet=(id,px,pz,th,livery,len=38)=>makeDetailGroup('Avión '+id,({box,cylinder,add})=>{
   const c=cosr(th),s=sinr(th),W=(lx,lz)=>[px+lx*c+lz*s,pz-lx*s+lz*c];
   const put=(m,lx,lz,ry=0)=>{const p=W(lx,lz);m.position.x=p[0];m.position.z=p[1];m.rotation.y=th+ry;return m;};
@@ -168,23 +196,41 @@ function installAirport54(){
    put(box('Ventana de cabina54',0,y0+.7,0,.05,.4,.9,dark),sd*(R*.9),len/2+1.6);
    put(box('Vientre54',0,y0-R+.15,0,R*1.4,.4,len*.8,pole),0,0);
    put(box('Franja de librea54',0,y0-.3,0,.05,.45,len*.9,livery),sd*(R+.04),0);
-   const wing=box('Ala54',0,y0-.9,0,16,.34,5.2,fuse);put(wing,sd*(R+8),-.5,sd*.42);
-   put(box('Punta de ala54',0,y0-.3,0,.3,1.6,2,livery),sd*(R+15.4),-4.5);
-   const eng=cylinder('Turbina54',0,y0-2.0,0,.95,3.8,pole);eng.rotation.x=PI/2;put(eng,sd*(R+5.3),1.6);
-   const cone=cylinder('Entrada de turbina54',0,y0-2.0,0,.55,.3,dark);cone.rotation.x=PI/2;put(cone,sd*(R+5.3),3.6);
-   put(box('Estabilizador54',0,y0+1.1,0,6.5,.26,2.6,fuse),sd*(R+2.2),-len/2-2.2,sd*.3);
+   {const mir=q=>[q[0]*sd,q[1],q[2]];
+    const wy=y0-1.15,wt=.36;
+    const W1=hexa([[R*.6,wy,3.4],[R*.6,wy,-2.4],[R+17,wy+.7,-6.4],[R+17,wy+.7,-4.6],[R*.6,wy+wt+.2,3.4],[R*.6,wy+wt+.2,-2.4],[R+17,wy+.9,-6.4],[R+17,wy+.9,-4.6]].map(mir));add(W1,fuse);put(W1,0,0);
+    const FL=hexa([[R+2,wy-.02,-2.5],[R+2,wy-.02,-3.6],[R+12.5,wy+.5,-5.8],[R+12.5,wy+.5,-5.1],[R+2,wy+.1,-2.5],[R+2,wy+.1,-3.6],[R+12.5,wy+.7,-5.8],[R+12.5,wy+.7,-5.1]].map(mir).map(q=>[q[0],q[1]-.05,q[2]-.03]));add(FL,pole);put(FL,0,0);
+    const WL=hexa([[R+16.9,wy+.7,-4.6],[R+17.12,wy+.7,-4.6],[R+17.12,wy+.7,-6.4],[R+16.9,wy+.7,-6.4],[R+16.9,wy+2.1,-6.0],[R+17.05,wy+2.1,-6.0],[R+17.05,wy+2.1,-6.6],[R+16.9,wy+2.1,-6.6]].map(mir));add(WL,livery);put(WL,0,0);
+    const tipL=cylinder('Luz de punta54',0,wy+.95,0,.16,.2,sd<0?navR:navG);put(tipL,sd*(R+17.1),-5.6);
+    const SB=hexa([[R*.4,y0+.55,-len/2-1.2],[R*.4,y0+.55,-len/2-4.6],[R+6.8,y0+1.3,-len/2-5.9],[R+6.8,y0+1.3,-len/2-4.2],[R*.4,y0+.75,-len/2-1.2],[R*.4,y0+.75,-len/2-4.6],[R+6.8,y0+1.45,-len/2-5.9],[R+6.8,y0+1.45,-len/2-4.2]].map(mir));add(SB,fuse);put(SB,0,0);
+    const pyl=hexa([[R+5.0,y0-1.8,2.8],[R+5.6,y0-1.8,2.8],[R+5.6,y0-1.8,-.4],[R+5.0,y0-1.8,-.4],[R+5.0,wy+.1,2.0],[R+5.6,wy+.1,2.0],[R+5.6,wy+.1,-.6],[R+5.0,wy+.1,-.6]].map(mir));add(pyl,pole);put(pyl,0,0);
+    const nac=add(B.MeshBuilder.CreateCylinder('Góndola54',{height:4.2,diameterTop:2.0,diameterBottom:1.55,tessellation:24},scene),fuse);nac.rotation.x=PI/2;nac.position.y=y0-2.3;put(nac,sd*(R+5.3),1.5);
+    const lip=add(B.MeshBuilder.CreateTorus('Borde de turbina54',{diameter:1.9,thickness:.2,tessellation:24},scene),steel);lip.rotation.x=PI/2;lip.position.y=y0-2.3;put(lip,sd*(R+5.3),3.6);
+    const fan=cylinder('Fan de turbina54',0,y0-2.3,0,.86,.06,dark);fan.rotation.x=PI/2;put(fan,sd*(R+5.3),3.56);
+    const spin=add(B.MeshBuilder.CreateCylinder('Cono de turbina54',{height:.9,diameterTop:0,diameterBottom:.55,tessellation:16},scene),steel);spin.rotation.x=PI/2;spin.position.y=y0-2.3;put(spin,sd*(R+5.3),3.95);
+    const ex=add(B.MeshBuilder.CreateCylinder('Escape de turbina54',{height:1.3,diameterTop:.55,diameterBottom:1.1,tessellation:20},scene),dark);ex.rotation.x=PI/2;ex.position.y=y0-2.3;put(ex,sd*(R+5.3),-1.2);}
   }
-  put(box('Deriva54',0,y0+3.9,0,.38,5.4,4.8,livery),0,-len/2-2.6).rotation.x=-.22;
+  {const FN=hexa([[-.19,y0+.9,-len/2+1.4],[.19,y0+.9,-len/2+1.4],[.19,y0+.9,-len/2-5.4],[-.19,y0+.9,-len/2-5.4],[-.12,y0+7.2,-len/2-2.6],[.12,y0+7.2,-len/2-2.6],[.12,y0+7.2,-len/2-5.8],[-.12,y0+7.2,-len/2-5.8]]);add(FN,livery);put(FN,0,0);
+   const TC=hexa([[-.15,y0+6.9,-len/2-2.4],[.15,y0+6.9,-len/2-2.4],[.15,y0+6.9,-len/2-5.8],[-.15,y0+6.9,-len/2-5.8],[-.1,y0+7.35,-len/2-2.8],[.1,y0+7.35,-len/2-2.8],[.1,y0+7.35,-len/2-5.9],[-.1,y0+7.35,-len/2-5.9]]);add(TC,fuse);put(TC,0,0);
+   put(cylinder('Baliza superior54',0,y0+R+.12,0,.18,.18,strobe),0,2);put(cylinder('Baliza inferior54',0,y0-R-.12,0,.18,.18,navR),0,-2);put(cylinder('Luz de cola54',0,y0+1.2,0,.14,.2,strobe),0,-len/2-8.4);
+   const rad=add(B.MeshBuilder.CreateSphere('Radomo54',{diameter:1.1,segments:10},scene),dark);rad.scaling.set(1,1,1.3);rad.position.y=y0;put(rad,0,len/2+4.8);
+   const apu=cylinder('Escape APU54',0,y0+.8,0,.25,.5,dark);apu.rotation.x=PI/2;put(apu,0,-len/2-8.2);}
   put(box('Puerta54',0,y0+.1,0,.06,1.9,1.1,dark),-R-.03,len/2-3.5);put(box('Puerta de carga54',0,y0+.1,0,.06,1.6,1.4,line),R+.03,-len/2+9);
-  put(box('Cenefa de cola54',0,y0+2.2,0,.42,.7,4.9,fuse),0,-len/2-2.8).rotation.x=-.22;
   for(const [lx,lz,rr] of [[0,len/2-3,.34],[-1.6,-1,.5],[1.6,-1,.5]]){put(box('Pata de tren54',0,y0-1.7,0,.2,1.7,.2,pole),lx,lz);const wl=cylinder('Rueda54',0,.55,0,rr,.5,wheel);wl.rotation.z=PI/2;put(wl,lx,lz);}
   const across=Math.abs(s)>.7;addWorldBox(px,pz,across?len:4.4,across?4.4:len);const wp=W(0,-.5);addWorldBox(wp[0],wp[1],across?5.5:34,across?34:5.5);
  });
- const small=(id,px,pz,th)=>makeDetailGroup('Avioneta '+id,({box,cylinder})=>{
+ const small=(id,px,pz,th)=>makeDetailGroup('Avioneta '+id,({box,cylinder,add})=>{
   const c=cosr(th),s=sinr(th),W=(lx,lz)=>[px+lx*c+lz*s,pz-lx*s+lz*c];
   const put=(m,lx,lz)=>{const p=W(lx,lz);m.position.x=p[0];m.position.z=p[1];m.rotation.y=th;return m;};
   const f=cylinder('Fuselaje avioneta54',0,1.5,0,.65,8,fuse);f.rotation.x=PI/2;put(f,0,0);
-  put(box('Ala avioneta54',0,2.5,0,11,.15,1.7,red),0,.8);put(box('Cola54',0,1.8,0,3,.12,1.1,fuse),0,-3.8);put(box('Deriva54',0,2.3,0,.12,1.5,1.1,red),0,-3.8);
+  for(const sd of [-1,1]){const mir=q=>[q[0]*sd,q[1],q[2]];
+   const w=hexa([[.5,2.35,1.7],[.5,2.35,-.2],[5.6,2.45,-.4],[5.6,2.45,.8],[.5,2.5,1.7],[.5,2.5,-.2],[5.6,2.58,-.4],[5.6,2.58,.8]].map(mir));add(w,fuse);put(w,0,0);
+   const st=hexa([[.2,1.75,-3.3],[.2,1.75,-4.3],[1.9,1.8,-4.2],[1.9,1.8,-3.6],[.2,1.86,-3.3],[.2,1.86,-4.3],[1.9,1.9,-4.2],[1.9,1.9,-3.6]].map(mir));add(st,fuse);put(st,0,0);
+   const tp=hexa([[5.4,2.45,-.4],[5.62,2.45,-.4],[5.62,2.45,.8],[5.4,2.45,.8],[5.4,2.6,-.4],[5.62,2.6,-.4],[5.62,2.6,.8],[5.4,2.6,.8]].map(mir));add(tp,red);put(tp,0,0);
+   const strut=hexa([[2.2,1.95,.4],[2.4,1.95,.4],[2.4,1.95,.3],[2.2,1.95,.3],[3.0,2.38,.35],[3.2,2.38,.35],[3.2,2.38,.25],[3.0,2.38,.25]].map(mir));add(strut,pole);put(strut,0,0);}
+  {const fn=hexa([[-.06,1.8,-3.0],[.06,1.8,-3.0],[.06,1.8,-4.3],[-.06,1.8,-4.3],[-.05,3.4,-3.9],[.05,3.4,-3.9],[.05,3.4,-4.4],[-.05,3.4,-4.4]]);add(fn,red);put(fn,0,0);
+   const cw=add(B.MeshBuilder.CreateCylinder('Capot avioneta54',{height:1.1,diameterTop:.9,diameterBottom:1.3,tessellation:18},scene),red);cw.rotation.x=PI/2;cw.position.y=1.5;put(cw,0,4.4);
+   const sp=add(B.MeshBuilder.CreateCylinder('Buje avioneta54',{height:.5,diameterTop:0,diameterBottom:.5,tessellation:14},scene),dark);sp.rotation.x=PI/2;sp.position.y=1.5;put(sp,0,5.2);}
   put(box('Hélice54',0,1.5,0,.12,2.3,.18,dark),0,4.3);put(box('Parabrisas54',0,1.9,0,1.1,.5,.5,glass),0,1.4);
   for(const sd of [-1,1])put(cylinder('Rueda54',0,.3,0,.25,.2,wheel),sd*1.1,1.2).rotation.z=PI/2;put(cylinder('Rueda54',0,.3,0,.2,.2,wheel),0,3.2).rotation.z=PI/2;
   addWorldBox(px,pz,11,8);
@@ -221,7 +267,7 @@ function installAirport54(){
   for(let x=-540;x<-380;x+=22)plant(pm,x,-228.4,.8);
  }
  // ---------- Carros reales de la ciudad ----------
- const real=[['hilux',-512,-253,PI],['landcruiser',-497,-253,PI],['pulsar',-482,-253,0],['taypan',-457,-253,PI],['hilux',-437,-253,0],['pulsar',-507,-241,0],['taypan',-487,-241,PI],['landcruiser',-462,-241,0],['mototaxi-roja',-452,-229.8,PI/2],['mototaxi-roja',-446,-229.8,PI/2]];
+ const real=[['hilux',-512,-253,PI],['landcruiser',-497,-253,PI],['pulsar',-482,-253,0],['taypan',-457,-253,PI],['hilux',-437,-253,0],['pulsar',-507,-241,0],['taypan',-487,-241,PI],['landcruiser',-462,-241,0],['canonera-abierta',-492,-268.2,PI/2],['mototaxi-roja',-452,-229.8,PI/2],['mototaxi-roja',-446,-229.8,PI/2]];
  if(typeof createVehicle==='function')real.forEach(([n,x,z,h],i)=>{try{const v=createVehicle(n,x,z,h,1500+i);v.traffic=false;}catch(e){stage42.airport54.carErr=String(e);}});
  // ---------- Trabajadores, pasajeros y personal ----------
  if(typeof createPerson==='function'){const crew=[[-500,-187,'x',-503,-487,true],[-466,-186,'x',-470,-452,true],[-430,-186,'x',-434,-420,true],[-455,-175,'z',-181,-163,true],[-495,-149,'x',-500,-480,true],[-445,-190,'z',-193,-181,true],
@@ -245,13 +291,17 @@ function installAirport54(){
  // ---------- Faros: mástiles de plataforma, luces de pista, baliza de la torre ----------
  const lampM=M('Lámpara encendida','#fff3c8',.4);lampM.emissiveColor=new B.Color3(1,.93,.7);
  const beaconM=M('Baliza roja','#ff2a2a',.4);beaconM.emissiveColor=new B.Color3(1,.1,.1);
- const lights=makeDetailGroup('Faros del aeropuerto54',({box})=>{
-  for(const [mx,mz] of [[-545,-196],[-500,-196],[-455,-196],[-410,-196],[-545,-142],[-455,-142],[-365,-158],[-600,-182]]){box('Mástil de faro54',mx,10,mz,.45,20,.45,pole);box('Cabezal de faros54',mx,20.4,mz,3.4,.5,1,dark);for(let q=0;q<4;q++)box('Foco54',mx-1.2+q*.8,20.1,mz-.55,.55,.4,.15,lampM);}
-  for(let x=-680;x<=-318;x+=18)for(const z of [-127,-97])box('Luz de borde de pista54',x,.22,z,.3,.44,.3,lampM);
-  for(let k=1;k<=10;k++)box('Luz de aproximación54',-318+k*15,.5,-112,.4,1,.4,lampM);
-  for(let x=-668;x<-330;x+=16)for(const z of [-150.4,-135.6])box('Luz de rodaje54',x,.2,z,.3,.4,.3,lamp);
-  box('Baliza de torre54',-385,37.4,-205,1,.6,1,beaconM);
-  for(let x=-540;x<-400;x+=14)box('Foco de fachada54',x,.4,-228.2,.5,.25,.25,lampM);
+ const lights=makeDetailGroup('Faros del aeropuerto54',({box,cylinder})=>{
+  for(const [mx,mz] of [[-545,-196],[-500,-196],[-455,-196],[-410,-196],[-545,-142],[-455,-142],[-365,-158],[-600,-182]]){
+   const fd=mz<-170?1:-1;cylinder('Base de mástil54',mx,.35,mz,.75,.7,curb);cylinder('Mástil bajo54',mx,5.7,mz,.3,10.6,pole);cylinder('Mástil alto54',mx,15.5,mz,.2,9,pole);
+   cylinder('Plataforma de faros54',mx,20.1,mz,1.05,.18,steel);cylinder('Anillo de plataforma54',mx,20.7,mz,1,.08,steel);
+   box('Marco de faros54',mx,21.2,mz+fd*.45,4,.16,.16,dark);box('Marco de faros54',mx,22.2,mz+fd*.45,4,.16,.16,dark);box('Soporte de faros54',mx,21.7,mz+fd*.3,.16,1.2,.16,dark);
+   for(let q=0;q<4;q++)for(const yy of [21.2,22.2]){const hd=cylinder('Carcasa de foco54',mx-1.5+q,yy,mz+fd*.7,.34,.34,dark);hd.rotation.x=PI/2;const ln=cylinder('Lente de foco54',mx-1.5+q,yy,mz+fd*.9,.28,.06,lampM);ln.rotation.x=PI/2;}}
+  for(let x=-680;x<=-318;x+=18)for(const z of [-127,-97]){cylinder('Base de luz de borde54',x,.04,z,.17,.08,steel);cylinder('Luz de borde54',x,.2,z,.11,.24,lampM);}
+  for(let k=1;k<=10;k++){const x=-318+k*15;cylinder('Poste de aproximación54',x,.55,-112,.05,1.1,pole);cylinder('Luz de aproximación54',x,1.15,-112,.16,.14,lampM);for(const dz of [-3,-1.5,1.5,3])cylinder('Luz de barra54',x,.12,-112+dz,.09,.14,lampM);}
+  for(let x=-668;x<-330;x+=16)for(const z of [-150.4,-135.6]){cylinder('Base de luz de rodaje54',x,.04,z,.12,.08,steel);cylinder('Luz de rodaje54',x,.15,z,.07,.2,lamp);}
+  cylinder('Baliza de torre54',-385,38.6,-205,.5,.5,beaconM);cylinder('Pararrayos54',-385,36.9,-205,.05,3,pole);
+  for(let x=-540;x<-400;x+=14){cylinder('Foco de fachada54',x,.3,-228.2,.16,.3,lampM);}
  });
  registerDetail31(lights,-480,-180,380);
  {let on=true,t=0;scene.onBeforeRenderObservable.add(()=>{t+=scene.getEngine().getDeltaTime();if(t>700){t=0;on=!on;beaconM.emissiveColor=on?new B.Color3(1,.1,.1):new B.Color3(.08,0,0);}});}
