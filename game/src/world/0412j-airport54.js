@@ -73,7 +73,7 @@ function installAirport54(){
   // jardines con pasto verde
   for(const gx of [-541,-399]){box('Jardín54',gx,.03,-247,36,.05,30,paver);}
   box('Jardín frente54',cx,.03,-262.5,110,.05,3,paver);
-  box('Jardín del camino54',-590,.03,-262,140,.05,12,paver);
+  box('Franja de adoquín del camino54',-478,.07,-265.6,424,.1,7.6,paver);for(let x=-680;x<-270;x+=20)box('Junta de franja54',x,.13,-265.6,.12,.02,7.6,dark);box('Jardín del camino54',-590,.03,-262,140,.05,12,paver);
  });
  uvFix(ground);
  registerDetail31(ground,-480,-180,330);
