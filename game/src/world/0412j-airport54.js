@@ -181,6 +181,7 @@ function installAirport54(){
  // ---------- Aviones ----------
  const navR=M('Luz roja de ala','#ff2222',.4),navG=M('Luz verde de ala','#22ff55',.4),strobe=M('Estroboscópica','#ffffff',.4);navR.emissiveColor=new B.Color3(1,.1,.1);navG.emissiveColor=new B.Color3(.1,1,.3);strobe.emissiveColor=new B.Color3(1,1,1);
  const hexa=(pts)=>{const P=[],N=[],I=[];const cen=pts.reduce((a,q)=>[a[0]+q[0]/8,a[1]+q[1]/8,a[2]+q[2]/8],[0,0,0]);for(const f of [[0,1,2,3],[7,6,5,4],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]){const q=f.map(k=>pts[k]),u=[q[1][0]-q[0][0],q[1][1]-q[0][1],q[1][2]-q[0][2]],v=[q[3][0]-q[0][0],q[3][1]-q[0][1],q[3][2]-q[0][2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;n=n.map(a=>a/l);const fc=q.reduce((a,w)=>[a[0]+w[0]/4,a[1]+w[1]/4,a[2]+w[2]/4],[0,0,0]);const flip=n[0]*(fc[0]-cen[0])+n[1]*(fc[1]-cen[1])+n[2]*(fc[2]-cen[2])<0;if(flip)n=n.map(a=>-a);const b=P.length/3;for(const w of q){P.push(...w);N.push(...n);}I.push(...(flip?[b,b+3,b+2,b,b+2,b+1]:[b,b+1,b+2,b,b+2,b+3]));}const m=new B.Mesh('Pieza de avión54',scene),vd=new B.VertexData();vd.positions=P;vd.normals=N;vd.uvs=new Array(P.length/3*2).fill(0);vd.indices=I;vd.applyToMesh(m);return m;};
+ const wingM=M('Ala blanca54','#eeece6',.5,.1),chromeM=M('Cromo de turbina54','#c9ced1',.3,.8),hubM=M('Cubo de rueda54','#b9bec2',.4,.7),jointM=M('Junta de fuselaje54','#9a9a96',.6);
  const jet=(id,px,pz,th,livery,len=38)=>makeDetailGroup('Avión '+id,({box,cylinder,add})=>{
   const c=cosr(th),s=sinr(th),W=(lx,lz)=>[px+lx*c+lz*s,pz-lx*s+lz*c];
   const put=(m,lx,lz,ry=0)=>{const p=W(lx,lz);m.position.x=p[0];m.position.z=p[1];m.rotation.y=th+ry;return m;};
@@ -188,25 +189,31 @@ function installAirport54(){
   const f=cylinder('Fuselaje54',0,y0,0,R,len,fuse);f.rotation.x=PI/2;put(f,0,0);
   const noseM=add(B.MeshBuilder.CreateCylinder('Morro54',{height:5,diameterTop:.5,diameterBottom:R*2,tessellation:20},scene),fuse);noseM.rotation.x=PI/2;noseM.position.y=y0;put(noseM,0,len/2+2.5);
   const tail=add(B.MeshBuilder.CreateCylinder('Cola54',{height:8,diameterTop:.9,diameterBottom:R*2,tessellation:20},scene),fuse);tail.rotation.x=-PI/2;tail.position.y=y0+.5;put(tail,0,-len/2-4);
-  put(box('Parabrisas54',0,y0+.55,0,2.4,.55,.5,dark),0,len/2+3.4);
+  for(const qx of [-.62,-.21,.21,.62])put(box('Parabrisas54',0,y0+.66,0,.38,.5,.12,glass),qx,len/2+2.7+Math.abs(qx)*.5,qx*.55);
+   put(box('Marco de parabrisas54',0,y0+.95,0,1.7,.05,.14,dark),0,len/2+2.85);
+   for(let q=0;q<9;q++){const jt=add(B.MeshBuilder.CreateTorus('Junta de fuselaje54',{diameter:R*2+.02,thickness:.03,tessellation:24},scene),jointM);jt.rotation.x=PI/2;jt.position.y=y0;put(jt,0,len/2-2-q*(len-6)/8);}
+   {const bf=add(B.MeshBuilder.CreateSphere('Carenado de ala54',{diameter:2,segments:12},scene),fuse);bf.scaling.set(2.6,.65,5.2);bf.position.y=y0-1.25;put(bf,0,-.4);}
   for(const sd of [-1,1]){
-   for(let q=0;q<Math.floor(len*.62/1.1);q++)put(box('Ventanilla54',0,y0+.55,0,.05,.38,.52,dark),sd*(R+.03),len*.31-q*1.1-.5);
+   for(let q=0;q<Math.floor(len*.62/1.1);q++){const wn=cylinder('Ventanilla54',0,y0+.55,0,.2,.07,glass);wn.rotation.z=PI/2;put(wn,sd*(R+.02),len*.31-q*1.1-.5);const wr=cylinder('Marco de ventanilla54',0,y0+.55,0,.25,.05,jointM);wr.rotation.z=PI/2;put(wr,sd*(R+.012),len*.31-q*1.1-.5);}
    put(box('Ventana de cabina54',0,y0+.7,0,.05,.4,.9,dark),sd*(R*.9),len/2+1.6);
    put(box('Vientre54',0,y0-R+.15,0,R*1.4,.4,len*.8,pole),0,0);
    put(box('Franja de librea54',0,y0-.3,0,.05,.45,len*.9,livery),sd*(R+.04),0);
    {const mir=q=>[q[0]*sd,q[1],q[2]];
     const wy=y0-1.15,wt=.36;
-    const W1=hexa([[R*.6,wy,3.4],[R*.6,wy,-2.4],[R+17,wy+.7,-6.4],[R+17,wy+.7,-4.6],[R*.6,wy+wt+.2,3.4],[R*.6,wy+wt+.2,-2.4],[R+17,wy+.9,-6.4],[R+17,wy+.9,-4.6]].map(mir));add(W1,fuse);put(W1,0,0);
+    const W1=hexa([[R*.6,wy,3.4],[R*.6,wy,-2.4],[R+17,wy+.7,-6.4],[R+17,wy+.7,-4.6],[R*.6,wy+wt+.2,3.4],[R*.6,wy+wt+.2,-2.4],[R+17,wy+.9,-6.4],[R+17,wy+.9,-4.6]].map(mir));add(W1,wingM);put(W1,0,0);
     const FL=hexa([[R+2,wy-.02,-2.5],[R+2,wy-.02,-3.6],[R+12.5,wy+.5,-5.8],[R+12.5,wy+.5,-5.1],[R+2,wy+.1,-2.5],[R+2,wy+.1,-3.6],[R+12.5,wy+.7,-5.8],[R+12.5,wy+.7,-5.1]].map(mir).map(q=>[q[0],q[1]-.05,q[2]-.03]));add(FL,pole);put(FL,0,0);
     const WL=hexa([[R+16.9,wy+.7,-4.6],[R+17.12,wy+.7,-4.6],[R+17.12,wy+.7,-6.4],[R+16.9,wy+.7,-6.4],[R+16.9,wy+2.1,-6.0],[R+17.05,wy+2.1,-6.0],[R+17.05,wy+2.1,-6.6],[R+16.9,wy+2.1,-6.6]].map(mir));add(WL,livery);put(WL,0,0);
     const tipL=cylinder('Luz de punta54',0,wy+.95,0,.16,.2,sd<0?navR:navG);put(tipL,sd*(R+17.1),-5.6);
-    const SB=hexa([[R*.4,y0+.55,-len/2-1.2],[R*.4,y0+.55,-len/2-4.6],[R+6.8,y0+1.3,-len/2-5.9],[R+6.8,y0+1.3,-len/2-4.2],[R*.4,y0+.75,-len/2-1.2],[R*.4,y0+.75,-len/2-4.6],[R+6.8,y0+1.45,-len/2-5.9],[R+6.8,y0+1.45,-len/2-4.2]].map(mir));add(SB,fuse);put(SB,0,0);
+    const SB=hexa([[R*.4,y0+.55,-len/2-1.2],[R*.4,y0+.55,-len/2-4.6],[R+6.8,y0+1.3,-len/2-5.9],[R+6.8,y0+1.3,-len/2-4.2],[R*.4,y0+.75,-len/2-1.2],[R*.4,y0+.75,-len/2-4.6],[R+6.8,y0+1.45,-len/2-5.9],[R+6.8,y0+1.45,-len/2-4.2]].map(mir));add(SB,wingM);put(SB,0,0);
     const pyl=hexa([[R+5.0,y0-1.8,2.8],[R+5.6,y0-1.8,2.8],[R+5.6,y0-1.8,-.4],[R+5.0,y0-1.8,-.4],[R+5.0,wy+.1,2.0],[R+5.6,wy+.1,2.0],[R+5.6,wy+.1,-.6],[R+5.0,wy+.1,-.6]].map(mir));add(pyl,pole);put(pyl,0,0);
     const nac=add(B.MeshBuilder.CreateCylinder('Góndola54',{height:4.2,diameterTop:2.0,diameterBottom:1.55,tessellation:24},scene),fuse);nac.rotation.x=PI/2;nac.position.y=y0-2.3;put(nac,sd*(R+5.3),1.5);
     const lip=add(B.MeshBuilder.CreateTorus('Borde de turbina54',{diameter:1.9,thickness:.2,tessellation:24},scene),steel);lip.rotation.x=PI/2;lip.position.y=y0-2.3;put(lip,sd*(R+5.3),3.6);
     const fan=cylinder('Fan de turbina54',0,y0-2.3,0,.86,.06,dark);fan.rotation.x=PI/2;put(fan,sd*(R+5.3),3.56);
     const spin=add(B.MeshBuilder.CreateCylinder('Cono de turbina54',{height:.9,diameterTop:0,diameterBottom:.55,tessellation:16},scene),steel);spin.rotation.x=PI/2;spin.position.y=y0-2.3;put(spin,sd*(R+5.3),3.95);
-    const ex=add(B.MeshBuilder.CreateCylinder('Escape de turbina54',{height:1.3,diameterTop:.55,diameterBottom:1.1,tessellation:20},scene),dark);ex.rotation.x=PI/2;ex.position.y=y0-2.3;put(ex,sd*(R+5.3),-1.2);}
+    for(let q=0;q<16;q++){const bl=box('Aspa de turbina54',0,y0-2.3,0,.07,.72,.025,chromeM);bl.rotation.z=q/16*PI*2;put(bl,sd*(R+5.3),3.62,0);}
+     const lipC=add(B.MeshBuilder.CreateTorus('Labio cromado54',{diameter:1.92,thickness:.07,tessellation:28},scene),chromeM);lipC.rotation.x=PI/2;lipC.position.y=y0-2.3;put(lipC,sd*(R+5.3),3.62);
+     const band=add(B.MeshBuilder.CreateTorus('Anillo de librea54',{diameter:1.9,thickness:.12,tessellation:28},scene),livery);band.rotation.x=PI/2;band.position.y=y0-2.3;put(band,sd*(R+5.3),3.0);
+     const ex=add(B.MeshBuilder.CreateCylinder('Escape de turbina54',{height:1.3,diameterTop:.55,diameterBottom:1.1,tessellation:20},scene),dark);ex.rotation.x=PI/2;ex.position.y=y0-2.3;put(ex,sd*(R+5.3),-1.2);}
   }
   {const FN=hexa([[-.19,y0+.9,-len/2+1.4],[.19,y0+.9,-len/2+1.4],[.19,y0+.9,-len/2-5.4],[-.19,y0+.9,-len/2-5.4],[-.12,y0+7.2,-len/2-2.6],[.12,y0+7.2,-len/2-2.6],[.12,y0+7.2,-len/2-5.8],[-.12,y0+7.2,-len/2-5.8]]);add(FN,livery);put(FN,0,0);
    const TC=hexa([[-.15,y0+6.9,-len/2-2.4],[.15,y0+6.9,-len/2-2.4],[.15,y0+6.9,-len/2-5.8],[-.15,y0+6.9,-len/2-5.8],[-.1,y0+7.35,-len/2-2.8],[.1,y0+7.35,-len/2-2.8],[.1,y0+7.35,-len/2-5.9],[-.1,y0+7.35,-len/2-5.9]]);add(TC,fuse);put(TC,0,0);
@@ -214,7 +221,14 @@ function installAirport54(){
    const rad=add(B.MeshBuilder.CreateSphere('Radomo54',{diameter:1.1,segments:10},scene),dark);rad.scaling.set(1,1,1.3);rad.position.y=y0;put(rad,0,len/2+4.8);
    const apu=cylinder('Escape APU54',0,y0+.8,0,.25,.5,dark);apu.rotation.x=PI/2;put(apu,0,-len/2-8.2);}
   put(box('Puerta54',0,y0+.1,0,.06,1.9,1.1,dark),-R-.03,len/2-3.5);put(box('Puerta de carga54',0,y0+.1,0,.06,1.6,1.4,line),R+.03,-len/2+9);
-  for(const [lx,lz,rr] of [[0,len/2-3,.34],[-1.6,-1,.5],[1.6,-1,.5]]){put(box('Pata de tren54',0,y0-1.7,0,.2,1.7,.2,pole),lx,lz);const wl=cylinder('Rueda54',0,.55,0,rr,.5,wheel);wl.rotation.z=PI/2;put(wl,lx,lz);}
+  {const tire=(lx,lz,rr,hh)=>{const wl=cylinder('Rueda54',0,rr+.02,0,rr,hh,wheel);wl.rotation.z=PI/2;put(wl,lx,lz);const hb=cylinder('Cubo de rueda54',0,rr+.02,0,rr*.5,hh+.03,hubM);hb.rotation.z=PI/2;put(hb,lx,lz);};
+    put(cylinder('Pata de nariz54',0,y0-1.6,0,.09,2.2,hubM),0,len/2-3);put(box('Compás de nariz54',0,y0-1.1,0,.06,.06,.7,pole),0,len/2-3.35);
+    tire(-.3,len/2-3,.36,.22);tire(.3,len/2-3,.36,.22);put(box('Puerta de nariz54',0,y0-1.0,0,.05,.9,1.0,wingM),.55,len/2-3.2);put(box('Puerta de nariz54',0,y0-1.0,0,.05,.9,1.0,wingM),-.55,len/2-3.2);
+    for(const sdx of [-1,1]){const gx=sdx*1.95,gz=-1;
+     put(cylinder('Amortiguador54',0,y0-1.65,0,.13,2.0,hubM),gx,gz);put(cylinder('Pistón54',0,y0-2.2,0,.08,1.0,pole),gx,gz);put(box('Brazo de tren54',0,y0-1.2,0,.05,.05,1.2,pole),gx,gz+.5);
+     put(box('Eje de bogie54',0,.55,0,.2,.14,1.7,pole),gx,gz);
+     for(const dz of [-.55,.55])for(const dxx of [-.3,.3])tire(gx+dxx,gz+dz,.5,.36);
+     put(box('Puerta de tren54',0,y0-1.1,0,.06,1.3,2.2,wingM),gx+sdx*.65,gz);}}
   const across=Math.abs(s)>.7;addWorldBox(px,pz,across?len:4.4,across?4.4:len);const wp=W(0,-.5);addWorldBox(wp[0],wp[1],across?5.5:34,across?34:5.5);
  });
  const small=(id,px,pz,th)=>makeDetailGroup('Avioneta '+id,({box,cylinder,add})=>{
