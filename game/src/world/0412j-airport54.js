@@ -255,17 +255,34 @@ function installAirport54(){
  for(const [fx,fz] of [[-410,-258],[-402,-258],[-394,-258],[-546,-258],[-538,-258],[-530,-258]]){const fl=B.MeshBuilder.CreatePlane('Bandera54',{width:2.6,height:1.6},scene);fl.position.set(fx+1.35,10.8,fz);fl.rotation.z=PI;fl.material=flagMat;fl.parent=plaza;fl.isPickable=false;}
  addWorldBox(-400,-240,4,3);
 
+ const palms=[];
  // ---------- Árboles y palmeras reales del juego ----------
  {const srcs=stage42.sources||[],t0=srcs.find(r=>r.name==='Fuente árbol tropical42 0'),t1=srcs.find(r=>r.name==='Fuente árbol tropical42 1'),pm=srcs.find(r=>r.name==='Fuente palma42');
   let sd=5440;const rnd=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296;};
   const plant=(src,x,z,sc)=>{if(!src||!inWorld(x,z)||blocked(x,z,.4,null,true))return;const r=new B.TransformNode('Árbol del aeropuerto54',scene);r.position.set(x,groundAt(x,z),z);r.rotation.y=rnd()*6.28;r.scaling.setAll(sc);for(const m0 of src.getChildMeshes()){const m=m0.createInstance('Árbol aeropuerto54 '+m0.name);m.parent=r;m.setEnabled(true);m.receiveShadows=true;m.isPickable=false;}r.metadata={x31:x,z31:z,r31:150};district31.roots.push(r);addWorldBox(x,z,.35,.35);};
-  for(let x=-282;x>-650;x-=15)plant(pm,x,-265.6,.85+rnd()*.25);
-  for(let x=-290;x>-650;x-=19)plant(pm,x+6,-284.2,.85+rnd()*.25);
+  const plantP=(x,z,sc)=>{if(!inWorld(x,z)||blocked(x,z,.4,null,true))return;palms.push([x,z,sc,rnd()*6.28]);addWorldBox(x,z,.35,.35);};
+  for(let x=-282;x>-650;x-=15)plantP(x,-265.6,.85+rnd()*.25);
+  for(let x=-290;x>-650;x-=19)plantP(x+6,-284.2,.85+rnd()*.25);
   for(const gx of [-541,-399])for(let i=0;i<5;i++)plant(i%2?t0:t1,gx+(rnd()-.5)*30,-247+(rnd()-.5)*24,.85+rnd()*.5);
-  for(let i=0;i<6;i++)plant(pm,-668+i*20,-232,.9+rnd()*.2);
+  for(let i=0;i<6;i++)plantP(-668+i*20,-232,.9+rnd()*.2);
   for(const [x,z] of [[-505,-226],[-435,-226],[-362,-226],[-355,-196],[-304,-196],[-310,-230],[-630,-216],[-600,-216]])plant(rnd()<.5?t0:t1,x,z,1+rnd()*.3);
-  for(let x=-540;x<-380;x+=22)plant(pm,x,-228.4,.8);
+  for(let x=-540;x<-380;x+=22)plantP(x,-228.4,.8);
  }
+ {const frondM=M('Fronda de palma','#3f9a3a',.9),frond2=M('Fronda seca','#7f9a3a',.9),bark=M('Tronco liso','#8a7a64',.95),nut=M('Coco','#4a3320',.8);
+  const pg=makeDetailGroup('Palmeras del aeropuerto54',({box,cylinder,add})=>{
+   for(const [x,z,sc,ro] of palms){
+    const y0=groundAt(x,z),H=8.2*sc;let ox=0,oz=0,y=y0+H;
+    {const tr=add(B.MeshBuilder.CreateCylinder('Tronco de palma54',{height:H,diameterBottom:.62*sc,diameterTop:.36*sc,tessellation:12},scene),bark);tr.position.set(x,y0+H/2,z);
+     for(let k=1;k<7;k++){const rg=add(B.MeshBuilder.CreateCylinder('Anillo de tronco54',{height:.12,diameter:(.6-k*.035)*sc,tessellation:12},scene),bark);rg.position.set(x,y0+k*H/7,z);}}
+    const cx2=x+ox,cz2=z+oz,cy=y;
+    for(let q=0;q<11;q++){const a=q/11*6.283+ro,ca=Math.cos(a),sa=Math.sin(a),S=sc*(.62+((q*7)%3)*.07),mt=q%4===3?frond2:frondM;
+     const prof=[[0,0,.5],[2.0,.9,1.3],[4.0,.7,1.2],[5.6,-.5,.8],[6.8,-2.2,.1]];
+     for(let i=0;i<4;i++){const A=prof[i],Bq=prof[i+1],pt=(r,yy,w,sd)=>[cx2+ca*r*S-sa*w*sd*S/2,cy+yy*S,cz2+sa*r*S+ca*w*sd*S/2];
+      const m=hexa([pt(A[0],A[1]-.03,A[2],-1),pt(A[0],A[1]-.03,A[2],1),pt(Bq[0],Bq[1]-.03,Bq[2],1),pt(Bq[0],Bq[1]-.03,Bq[2],-1),pt(A[0],A[1]+.04,A[2],-1),pt(A[0],A[1]+.04,A[2],1),pt(Bq[0],Bq[1]+.04,Bq[2],1),pt(Bq[0],Bq[1]+.04,Bq[2],-1)]);add(m,mt);}}
+    for(let q=0;q<4;q++){const a=q*1.57+ro;cylinder('Coco54',cx2+Math.cos(a)*.35*sc,cy-.35*sc,cz2+Math.sin(a)*.35*sc,.17*sc,.3*sc,nut);}
+   }
+  });
+  pg.metadata={...(pg.metadata||{})};registerDetail31(pg,-470,-190,380);}
  // ---------- Carros reales de la ciudad ----------
  const real=[['hilux',-512,-253,PI],['landcruiser',-497,-253,PI],['pulsar',-482,-253,0],['taypan',-457,-253,PI],['hilux',-437,-253,0],['pulsar',-507,-241,0],['taypan',-487,-241,PI],['landcruiser',-462,-241,0],['canonera-abierta',-492,-268.2,PI/2],['mototaxi-roja',-452,-229.8,PI/2],['mototaxi-roja',-446,-229.8,PI/2]];
  if(typeof createVehicle==='function')real.forEach(([n,x,z,h],i)=>{try{const v=createVehicle(n,x,z,h,1500+i);v.traffic=false;}catch(e){stage42.airport54.carErr=String(e);}});
