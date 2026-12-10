@@ -267,31 +267,33 @@ function installAirport54(){
  for(const [fx,fz] of [[-410,-258],[-402,-258],[-394,-258],[-546,-258],[-538,-258],[-530,-258]]){const fl=B.MeshBuilder.CreatePlane('Bandera54',{width:2.6,height:1.6},scene);fl.position.set(fx+1.35,10.8,fz);fl.rotation.z=PI;fl.material=flagMat;fl.parent=plaza;fl.isPickable=false;}
  addWorldBox(-400,-240,4,3);
 
+const later54=[];
+ later54.push(()=>{
  const palms=[];
  // ---------- Árboles y palmeras reales del juego ----------
  {const srcs=stage42.sources||[],t0=srcs.find(r=>r.name==='Fuente árbol tropical42 0'),t1=srcs.find(r=>r.name==='Fuente árbol tropical42 1'),pm=srcs.find(r=>r.name==='Fuente palma42');
   let sd=5440;const rnd=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296;};
   const plant=(src,x,z,sc)=>{if(!src||!inWorld(x,z)||blocked(x,z,.4,null,true))return;const r=new B.TransformNode('Árbol del aeropuerto54',scene);r.position.set(x,groundAt(x,z),z);r.rotation.y=rnd()*6.28;r.scaling.setAll(sc);for(const m0 of src.getChildMeshes()){const m=m0.createInstance('Árbol aeropuerto54 '+m0.name);m.parent=r;m.setEnabled(true);m.receiveShadows=true;m.isPickable=false;}r.metadata={x31:x,z31:z,r31:150};district31.roots.push(r);addWorldBox(x,z,.35,.35);};
   const plantP=(x,z,sc)=>{if(!inWorld(x,z)||blocked(x,z,.4,null,true))return;palms.push([x,z,sc,rnd()*6.28]);addWorldBox(x,z,.35,.35);};
-  for(let x=-282;x>-650;x-=15)plantP(x,-265.6,.85+rnd()*.25);
-  for(let x=-290;x>-650;x-=19)plantP(x+6,-284.2,.85+rnd()*.25);
+  for(let x=-282;x>-650;x-=26)plantP(x,-265.6,.85+rnd()*.25);
+  for(let x=-290;x>-650;x-=34)plantP(x+6,-284.2,.85+rnd()*.25);
   for(const gx of [-541,-399])for(let i=0;i<5;i++)plant(i%2?t0:t1,gx+(rnd()-.5)*30,-247+(rnd()-.5)*24,.85+rnd()*.5);
   for(let i=0;i<6;i++)plantP(-668+i*20,-232,.9+rnd()*.2);
   for(const [x,z] of [[-505,-226],[-435,-226],[-362,-226],[-355,-196],[-304,-196],[-310,-230],[-630,-216],[-600,-216]])plant(rnd()<.5?t0:t1,x,z,1+rnd()*.3);
-  for(let x=-540;x<-380;x+=22)plantP(x,-228.4,.8);
+  for(let x=-540;x<-380;x+=40)plantP(x,-228.4,.8);
  }
  {const frondM=M('Fronda de palma','#3f9a3a',.9),frond2=M('Fronda seca','#7f9a3a',.9),bark=M('Tronco liso','#8a7a64',.95),nut=M('Coco','#4a3320',.8);
   const pg=makeDetailGroup('Palmeras del aeropuerto54',({box,cylinder,add})=>{
    for(const [x,z,sc,ro] of palms){
     const y0=groundAt(x,z),H=8.2*sc;let ox=0,oz=0,y=y0+H;
     {const tr=add(B.MeshBuilder.CreateCylinder('Tronco de palma54',{height:H,diameterBottom:.62*sc,diameterTop:.36*sc,tessellation:12},scene),bark);tr.position.set(x,y0+H/2,z);
-     for(let k=1;k<7;k++){const rg=add(B.MeshBuilder.CreateCylinder('Anillo de tronco54',{height:.12,diameter:(.6-k*.035)*sc,tessellation:12},scene),bark);rg.position.set(x,y0+k*H/7,z);}}
+     for(let k=1;k<7;k+=2){const rg=add(B.MeshBuilder.CreateCylinder('Anillo de tronco54',{height:.12,diameter:(.6-k*.035)*sc,tessellation:12},scene),bark);rg.position.set(x,y0+k*H/7,z);}}
     const cx2=x+ox,cz2=z+oz,cy=y;
-    for(let q=0;q<11;q++){const a=q/11*6.283+ro,ca=Math.cos(a),sa=Math.sin(a),S=sc*(.62+((q*7)%3)*.07),mt=q%4===3?frond2:frondM;
-     const prof=[[0,0,.5],[2.0,.9,1.3],[4.0,.7,1.2],[5.6,-.5,.8],[6.8,-2.2,.1]];
-     for(let i=0;i<4;i++){const A=prof[i],Bq=prof[i+1],pt=(r,yy,w,sd)=>[cx2+ca*r*S-sa*w*sd*S/2,cy+yy*S,cz2+sa*r*S+ca*w*sd*S/2];
+    for(let q=0;q<8;q++){const a=q/8*6.283+ro,ca=Math.cos(a),sa=Math.sin(a),S=sc*(.62+((q*7)%3)*.07),mt=q%4===3?frond2:frondM;
+     const prof=[[0,0,.5],[2.4,.9,1.3],[4.8,.3,1.0],[6.8,-2.2,.1]];
+     for(let i=0;i<3;i++){const A=prof[i],Bq=prof[i+1],pt=(r,yy,w,sd)=>[cx2+ca*r*S-sa*w*sd*S/2,cy+yy*S,cz2+sa*r*S+ca*w*sd*S/2];
       const m=hexa([pt(A[0],A[1]-.03,A[2],-1),pt(A[0],A[1]-.03,A[2],1),pt(Bq[0],Bq[1]-.03,Bq[2],1),pt(Bq[0],Bq[1]-.03,Bq[2],-1),pt(A[0],A[1]+.04,A[2],-1),pt(A[0],A[1]+.04,A[2],1),pt(Bq[0],Bq[1]+.04,Bq[2],1),pt(Bq[0],Bq[1]+.04,Bq[2],-1)]);add(m,mt);}}
-    for(let q=0;q<4;q++){const a=q*1.57+ro;cylinder('Coco54',cx2+Math.cos(a)*.35*sc,cy-.35*sc,cz2+Math.sin(a)*.35*sc,.17*sc,.3*sc,nut);}
+    for(let q=0;q<2;q++){const a=q*3.14+ro;cylinder('Coco54',cx2+Math.cos(a)*.35*sc,cy-.35*sc,cz2+Math.sin(a)*.35*sc,.17*sc,.3*sc,nut);}
    }
   });
   pg.metadata={...(pg.metadata||{})};registerDetail31(pg,-470,-190,380);}
@@ -302,6 +304,8 @@ function installAirport54(){
  if(typeof createPerson==='function'){const crew=[[-500,-187,'x',-503,-487,true],[-466,-186,'x',-470,-452,true],[-430,-186,'x',-434,-420,true],[-455,-175,'z',-181,-163,true],[-495,-149,'x',-500,-480,true],[-445,-190,'z',-193,-181,true],
    [-500,-229.4,'x',-515,-480,false],[-470,-229.4,'x',-480,-440,false],[-440,-229.4,'x',-455,-420,false],[-462,-229.4,'x',-470,-450,false],[-485,-236,'z',-238,-226,false]];
   crew.forEach(([x,z,ax,mn,mx,work],i)=>{try{const p=createPerson(140+i,false,work);p.root.position.set(x,groundAt(x,z),z);p.path={x,z,min:mn,max:mx,axis:ax};p.direction=i%2?1:-1;p.root.rotation.y=ax==='x'?(p.direction>0?-PI/2:PI/2):(p.direction>0?PI:0);p.brain25={state:'walk',lane:ax==='x'?z:x,goal:p.direction>0?mx:mn,wait:0,decision:(i%7)*.035,animation:0,patience:1.5,pace:.96+(i%7)*.06};p.lifeV4Active=true;pedestrians.push(p);}catch(e){stage42.airport54.peopleErr=String(e);}});}
+});
+ later54.push(()=>{
  // ---------- Equipaje, carritos, escaleras y cintas ----------
  const bagCols=['#b3262b','#1f4e8c','#2f2f2f','#d9a21b','#3a7d3f','#7a3d8f','#d9d9d9','#e26d1f'].map((c,i)=>M('Maleta '+i,c,.7));
  const ops=makeDetailGroup('Equipaje y operación de plataforma54',({box,cylinder})=>{
@@ -348,6 +352,8 @@ function installAirport54(){
   box('Acera del camino54',-420,.05,-266.4,300,.1,2.4,curb);box('Acera del camino54',-420,.05,-283.6,300,.1,2.4,curb);addWorldBox(-300,-286.2,3.4,2.4);
  });
  uvFix(gate);registerDetail31(gate,-300,-278,120);
+});
+ later54.push(()=>{
  // ---------- Alambre de púas sobre la malla (frente al lado de Barrio Sandino, oeste y norte) ----------
  {const wire=makeDetailGroup('Alambre de púas54',({box})=>{
    const strands=(x0,z0,len,alongX,out)=>{
@@ -359,15 +365,14 @@ function installAirport54(){
     for(const [o,y] of [[-.05,2.22],[.3,2.5],[.55,2.74],[-.05,2.58]]){
      const bx=alongX?x0+len/2:x0+out*o,bz=alongX?z0+out*o:z0+len/2;
      box('Hilo de púas54',bx,y,bz,alongX?len:.05,.05,alongX?.05:len,pole);
-     for(let t=1;t<len;t+=1.6){const px=alongX?x0+t:x0+out*o,pz=alongX?z0+out*o:z0+t;
+     for(let t=1;t<len;t+=4){const px=alongX?x0+t:x0+out*o,pz=alongX?z0+out*o:z0+t;
       box('Púa54',px,y,pz,.26,.05,.05,pole).rotation.y=.8;box('Púa54',px,y,pz,.26,.05,.05,pole).rotation.y=-.8;}}
     // espirales de concertina en el hilo bajo
-    for(let t=.5;t<len;t+=1.2){const px=alongX?x0+t:x0+out*.1,pz=alongX?z0+out*.1:z0+t;box('Concertina54',px,2.4,pz,.04,.34,.34,pole).rotation[alongX?'y':'x']=.0;}
+    for(let t=.5;t<len;t+=3.4){const px=alongX?x0+t:x0+out*.1,pz=alongX?z0+out*.1:z0+t;box('Concertina54',px,2.4,pz,.04,.34,.34,pole).rotation[alongX?'y':'x']=.0;}
    };
    const links=(x0,z0,len,alongX)=>{
     for(const y of [.12,1.05,2.1])box('Riel de malla54',alongX?x0+len/2:x0,y,alongX?z0:z0+len/2,alongX?len:.06,.07,alongX?.06:len,pole);
-    for(let t=0;t<=len;t+=.9)box('Alambre vertical54',alongX?x0+t:x0,1.1,alongX?z0:z0+t,.025,2.05,.025,pole);
-    for(let t=0;t<len;t+=2.2)for(const sg of [-1,1]){const d=box('Alambre en diagonal54',alongX?x0+t+1.1:x0,1.1,alongX?z0:z0+t+1.1,.02,2.9,.02,pole);d.rotation[alongX?'z':'x']=sg*.6*(alongX?1:-1);}
+    for(let t=0;t<=len;t+=2.4)box('Alambre vertical54',alongX?x0+t:x0,1.1,alongX?z0:z0+t,.025,2.05,.025,pole);
    };
    links(X0,-96.4,X1-X0,true);links(X0,-285.6,X1-X0-120,true);links(X0,-285.6,189.2,false);
    strands(X0,-96.4,X1-X0,true,1);          // sur: mira hacia Barrio Sandino
@@ -384,7 +389,9 @@ function installAirport54(){
    const cs=cosr(th),sn=sinr(th),W=(lx,lz)=>[px+lx*cs+lz*sn,pz-lx*sn+lz*cs];
    for(const sdn of [-1,1]){const mk=(mat,w,h,lz,ly)=>{const pl=B.MeshBuilder.CreatePlane('Rótulo54',{width:w,height:h},scene),q=W(sdn*2.0,lz);pl.position.set(q[0],3.9+ly,q[1]);pl.rotation.y=th+(sdn>0?-PI/2:PI/2);pl.rotation.z=PI;pl.material=mat;pl.parent=root;pl.isPickable=false;};
     mk(m,len*.42,len*.42/8,2,.2);mk(m2,5,5*96/512,-len/2+7,.2);}}}
+});
  data.places.push(['Aeropuerto Internacional Augusto C. Sandino',-470,-212]);
  applyTex54();
  stage42.airport54.planes=planes.length;
+ later54.forEach((fn,i)=>setTimeout(()=>{try{fn();}catch(e){stage42.airport54['err'+i]=String(e);}},1800+i*1500));
 }

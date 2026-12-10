@@ -14,9 +14,9 @@ function installSandino54(){
   c.putImageData(img,0,0);t.update(false);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;return t;};
  const waves=(n,fmax,seed)=>{let q=seed;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};const L=[];for(let i=0;i<n;i++)L.push([1+Math.floor(rr()*fmax),1+Math.floor(rr()*fmax),rr()*6.28,.6/(1+i*.35)]);return (u,v)=>{let h=0;for(const [a2,b2,ph,am] of L)h+=am*Math.sin(2*Math.PI*(a2*u+b2*v)+ph);return h;};};
  const wFine=waves(14,40,77),wMed=waves(8,9,91);
- const stuccoN=nrm('Relieve de estuco54',256,3.2,(u,v)=>wFine(u,v)*.5+wMed(u,v)*.35+(Math.abs(Math.sin(2*Math.PI*(u*3+v*2)))<.02?-.6:0));stuccoN.uScale=stuccoN.vScale=3;
- const plankN=nrm('Relieve de tablas54',256,5,(u,v)=>-Math.exp(-Math.pow(((u*6)%1)/.07,2))*1.6+wFine(u,v)*.12+Math.sin(v*50+Math.floor(u*6)*2)*.05);plankN.uScale=2;
- const zincN=nrm('Relieve de zinc54',256,5,(u,v)=>Math.sin(2*Math.PI*u*10)*.9+wFine(u,v)*.1);zincN.uScale=2;
+ const stuccoN=nrm('Relieve de estuco54',128,3.2,(u,v)=>wFine(u,v)*.5+wMed(u,v)*.35+(Math.abs(Math.sin(2*Math.PI*(u*3+v*2)))<.02?-.6:0));stuccoN.uScale=stuccoN.vScale=3;
+ const plankN=nrm('Relieve de tablas54',128,5,(u,v)=>-Math.exp(-Math.pow(((u*6)%1)/.07,2))*1.6+wFine(u,v)*.12+Math.sin(v*50+Math.floor(u*6)*2)*.05);plankN.uScale=2;
+ const zincN=nrm('Relieve de zinc54',128,5,(u,v)=>Math.sin(2*Math.PI*u*10)*.9+wFine(u,v)*.1);zincN.uScale=2;
  const plankA=(()=>{const t=new B.DynamicTexture('Tablas de casita54',{width:256,height:256},scene,true),c=t.getContext();c.fillStyle='#e3e0da';c.fillRect(0,0,256,256);let q=4321;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
   for(let i=0;i<6;i++){c.fillStyle='rgba(0,0,0,'+(.04+rr()*.1)+')';c.fillRect(i*256/6,0,256/6,256);}
   for(let i=0;i<900;i++){c.strokeStyle='rgba(60,40,20,'+(.05+rr()*.12)+')';c.lineWidth=.6+rr();const x=rr()*256,y=rr()*256;c.beginPath();c.moveTo(x,y);c.lineTo(x+(rr()-.5)*3,y+10+rr()*40);c.stroke();}
@@ -105,7 +105,7 @@ function installSandino54(){
    for(let i=0;i<70;i++){c.fillStyle='rgba('+(150+r2()*70)+','+(130+r2()*50)+','+(100+r2()*40)+',.75)';const x=30+r2()*(W-60),y=r2()*H,rr=1+r2()*3;c.beginPath();c.ellipse(x,y,rr*1.3,rr,r2()*3,0,6.3);c.fill();}
    for(let i=0;i<14;i++){c.strokeStyle='rgba(20,14,8,.35)';c.lineWidth=1.5;c.beginPath();let x=30+r2()*(W-60),y=r2()*H;c.moveTo(x,y);for(let q=0;q<6;q++){x+=(r2()-.5)*24;y+=6+r2()*14;c.lineTo(x,y);}c.stroke();}
    c.restore();t.hasAlpha=true;t.update(true);t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;return t;})();
-  const dirtM=pbr('Calle de tierra54','#ffffff',.93);dirtM.albedoTexture=mudTex;dirtM.albedoColor=new B.Color3(1,1,1);dirtM.useAlphaFromAlbedoTexture=true;dirtM.transparencyMode=B.Material.MATERIAL_ALPHATEST;dirtM.alphaCutOff=.5;dirtM.backFaceCulling=false;dirtM.zOffset=-2;dirtM.bumpTexture=nrm('Relieve de tierra54',256,4.5,(u,v)=>-Math.exp(-Math.pow((u-.3)/.09,2))*1.1-Math.exp(-Math.pow((u-.7)/.09,2))*1.1+wFine(u,v)*.3+wMed(u,v)*.25);dirtM.bumpTexture.level=1.4;
+  const dirtM=pbr('Calle de tierra54','#ffffff',.93);dirtM.albedoTexture=mudTex;dirtM.albedoColor=new B.Color3(1,1,1);dirtM.useAlphaFromAlbedoTexture=true;dirtM.transparencyMode=B.Material.MATERIAL_ALPHATEST;dirtM.alphaCutOff=.5;dirtM.backFaceCulling=false;dirtM.zOffset=-2;dirtM.bumpTexture=nrm('Relieve de tierra54',128,4.5,(u,v)=>-Math.exp(-Math.pow((u-.3)/.09,2))*1.1-Math.exp(-Math.pow((u-.7)/.09,2))*1.1+wFine(u,v)*.3+wMed(u,v)*.25);dirtM.bumpTexture.level=1.4;
   const puddleM=pbr('Charco54','#4f6166',.04,.25);puddleM.alpha=.78;puddleM.transparencyMode=B.Material.MATERIAL_ALPHABLEND;puddleM.backFaceCulling=false;puddleM.zOffset=-3;
   const holeM=pbr('Bache54','#251a12',1),rimM=pbr('Borde de bache54','#6f5638',.98),moundM=pbr('Montículo54','#7b5d3e',.98),
    stoneM=pbr('Piedra54','#8d877c',.95),trashCols=['#c9c9c9','#2f6fb0','#b3262b','#d9a21b','#2f2f2f','#e8e0c8'].map((c,i)=>pbr('Basura54 '+i,c,.7)),
