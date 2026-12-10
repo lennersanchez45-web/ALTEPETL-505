@@ -34,27 +34,94 @@ function installBeach53(){
   plane('Espuma de ola53 '+i,X0-4,X1+4,-288.6-i*.0,-286.2,.03+i*.002,m);}
  // Anillos que se abren en el agua al caminar.
  const ringTex=(()=>{const t=new B.DynamicTexture('Anillo de agua53',{width:128,height:128},scene,false),c=t.getContext();c.clearRect(0,0,128,128);c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(64,64,52,0,6.3);c.stroke();c.lineWidth=2;c.beginPath();c.arc(64,64,36,0,6.3);c.stroke();t.update();t.hasAlpha=true;return t;})();
- for(let i=0;i<7;i++){const m=new B.StandardMaterial('Anillo53 '+i,scene);m.disableLighting=true;m.emissiveColor=new B.Color3(.95,.98,1);m.diffuseColor=B.Color3.Black();m.opacityTexture=ringTex;m.backFaceCulling=false;m.disableDepthWrite=true;m.alpha=0;
+ for(let i=0;i<18;i++){const m=new B.StandardMaterial('Anillo53 '+i,scene);m.disableLighting=true;m.emissiveColor=new B.Color3(.95,.98,1);m.diffuseColor=B.Color3.Black();m.opacityTexture=ringTex;m.backFaceCulling=false;m.disableDepthWrite=true;m.alpha=0;
   const d=B.MeshBuilder.CreateGround('Anillo de agua53',{width:1,height:1},scene);d.material=m;d.isPickable=false;d.position.y=-.16;d.setEnabled(false);state.rings.push({mesh:d,mat:m,age:9});}
  const baseGround=groundAt,baseWorld=inWorld;
  const onPier=(x,z)=>Math.abs(x+222)<2.6&&z<-276&&z>-312;
- const inWade=(x,z)=>x>X0&&x<X1&&z<Z0&&z>Z2&&!onPier(x,z);
- groundAt=function(x,z){if(inWade(x,z)){const t=clamp((Z0-z)/(Z0-Z1),0,1),edge=clamp(Math.min(1,(x-X0)/6,(X1-x)/6),0,1),deep=z<Z1?DEEP+(SWIM-DEEP)*clamp((Z1-z)/4,0,1):DEEP,b=baseGround(x,Z0+.01);return b*(1-t)+deep*t*edge+(1-edge)*t*b;}return baseGround(x,z);};
+ // Lago completo: toda el agua del Xolotlán se puede nadar (playa oeste, malecón, muelle y costa este).
+ const edgeC=x=>x<108?-297.2:x<360?-299:-292.5,ZMIN=-560,XMAX=560;
+ const inWest=(x,z)=>x>X0&&x<X1&&z<Z0&&z>ZMIN&&!onPier(x,z);
+ const inEast=(x,z)=>x>=X1&&x<XMAX&&z<edgeC(x)&&z>ZMIN&&!onPier(x,z);
+ const inWade=(x,z)=>inWest(x,z)||inEast(x,z);
+ groundAt=function(x,z){
+  if(inWest(x,z)){const t=clamp((Z0-z)/(Z0-Z1),0,1),edge=clamp((x-X0)/6,0,1),deep=z<Z1?DEEP+(SWIM-DEEP)*clamp((Z1-z)/4,0,1):DEEP,b=baseGround(x,Z0+.01);return b*(1-t)+deep*t*edge+(1-edge)*t*b;}
+  if(inEast(x,z)){const e=edgeC(x),t=clamp((e-z)/2.5,0,1),b=Math.min(baseGround(x,e+.02),0);return b*(1-t)+SWIM*t;}
+  return baseGround(x,z);};
  inWorld=function(x,z){return inWade(x,z)||(x>X0&&x<=-270&&z>=-288&&z<-262)||(x>=108&&x<344&&z>-295.5&&z<-262)||baseWorld(x,z);};
- {const bm=B.MeshBuilder.CreateSphere('Boya de límite de nado53',{diameter:.7,segments:8},scene),bmat=new B.StandardMaterial('Boya de nado53',scene);bmat.diffuseColor=new B.Color3(.95,.45,.1);bmat.emissiveColor=new B.Color3(.35,.14,.03);bm.material=bmat;bm.isPickable=false;bm.position.set(X0+6,-.12,Z2-1.2);bm.freezeWorldMatrix();for(let x=X0+18;x<X1-4;x+=12){const c=bm.createInstance('Boya de límite de nado53');c.position.set(x,-.12,Z2-1.2);c.isPickable=false;c.freezeWorldMatrix();}}
- const walk0=GAIT.walkSpeed,run0=GAIT.runSpeed;let clock=0,drop=0;
+ state.inWade=inWade;
+ // ---------- efectos de agua: gotas, anillos y estela ----------
+ const dropMat=new B.StandardMaterial('Gota de agua53',scene);dropMat.disableLighting=true;dropMat.emissiveColor=new B.Color3(.92,.97,1);dropMat.diffuseColor=B.Color3.Black();dropMat.alpha=.8;
+ const drops=[];{const src=B.MeshBuilder.CreateSphere('Gota de agua53',{diameter:.1,segments:5},scene);src.material=dropMat;src.isPickable=false;src.setEnabled(false);
+  for(let i=0;i<110;i++){const d=src.createInstance('Gota de agua53');d.isPickable=false;d.setEnabled(false);drops.push({m:d,vx:0,vy:0,vz:0,life:0});}}
+ const WATERY=-.1;let dropIdx=0;
+ const spawnDrop=(x,y,z,vx,vy,vz,life=.9,sc=1)=>{const d=drops[dropIdx++%drops.length];d.m.position.set(x,y,z);d.vx=vx;d.vy=vy;d.vz=vz;d.life=life;d.m.scaling.setAll(sc);d.m.setEnabled(true);};
+ const ringAt=(x,z,max=2.4,life=1.4,a=.75)=>{const ring=state.rings.reduce((q,w)=>w.age>q.age?w:q);ring.age=0;ring.max=max;ring.life=life;ring.a=a;ring.mesh.position.set(x,-.14,z);ring.mesh.scaling.setAll(.4);ring.mesh.setEnabled(true);};
+ const queue=[];
+ const splash=(x,z,power=1)=>{
+  for(let k=0;k<4;k++)queue.push({t:k*.1,fn:()=>ringAt(x,z,2.6+k*1.5*power,1.3+k*.3,.85-k*.12)});
+  for(let i=0;i<46;i++){const a=Math.random()*6.283,sp=(.6+Math.random()*2.2)*power;spawnDrop(x+Math.cos(a)*.2,WATERY,z+Math.sin(a)*.2,Math.cos(a)*sp,2.2+Math.random()*3.8*power,Math.sin(a)*sp,.9+Math.random()*.4,.7+Math.random()*1.3);}
+  for(let i=0;i<16;i++){const a=Math.random()*6.283;spawnDrop(x,WATERY,z,Math.cos(a)*.35,4.5+Math.random()*3.5*power,Math.sin(a)*.35,1.2,1.4+Math.random());}
+ };
+ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+ state.stroke=0;state.dive=null;state.glide=0;state.prev={depth:0,swim:0};state.fx=0;state.fx2=0;let strokeSpeed=0;
+ // Brazadas de crol y entrada de clavado con las manos (IK sobre los brazos del personaje).
+ const humanWalkBefore=humanWalk;
+ humanWalk=function(p,speed,dt){humanWalkBefore(p,speed,dt);
+  if(!p.hero||p.far||!(state.swim>.35||state.dive))return;
+  const yaw=p.root.rotation.y,h=p.root.scaling.y,f=V(-Math.sin(yaw),0,-Math.cos(yaw)),r=V(Math.cos(yaw),0,-Math.sin(yaw)),a=clamp(-p.root.rotation.x,0,2.4),base=p.root.position,
+   S=base.add(f.scale(1.42*h*Math.sin(a))).add(V(0,1.42*h*Math.cos(a),0)),air=state.dive&&state.dive.phase==='air';
+  for(const side of ['l','r']){const sign=side==='r'?1:-1,ph=state.stroke+(side==='r'?0:Math.PI);let t;
+   if(air){t=S.add(f.scale(.85*h)).add(r.scale(sign*.1*h));}
+   else{const reach=.5+.55*Math.cos(ph),lift=.4*Math.sin(ph);t=S.add(f.scale(reach*h)).add(r.scale(sign*(.22+.06*Math.sin(ph))*h)).add(V(0,lift*h-.14,0));}
+   solveHand30(p,side,t);}
+ };
+ const walk0=GAIT.walkSpeed,run0=GAIT.runSpeed;let clock=0,drop=0,quiet=0;
  scene.onBeforeRenderObservable.add(()=>{
   const dt=Math.min(engine.getDeltaTime()/1000,.1);clock+=dt;
   foams.forEach((m,i)=>{const ph=clock*.55+i*2.1,s=Math.sin(ph),push=.5+.5*s;m.alpha=clamp(.15+.85*push,0,1)*(.75-i*.1);foamTex.vOffset=0;foamTex.uOffset=clock*.01;});
   const rider=!!stage42.boats53?.boat,p=playing&&!driving&&!rider?player.root.position:null;let depth=0,swim=0;
-  if(p&&inWade(p.x,p.z)){depth=clamp((Z0-p.z)/(Z0-Z1),0,1);swim=clamp((Z1-p.z)/5,0,1);}
+  if(p&&inWade(p.x,p.z)){
+   if(inWest(p.x,p.z)){depth=clamp((Z0-p.z)/(Z0-Z1),0,1);swim=clamp((Z1-p.z)/5,0,1);}
+   else{const g=-groundAt(p.x,p.z);depth=clamp(g/.3,0,1);swim=clamp((g-.12)/.18,0,1);}
+  }
+  // Clavado: al entrar al agua desde el malecón, el muelle o un salto, el personaje se lanza de cabeza.
+  if(p&&!state.dive&&inWade(p.x,p.z)){
+   const fromHeight=depth>.12&&p.y>groundAt(p.x,p.z)+.4,steepEntry=inEast(p.x,p.z)&&depth>.08&&state.prev.swim<.05;
+   if((steepEntry||fromHeight)&&state.prev.depth<.5&&(frameMoveSpeed||0)>.3||fromHeight&&state.prev.depth<.5){
+    state.dive={t:0,phase:'air'};if(vertical<2.6&&!fromHeight)vertical=2.9;}
+  }
+  state.prev.depth=depth;state.prev.swim=state.swim;
   state.swim+=(swim-state.swim)*(1-Math.exp(-dt*5));
-  // Nado: cuerpo tumbado sobre el agua, más lento, con brazadas de la animación de caminar.
-  if(p&&state.swim>.01){player.root.rotation.x=-1.2*state.swim;}else if(!rider&&player.root.rotation.x!==0&&Math.abs(player.root.rotation.x)<1.3){player.root.rotation.x=0;}
+  const d=state.dive;let pitch=0;
+  if(d){d.t+=dt;
+   if(d.phase==='air'){pitch=-2.05*smooth(d.t/.55);
+    if(p&&d.t>.18&&p.y<=groundAt(p.x,p.z)+.04){d.phase='under';d.t=0;state.glide=1;splash(p.x+(-Math.sin(player.root.rotation.y))*.5,p.z+(-Math.cos(player.root.rotation.y))*.5,1.1);}
+    else if(d.t>2){state.dive=null;}}
+   else{pitch=-(2.05+(1.2-2.05)*smooth(d.t/.7));if(d.t>.9)state.dive=null;}
+   if(!p)state.dive=null;
+  }
+  // Nado natural: cabeceo suave, cuerpo tumbado, brazadas y patada.
+  if(state.dive)player.root.rotation.x=pitch;
+  else if(p&&state.swim>.01){player.root.rotation.x=-1.2*state.swim+Math.sin(clock*1.6)*.05*state.swim;}
+  else if(!rider&&player.root.rotation.x!==0&&Math.abs(player.root.rotation.x)<2.2){player.root.rotation.x=0;}
   state.wade+=(depth-state.wade)*(1-Math.exp(-dt*6));
-  const f=1-state.wade*.42+state.swim*.5;GAIT.walkSpeed=walk0*f;GAIT.runSpeed=run0*f;
+  state.glide=Math.max(0,state.glide-dt*1.3);
+  const f=1-state.wade*.42+state.swim*.5+state.glide*1.1+(state.dive&&state.dive.phase==='air'?.7:0);GAIT.walkSpeed=walk0*f;GAIT.runSpeed=run0*f;
+  const mv=frameMoveSpeed||0;strokeSpeed+=((state.swim>.3&&mv>.25?6.2:2.0)-strokeSpeed)*(1-Math.exp(-dt*4));state.stroke+=dt*strokeSpeed;
+  // anillos y estela
   drop-=dt;
-  if(p&&state.wade>.04&&(frameMoveSpeed||0)>.35&&drop<=0){drop=.32;const ring=state.rings.reduce((a,b)=>b.age>a.age?b:a);ring.age=0;ring.mesh.position.set(p.x,-.16,p.z);ring.mesh.setEnabled(true);}
-  for(const r of state.rings){if(r.age>=2)continue;r.age+=dt;const k=r.age/1.4;r.mesh.scaling.setAll(.5+k*2.4);r.mat.alpha=Math.max(0,.75*(1-k));if(r.age>=1.4)r.mesh.setEnabled(false);}
+  if(p&&state.wade>.04&&mv>.35&&drop<=0){drop=state.swim>.3?.24:.32;ringAt(p.x,p.z,state.swim>.3?1.8:2.4,state.swim>.3?1.1:1.4,.7);}
+  if(p&&state.swim>.5){
+   const yaw=player.root.rotation.y,fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+   state.fx-=dt;if(mv>.3&&state.fx<=0){state.fx=.4;ringAt(p.x-fx*.9,p.z-fz*.9,3.4,1.9,.32);}
+   state.fx2-=dt;if(state.fx2<=0){state.fx2=mv>.3?.3:1.1;
+    const rx=Math.cos(yaw),rz=-Math.sin(yaw),side=Math.sin(state.stroke)>0?1:-1;
+    if(mv>.3){for(let i=0;i<4;i++)spawnDrop(p.x+fx*1.1+rx*side*.3,WATERY,p.z+fz*1.1+rz*side*.3,rx*side*(.4+Math.random()*.7)+(Math.random()-.5)*.4,1.4+Math.random()*1.4,rz*side*(.4+Math.random()*.7)+(Math.random()-.5)*.4,.55,.7+Math.random()*.6);
+     for(let i=0;i<2;i++)spawnDrop(p.x-fx*.6+(Math.random()-.5)*.5,WATERY,p.z-fz*.6+(Math.random()-.5)*.5,-fx*.5,.8+Math.random()*.8,-fz*.5,.5,.6);}
+    else ringAt(p.x,p.z,1.5,1.7,.35);}
+  }
+  for(let i=queue.length-1;i>=0;i--){const q=queue[i];q.t-=dt;if(q.t<=0){q.fn();queue.splice(i,1);}}
+  for(const g of drops){if(g.life<=0)continue;g.life-=dt;g.vy-=9.8*dt;const m=g.m.position;m.x+=g.vx*dt;m.y+=g.vy*dt;m.z+=g.vz*dt;if(m.y<WATERY&&g.vy<0||g.life<=0){g.life=0;g.m.setEnabled(false);if(m.y<WATERY&&Math.random()<.25)ringAt(m.x,m.z,.7,.6,.4);}}
+  for(const r of state.rings){const life=r.life||1.4;if(r.age>=life)continue;r.age+=dt;const k=r.age/life;r.mesh.scaling.setAll(.4+k*(r.max||2.4));r.mat.alpha=Math.max(0,(r.a||.75)*(1-k));if(r.age>=life){r.mesh.setEnabled(false);r.age=9;}}
  });
 }

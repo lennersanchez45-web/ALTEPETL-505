@@ -3357,8 +3357,8 @@
       "group": "world",
       "symbol": "installBeach53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 7809,
-      "sha256": "98c35d293290a8ea977e678b2f88474d01dac7fc031e531fc05c42fdba65fdec"
+      "utf8Bytes": 12892,
+      "sha256": "218a508366adff1b625fc69a3f8df5088f44f07c7963845122b09e16e53f76c7"
     },
     {
       "path": "game/src/world/0412c-facades53.js",
