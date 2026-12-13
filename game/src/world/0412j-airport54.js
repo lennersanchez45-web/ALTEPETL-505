@@ -337,6 +337,7 @@ const later54=[];
   for(let x=-540;x<-400;x+=14){cylinder('Foco de fachada54',x,.3,-228.2,.16,.3,lampM);}
  });
  registerDetail31(lights,-480,-180,380);
+ if(stage42.addHalo54){for(const [mx,mz] of [[-545,-196],[-500,-196],[-455,-196],[-410,-196],[-545,-142],[-455,-142],[-365,-158],[-600,-182]])stage42.addHalo54(mx,21.7,mz+(mz<-170?.9:-.9),11);stage42.addHalo54(-385,38.6,-205,5);}
  {let on=true,t=0;scene.onBeforeRenderObservable.add(()=>{t+=scene.getEngine().getDeltaTime();if(t>700){t=0;on=!on;beaconM.emissiveColor=on?new B.Color3(1,.1,.1):new B.Color3(.08,0,0);}});}
  // ---------- Malla perimetral texturizada y garita de acceso ----------
  {const mt=new B.DynamicTexture('Malla ciclón54',{width:128,height:128},scene,true),c=mt.getContext();c.clearRect(0,0,128,128);c.strokeStyle='#cfd4d8';c.lineWidth=3;for(let i=-1;i<=4;i++){c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32+128,128);c.stroke();c.beginPath();c.moveTo(i*32+128,0);c.lineTo(i*32,128);c.stroke();}mt.hasAlpha=true;mt.update(false);

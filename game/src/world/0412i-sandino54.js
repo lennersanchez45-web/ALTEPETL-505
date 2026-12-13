@@ -185,6 +185,29 @@ function installSandino54(){
     }}});
   });
   registerDetail31(casitas,-340,72,120);sandinoDetails.push(casitas);
+
+  // ---- halos de luz (brillo suave, más fuerte de noche) y postes con cables ----
+  {const gt=new B.DynamicTexture('Halo de luz54',{width:128,height:128},scene,true),c=gt.getContext(),g=c.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,'rgba(255,238,190,1)');g.addColorStop(.25,'rgba(255,220,150,.55)');g.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=g;c.fillRect(0,0,128,128);gt.hasAlpha=true;gt.update(true);
+   const hm=new B.StandardMaterial('Halo de luz54',scene);hm.diffuseTexture=gt;hm.useAlphaFromDiffuseTexture=true;hm.emissiveColor=new B.Color3(1,.9,.65);hm.disableLighting=true;hm.alphaMode=1;hm.backFaceCulling=false;hm.disableDepthWrite=true;hm.alpha=.07;
+   const hb=B.MeshBuilder.CreatePlane('Halo de luz54',{size:1},scene);hb.material=hm;hb.isPickable=false;hb.setEnabled(false);
+   stage42.addHalo54=(x,y,z,sz)=>{const m=hb.createInstance('Halo54');m.position.set(x,y,z);m.scaling.setAll(sz);m.billboardMode=B.Mesh.BILLBOARDMODE_ALL;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;return m;};
+   let nt=0;scene.onBeforeRenderObservable.add(()=>{if((nt++)%45)return;hm.alpha=$('lighting').value==='dia'?.07:.95;});}
+  setTimeout(()=>{try{
+   const poles=[];
+   const pg=makeDetailGroup('Postes de luz de Barrio Sandino54',({box,cylinder})=>{
+    paths.forEach((pt,si)=>{const P=pt.P;let prev=null,k=0;for(let i=4;i<P.length-2;i+=14){const q=P[i],tx=P[i+1][0]-P[i-1][0],tz=P[i+1][1]-P[i-1][1],l=Math.hypot(tx,tz)||1,nx=-tz/l,nz=tx/l,sd=(k++%2)?1:-1,x=q[0]+nx*sd*(pt.w/2+.9),z=q[1]+nz*sd*(pt.w/2+.9);
+     if(keep(x,z)||blocked(x,z,.5,null,true))continue;const y0=groundAt(x,z),yw=Math.atan2(nx,nz);
+     cylinder('Poste de madera54',x,y0+3.6,z,.12,7.2,woodM);cylinder('Base de poste54',x,y0+.3,z,.2,.6,stoneM);
+     const arm=box('Brazo de poste54',x-nx*sd*.5,y0+7,z-nz*sd*.5,.12,.1,1.1,woodM);arm.rotation.y=yw;
+     cylinder('Lámpara de poste54',x-nx*sd*1.0,y0+6.82,z-nz*sd*1.0,.16,.22,bulbM);box('Pantalla de lámpara54',x-nx*sd*1.0,y0+6.98,z-nz*sd*1.0,.5,.05,.5,pipeM);
+     box('Travesaño de poste54',x,y0+6.5,z,1.3,.08,.08,woodM).rotation.y=yw+Math.PI/2;
+     poles.push([x-nx*sd*1.0,y0+6.9,z-nz*sd*1.0]);
+     if(prev){for(const dy of [6.5,6.35]){const dx=x-prev[0],dz=z-prev[1],L=Math.hypot(dx,dz);box('Cable54',(x+prev[0])/2,dy-.15+(dy===6.5?0:0),(z+prev[1])/2,.025,.025,L,darkG).rotation.y=Math.atan2(dx,dz);}}
+     prev=[x,z];}});
+   });
+   registerDetail31(pg,-340,72,130);sandinoDetails.push(pg);
+   for(const h of poles)stage42.addHalo54(h[0],h[1]+.2,h[2],6);
+  }catch(e){stage42.sandino54.poleErr=String(e);}},2600);
   }
  stage42.sandino54.houses=n;
 }
