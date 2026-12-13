@@ -9,7 +9,7 @@ function light42(){
  scene.environmentIntensity=day?.58:.43;
  scene.imageProcessingConfiguration.exposure=day?.99:.90;
  scene.imageProcessingConfiguration.contrast=1.12;
- scene.fogColor=B.Color3.FromHexString(day?'#a9bcc6':'#6f7176');
+ scene.fogColor=B.Color3.FromHexString(day?'#a9bcc6':'#7d858c');
  // La niebla cierra justo antes del límite de carga de zonas, así no se ve el fondo gris sin texturas.
- const hi=quality==='high',lo=quality==='low';scene.fogMode=B.Scene.FOGMODE_LINEAR;scene.fogStart=hi?95:lo?52:68;scene.fogEnd=hi?228:lo?135:178;
+ const hi=quality==='high',lo=quality==='low';scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=hi?.0085:lo?.0135:.0102;
 }
