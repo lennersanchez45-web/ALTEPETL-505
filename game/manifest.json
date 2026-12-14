@@ -3205,8 +3205,8 @@
       "group": "rendering",
       "symbol": "light42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1558,
-      "sha256": "e7750e9984db0e6dd6d3b35df6a2a8411d52a0d59275338070e7f391fbc79021"
+      "utf8Bytes": 1536,
+      "sha256": "af7785fa2a02297b924a7f1914576c2d467f68e893c688465a0df8b507d22567"
     },
     {
       "path": "game/src/rendering/0395-shadow-settings42.js",
@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 996,
-      "sha256": "7d1da0993b0418d1a3ca3026e0b53b3d18ef0e4348ea6f0ef3a0134a5516d4b3"
+      "utf8Bytes": 1225,
+      "sha256": "d62fb843d8d50a6fa6c330c89d504b8163d57fe96701686dc98ed3b8e369b68d"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",

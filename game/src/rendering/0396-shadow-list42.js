@@ -9,5 +9,5 @@ function shadowList42(){
  }
  shadow.getShadowMap().renderList=list;// Con la resolución ya reducida por carga, la sombra se redibuja cuadro por medio.
  const moving=driving&&Math.abs(state.speed)>10;
- shadow.getShadowMap().refreshRate=stage35.controller?.ratio<.78&&!moving?2:1;stage42.shadowCasters=list.length;stage42.detailCasters=detail.length;
+ shadow.getShadowMap().refreshRate=(stage35.controller?.ratio<.78||quality!=='high')&&!moving?2:1;stage42.shadowCasters=list.length;stage42.detailCasters=detail.length;
 }
