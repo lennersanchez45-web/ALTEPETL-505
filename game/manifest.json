@@ -3205,8 +3205,8 @@
       "group": "rendering",
       "symbol": "light42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1059,
-      "sha256": "7c05308b837dca1c39dc5416b89d1cdd8bd49b489dde0354e21fd4cc20e9a52a"
+      "utf8Bytes": 1558,
+      "sha256": "e7750e9984db0e6dd6d3b35df6a2a8411d52a0d59275338070e7f391fbc79021"
     },
     {
       "path": "game/src/rendering/0395-shadow-settings42.js",
