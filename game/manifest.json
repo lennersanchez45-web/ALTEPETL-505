@@ -3285,8 +3285,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2182,
-      "sha256": "9bd84a726a3951a5ff4970c7ab282ccd8a49428985c21dca7216059b85e9d590"
+      "utf8Bytes": 2038,
+      "sha256": "86935aa8300c790a97fdba9b295db7446f384ffe9363549148df20f0d76e836f"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3405,8 +3405,8 @@
       "group": "world",
       "symbol": "installSandino54",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 24510,
-      "sha256": "4b181867670ddd5ae4fe01a7429f7bec293beb21441116632e01d50fc181a26d"
+      "utf8Bytes": 26329,
+      "sha256": "74514f3f860c90eaf8f64b8e44429326a7d9f3540074b6a3edb40c191faaf5d3"
     },
     {
       "path": "game/src/world/0412j-airport54.js",

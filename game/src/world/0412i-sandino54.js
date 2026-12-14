@@ -211,3 +211,24 @@ function installSandino54(){
   }
  stage42.sandino54.houses=n;
 }
+
+// Etapa 54: basureros, basura suelta y charcos en la plaza y el paseo del Puerto Salvador Allende.
+function installPlaza54(){
+ if(stage42.plaza54)return;stage42.plaza54={};
+ let seed=7711;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const green=pbr('Basurero verde54','#2f6b45',.7),gray=pbr('Basurero gris54','#5d6266',.6,.3),blue=pbr('Basurero azul54','#2c5d96',.7),lid=pbr('Tapa de basurero54','#1d2326',.6);
+ const paper=pbr('Papel suelto54','#ece7da',.95),plastic=['#d94d3a','#3b86c8','#e1c542','#4aa55a'].map((c,i)=>pbr('Plástico suelto54 '+i,c,.5)),bag=pbr('Bolsa de basura54','#17191b',.5),puddleM=pbr('Charco de plaza54','#2a2f33',.08,.15);
+ puddleM.alpha=.78;
+ const root=makeDetailGroup('Basura y charcos de la plaza54',({box,cylinder,add})=>{
+  const bins=[[-250,-271],[-241,-273],[-233,-271],[-211,-271],[-203,-273],[-195,-271],[-258,-274],[-187,-274]];
+  bins.forEach(([x,z],i)=>{const m=[green,gray,blue][i%3],y=groundAt(x,z);cylinder('Basurero54',x,y+.45,z,.3,.9,m);cylinder('Tapa de basurero54',x,y+.92,z,.33,.06,lid);box('Boca de basurero54',x,y+.7,z+.29,.3,.16,.02,lid);box('Poste de basurero54',x,y+.2,z,.08,.4,.08,lid);});
+  for(let i=0;i<90;i++){const x=-262+r()*80,z=-282+r()*20,y=groundAt(x,z)+.03,k=r();
+   if(k<.4){const b=box('Papel54',x,y,z,.18+r()*.15,.01,.12+r()*.1,paper);b.rotation.y=r()*6.28;}
+   else if(k<.7){const b=box('Plástico54',x,y+.01,z,.1+r()*.08,.02,.07,plastic[Math.floor(r()*4)]);b.rotation.y=r()*6.28;}
+   else if(k<.82){const b=cylinder('Lata54',x,y+.06,z,.032,.12,gray);b.rotation.z=r()>.5?1.5708:0;b.rotation.y=r()*6.28;}
+   else if(k<.9){const b=box('Bolsa54',x,y+.07,z,.3,.14,.24,bag);b.rotation.y=r()*6.28;}
+   else{cylinder('Charco54',x,y-.015,z,.5+r()*.9,.012,puddleM);}
+  }
+ });
+ registerDetail31(root,-222,-260,60);
+}
