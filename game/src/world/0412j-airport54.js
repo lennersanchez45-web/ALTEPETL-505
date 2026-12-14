@@ -395,4 +395,5 @@ const later54=[];
  applyTex54();
  stage42.airport54.planes=planes.length;
  later54.forEach((fn,i)=>setTimeout(()=>{try{fn();}catch(e){stage42.airport54['err'+i]=String(e);}},1800+i*1500));
+ setTimeout(()=>{try{let n=0;const re=/aeropuerto|sandino|barriada|Calles de tierra|Pista y plataformas|Hangares|Servicios y entorno|Faros del/i;for(const m of scene.meshes){if(m.billboardMode||m.skeleton||m.isWorldMatrixFrozen||!re.test(m.name||''))continue;let a=m,ok=true;while(a){if(a.animations&&a.animations.length){ok=false;break;}a=a.parent;}if(!ok)continue;m.freezeWorldMatrix();m.doNotSyncBoundingInfo=true;n++;}stage42.airport54.frozen=n;}catch(e){stage42.airport54.errFreeze=String(e);}},1800+later54.length*1500+3500);
 }
