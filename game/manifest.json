@@ -1806,8 +1806,8 @@
       "group": "interface",
       "symbol": "controls32",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 21875,
-      "sha256": "327b085eef66355d627e44e025493b9de2641dd1754735996b08192373671df2"
+      "utf8Bytes": 21879,
+      "sha256": "908bca2b949ca35970ac567c0ec01f5d0d2dfe0f5b456fcbfeceb7fbd00f4eef"
     },
     {
       "path": "game/src/interface/0221b-radio53.js",
@@ -2342,7 +2342,7 @@
       "group": "vehicles",
       "symbol": "originalV4",
       "type": "VariableDeclaration",
-      "utf8Bytes": 7874
+      "utf8Bytes": 25017
     },
     {
       "path": "game/src/vehicles/0287-create-vehicle.js",

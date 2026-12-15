@@ -421,7 +421,7 @@ const originalV4=(()=>{
   const side=steer>=0?"Direccion_Derecha":"Direccion_Izquierda";
   if(q.lastDirection&&q.lastDirection!==side)seekClip(v,q.lastDirection,0);
   q.lastDirection=side;
-  seekClip(v,side,Math.min(.5,Math.abs(steer||0)*.5));
+  seekClip(v,side,.5*Math.min(1,Math.pow(Math.min(1,Math.abs(steer||0)*1.9),.8)));
   return true;
  }
  function restorePerson(p){

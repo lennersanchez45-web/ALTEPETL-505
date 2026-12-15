@@ -63,9 +63,9 @@ function controls32(){
 #pad32 .top32 svg{width:50%;height:50%}
 #pad32 .exit32{top:calc(env(safe-area-inset-top,0px) + var(--u)*.88 + 18px);right:calc(env(safe-area-inset-right,0px) + 12px);width:auto;height:calc(var(--u)*.82);padding:0 14px;border-radius:999px;flex-direction:row;gap:7px;font-size:13px}
 #pad32 .exit32 svg{width:20px;height:20px}
-#pad32 .context32{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:auto;max-width:30vw;height:calc(var(--u)*.92);padding:0 18px;border-radius:999px;flex-direction:row;gap:9px;font-size:13px;opacity:1;border:2px solid var(--gold);background:#10202ce0}
+#pad32 .context32{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:auto;max-width:24vw;height:calc(var(--u)*.62);padding:0 12px;border-radius:999px;flex-direction:row;gap:6px;font-size:11px;opacity:.94;border:1.5px solid var(--gold);background:#10202ce0}
 #pad32 .context32.pressed32{transform:translateX(-50%) scale(.96)}
-#pad32 .context32 svg{width:22px;height:22px;flex:none}#pad32 .context32 b{overflow:hidden;text-overflow:ellipsis}
+#pad32 .context32 svg{width:16px;height:16px;flex:none}#pad32 .context32 b{overflow:hidden;text-overflow:ellipsis}
 #pad32 .weapon32{position:absolute;top:calc(env(safe-area-inset-top,0px) + var(--u)*.88 + 18px);right:calc(env(safe-area-inset-right,0px) + 12px);display:flex;align-items:stretch;border:1px solid #ffffff2a;border-radius:12px;background:#10202cb0;overflow:hidden}
 #pad32 .weapon32 button{border:0;background:none;color:#f2f5f7;margin:0;min-width:0;font:600 12px/1.25 system-ui,Arial,sans-serif;padding:6px 4px;min-height:40px;box-shadow:none;border-radius:0;backdrop-filter:none}
 #pad32 .weapon32 .arrow32{width:38px;display:grid;place-items:center}#pad32 .weapon32 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
