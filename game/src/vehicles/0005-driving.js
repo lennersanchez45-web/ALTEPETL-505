@@ -36,12 +36,12 @@ var Driving={
  const stunt=!!i.stunt&&v.bike&&!v.bicycle&&s.speed>5&&s.speed<18&&t>.3&&!brake&&Math.abs(i.steer||0)<.55;
  const wheelie=stunt?c(.24+hp/mass*1.1,.26,.43):0;s.wheelie=(s.wheelie||0)+(wheelie-(s.wheelie||0))*(1-Math.exp(-dt*(stunt?3.8:6)));
  const yaw=-s.speed/(v.wheelbase||2.65)*Math.tan(s.steer)*(1-(s.wheelie||0)*.45),longitudinal=Math.min(grip,Math.abs((s.speed-before)/dt)),available=Math.sqrt(Math.max(0,grip*grip-longitudinal*longitudinal)),lateralLimit=Math.min(available,v.bike?9.81*Math.tan(.57):grip),limit=lateralLimit/Math.max(Math.abs(s.speed),.5);const desiredYaw=c(yaw,-limit,limit);const yawResponse=v.bike?6:c(14/(1+mass/2600+(v.wheelbase||2.65)*.12),3.5,9);s.yawRate=(s.yawRate||0)+(desiredYaw-(s.yawRate||0))*(1-Math.exp(-dt*yawResponse));s.yawRate=c(s.yawRate,-limit,limit);s.heading+=s.yawRate*dt;
- const lateral=-s.speed*s.yawRate,lean=v.bike?c(Math.atan(lateral/9.81),-.57,.57):c(lateral/9.81*.13,-.075,.075);const leanTarget=v.bike?c(lean,-.49,.49)*c(Math.abs(s.speed)/2.5,0,1):lean;s.lean+=(leanTarget-s.lean)*(1-Math.exp(-dt*(v.bike?rate:9)));
+ const lateral=-s.speed*s.yawRate,lean=v.bike?c(Math.atan(lateral/9.81),-.57,.57):c(lateral/9.81*.17,-.09,.09);const leanTarget=v.bike?c(lean,-.49,.49)*c(Math.abs(s.speed)/2.5,0,1):lean;s.lean+=(leanTarget-s.lean)*(1-Math.exp(-dt*(v.bike?rate:9)));
  s.acceleration=(s.speed-before)/dt;
  if(!v.bike){
   const gripResponse=c(15/(1+mass/6500),5.5,12),sideTarget=c(s.speed*s.yawRate/gripResponse,-Math.abs(s.speed)*.12,Math.abs(s.speed)*.12);
   s.sideSpeed40=(s.sideSpeed40||0)+(sideTarget-(s.sideSpeed40||0))*(1-Math.exp(-dt*gripResponse));
-  const targetPitch=c(s.acceleration*(v.bus?.0050:.0075),-.050,.040),spring=Physics40.spring(s.chassisPitch||0,s.pitchVelocity||0,targetPitch,v.bus?6:9,.86,dt);
+  const targetPitch=c(s.acceleration*(v.bus?.0058:.009),-.058,.046),spring=Physics40.spring(s.chassisPitch||0,s.pitchVelocity||0,targetPitch,v.bus?6:9,.86,dt);
   s.chassisPitch=spring[0];s.pitchVelocity=spring[1];
  }else{s.sideSpeed40=(s.sideSpeed40||0)*Math.exp(-dt*12);}
  s.x+=(-Math.sin(s.heading)*s.speed+Math.cos(s.heading)*(s.sideSpeed40||0))*dt;
