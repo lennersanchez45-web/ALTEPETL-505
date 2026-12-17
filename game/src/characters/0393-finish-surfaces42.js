@@ -24,7 +24,7 @@ function finishSurfaces42(){
    mat.roughness=.97;
    mat.metadata={...(mat.metadata||{}),naturalGroundStage1:true};
   }
-  else if(/^asfalto$|Asfalto|asfalto/i.test(mat.name))surface42(mat,'asphalt_02',3.2,'#b3b5b4');
+  else if(/^asfalto$|Asfalto|asfalto/i.test(mat.name))surface42(mat,'asphalt_02',2.75,'#b0b2b1');
   else if(/^acera$|Losa de portal|Loseta de paseo|Losa de portal|Adoquín de corredor|Cerámica de portales|Losa.*concreto/i.test(mat.name))surface42(mat,'concrete_pavement',2.5,'#d7d3c9');
   else if(mat.metadata?.surface35==='tierra_ia'||/Terreno residencial extendido|Pasaje residencial de tierra|Tierra compactada|Suelo terroso|Suelo de solar/i.test(mat.name)){
    const profile=barrioSoilProfile42(mat.name);
@@ -43,6 +43,7 @@ function finishSurfaces42(){
    const textures=stage42.textures[family]||stage34.families[family];
    mat.bumpTexture=quality==='low'?null:textures?.normal||textures?.nor_gl||null;
   }
+  for(const m of stage42.asphaltMats42||[])if(m.detailMap)m.detailMap.isEnabled=quality!=='low';
  };
  settings=function(){priorSettings();applyNaturalQualityStage1();};
  applyNaturalQualityStage1();

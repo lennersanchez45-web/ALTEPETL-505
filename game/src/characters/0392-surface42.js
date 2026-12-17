@@ -1,6 +1,6 @@
 function surface42(mat,family,scale,tint=null){
  const maps=stage42.textures[family];if(!mat||!maps||!(mat instanceof B.PBRMaterial))return;
- mat.albedoTexture=maps.diff;mat.bumpTexture=maps.normal;mat.bumpTexture.level=family==='bark_brown_02'?.55:family==='asphalt_02'?.32:.38;
+ mat.albedoTexture=maps.diff;mat.bumpTexture=maps.normal;mat.bumpTexture.level=family==='bark_brown_02'?.55:family==='asphalt_02'?.5:.38;
  mat.invertNormalMapX=false;mat.invertNormalMapY=false;mat.metallicTexture=maps.arm;mat.useRoughnessFromMetallicTextureAlpha=false;mat.useRoughnessFromMetallicTextureGreen=true;mat.useMetallnessFromMetallicTextureBlue=true;mat.useAmbientOcclusionFromMetallicTextureRed=true;mat.ambientTextureStrength=.52;mat.metallic=1;mat.roughness=1;mat.environmentIntensity=.48;
  // Césped y tierra son dieléctricos, no metal. Mantener el ARM compartido
  // para roughness (G) y AO (R), sin usar su canal metálico (B).
@@ -10,6 +10,14 @@ function surface42(mat,family,scale,tint=null){
   mat.metallic=0;
   mat.roughness=.98;
   mat.environmentIntensity=.28;
+ }
+ // Asfalto: grano fino procedural encima del mapa escaneado. Da relieve de
+ // cerca sin descargar texturas ni crear mallas; se apaga en calidad ligera.
+ if(family==='asphalt_02'&&mat.detailMap){
+  if(!stage42.asphaltDetail42)stage42.asphaltDetail42=detailNormal41('Grano de asfalto42',128,'asphalt');
+  const d=mat.detailMap;d.texture=stage42.asphaltDetail42;d.texture.uScale=d.texture.vScale=9;
+  d.bumpLevel=.42;d.diffuseBlendLevel=.06;d.roughnessBlendLevel=.16;d.isEnabled=quality!=='low';
+  (stage42.asphaltMats42=stage42.asphaltMats42||[]);if(!stage42.asphaltMats42.includes(mat))stage42.asphaltMats42.push(mat);
  }
  mat.albedoColor=tint?B.Color3.FromHexString(tint):B.Color3.White();mat.enableSpecularAntiAliasing=true;mat.metadata={...(mat.metadata||{}),surface42:family,worldScale:scale};stage42.materials++;
 }
