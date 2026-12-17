@@ -232,3 +232,31 @@ function installPlaza54(){
  });
  registerDetail31(root,-222,-260,60);
 }
+
+// Etapa 54: desgaste suelto del asfalto (grietas, marcas de llantas, alcantarillas y líneas gastadas)
+// repartido por la retícula de avenidas, en calcomanías separadas para que no se repita como patrón.
+function installRoadWear54(){
+ if(stage42.roadWear54)return;stage42.roadWear54={groups:0};
+ const applyAsphalt=()=>{if(!asfaltoCache42)return;for(const m of scene.materials)if(/asfalto/i.test(m.name)&&m instanceof B.PBRMaterial&&m.albedoTexture===asfaltoCache42.d){m.bumpTexture=quality==='low'?null:asfaltoCache42.n;m.bumpTexture&&(m.bumpTexture.level=.85);}};
+ applyAsphalt();const prevSettings=settings;settings=function(){prevSettings();applyAsphalt();};
+ let seed=40417;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const mk=(n,c,a)=>{const m=pbr(n,c,.95);m.alpha=a;m.zOffset=-3;m.environmentIntensity=.15;return m;};
+ const crack=mk('Grieta de asfalto54','#151617',.85),skid=mk('Marca de llanta54','#161718',.38),worn=mk('Línea gastada54','#3a3c3d',.7),hole=mk('Tapa de alcantarilla54','#2a2c2d',1),ring=mk('Aro de alcantarilla54','#55585a',1);
+ const roads=[-185,-111,-37,37,111,185],cross=roads;let k=0;
+ const nearCross=t=>cross.some(c=>Math.abs(t-c)<10);
+ for(const axis of ['x','z'])for(const c of roads)for(let t0=-200;t0<200;t0+=80){
+  const xz=(t,o)=>axis==='x'?[t,c+o]:[c+o,t];
+  const root=makeDetailGroup('Desgaste de asfalto54 '+(k++),({box,cylinder})=>{
+   const seg=(name,t,o,a,len,wid,mat,y=.034)=>{const dt=Math.cos(a)*len/2,dO=Math.sin(a)*len/2,[X,Z]=xz(t+dt,o+dO),dx=axis==='x'?Math.cos(a):Math.sin(a),dz=axis==='x'?Math.sin(a):Math.cos(a);const m=box(name,X,y,Z,len,.008,wid,mat);m.rotation.y=-Math.atan2(dz,dx);};
+   for(let i=0;i<5;i++){let t=t0+r()*78,o=(r()-.5)*9,a=(r()-.5)*1.4;if(nearCross(t))continue;
+    for(let n=3+Math.floor(r()*4),q=0;q<n;q++){const len=.5+r()*1.1;seg('Grieta54',t,o,a,len,.035+r()*.03,crack);t+=Math.cos(a)*len;o+=Math.sin(a)*len;a+=(r()-.5)*.9;}}
+   for(let i=0;i<2;i++){const t=t0+10+r()*60;if(nearCross(t)||nearCross(t+14))continue;const o=(r()>.5?1:-1)*(1.4+r()*3.2),len=5+r()*8,sep=1.55,bend=(r()-.5)*.05;
+    for(const sd of[-sep/2,sep/2])for(let n=0;n<3;n++)seg('Marca de llanta54',t+n*len/3,o+sd+bend*n*len/3,bend*.8,len/3+.05,.2,skid);}
+   // alcantarilla
+   {const t=t0+15+r()*50;if(!nearCross(t)){const o=(r()>.5?1:-1)*(2+r()*2.2),[X,Z]=xz(t,o);cylinder('Aro de alcantarilla54',X,.03,Z,.46,.012,ring);cylinder('Tapa de alcantarilla54',X,.036,Z,.38,.012,hole);for(const q of[-.22,0,.22])box('Rejilla54',X,.045,Z+q,.62,.006,.035,ring);}}
+   // desgaste de la línea central
+   for(let i=0;i<9;i++){const t=t0+r()*78;if(nearCross(t))continue;seg('Desgaste de línea54',t,(r()-.5)*.35,0,.4+r()*1.3,.2+r()*.1,worn,.037);}
+  });
+  registerDetail31(root,...xz(t0+40,0),70);stage42.roadWear54.groups++;
+ }
+}

@@ -1902,8 +1902,8 @@
       "group": "rendering",
       "symbol": "prepareMaterials34",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 556,
-      "sha256": "693932b9efe9496c75977860b7ced2fc9bc2999d789272e0971330617ee16651"
+      "utf8Bytes": 656,
+      "sha256": "dfd519e085d16678430aa415667c8b4f4eb159c797f081fc59f0ebb11f2a1c23"
     },
     {
       "path": "game/src/rendering/0233-material34.js",
@@ -3181,8 +3181,8 @@
       "group": "core",
       "symbol": "maps42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 331171,
-      "sha256": "d192e9ee8bd29835fe1fcfe2902eea429f751969849854a7e4c3069839b18f6d"
+      "utf8Bytes": 364762,
+      "sha256": "a1421494c49175909ffbabf710eb1c94b2c6001d49ef81dc274e109f2a6ea521"
     },
     {
       "path": "game/src/characters/0392-surface42.js",
@@ -3197,8 +3197,8 @@
       "group": "characters",
       "symbol": "finishSurfaces42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 946,
-      "sha256": "8531204966952749df179aa07e3cc9c54670a6db85e3416d40cc875f42fb4574"
+      "utf8Bytes": 3007,
+      "sha256": "aa284bed07138e4ee4e7043be2eed51369bbcd4ad3e4578785d54f9d9d9e737a"
     },
     {
       "path": "game/src/rendering/0394-light42.js",
@@ -3285,8 +3285,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2038,
-      "sha256": "86935aa8300c790a97fdba9b295db7446f384ffe9363549148df20f0d76e836f"
+      "utf8Bytes": 2058,
+      "sha256": "66e48a15a5ad7e77d284e848159d71c4f927cff16e2457266b65e40f139bceba"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3405,8 +3405,8 @@
       "group": "world",
       "symbol": "installSandino54",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 26329,
-      "sha256": "74514f3f860c90eaf8f64b8e44429326a7d9f3540074b6a3edb40c191faaf5d3"
+      "utf8Bytes": 29146,
+      "sha256": "22adb9c5446058cc49ca19ba267c40c7c4c548e81c63fb82a576ad3a0efef78a"
     },
     {
       "path": "game/src/world/0412j-airport54.js",
