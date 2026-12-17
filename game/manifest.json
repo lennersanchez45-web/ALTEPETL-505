@@ -3181,16 +3181,16 @@
       "group": "core",
       "symbol": "maps42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 361,
-      "sha256": "e2359f9d60cd0624059d7dc941a0b84b22da12dbb2d093faa4ed4a8eb5ea0856"
+      "utf8Bytes": 331171,
+      "sha256": "d192e9ee8bd29835fe1fcfe2902eea429f751969849854a7e4c3069839b18f6d"
     },
     {
       "path": "game/src/characters/0392-surface42.js",
       "group": "characters",
       "symbol": "surface42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 844,
-      "sha256": "237071797611fef8864179bb30cec50997595d5c4c9b3c28f5b1a405741c750e"
+      "utf8Bytes": 2155,
+      "sha256": "e9dcf299ca044e7e9235f59d3ef970595d9a3f7dbcca7647e5e45672950e7f1d"
     },
     {
       "path": "game/src/characters/0393-finish-surfaces42.js",
