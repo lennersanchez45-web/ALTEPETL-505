@@ -1,11 +1,11 @@
 // Suelos de barrio: distintas frecuencias y tonos sin nuevas texturas.
 // Los caminos conservan grano más fino; los patios, polvo menos uniforme.
 function barrioSoilProfile42(name){
- if(/^Tierra compactada|^Pasaje residencial de tierra/i.test(name))
+ if(/^Tierra compactada|^Pasaje residencial de tierra|^Borde de tierra/i.test(name))
   return {scale:2.7,tint:'#c7af8d',zone:'camino'};
  if(/^Suelo terroso|^Suelo de solar|^Terreno residencial extendido/i.test(name))
   return {scale:3.1,tint:'#bca78a',zone:'patio'};
- return {scale:3.6,tint:'#cbb99e',zone:'suelo'};
+ return {scale:3.0,tint:'#eadfce',zone:'suelo'};
 }
 
 function finishSurfaces42(){
@@ -20,13 +20,13 @@ function finishSurfaces42(){
    mat.metadata={...(mat.metadata||{}),naturalGroundStage1:true};
   }
   else if(mat.name==='tierra'){
-   surface42(mat,'brown_mud_dry',2.75,'#d8c8ac');
+   surface42(mat,'brown_mud_dry',2.75,'#e3d4be');
    mat.roughness=.97;
    mat.metadata={...(mat.metadata||{}),naturalGroundStage1:true};
   }
-  else if(/^asfalto$|Asfalto|asfalto/i.test(mat.name))surface42(mat,'asphalt_02',1.8,'#ffffff');
+  else if(/^asfalto$|asfalt/i.test(mat.name))surface42(mat,'asphalt_02',3.2,'#ffffff');
   else if(/^acera$|Losa de portal|Loseta de paseo|Losa de portal|Adoquín de corredor|Cerámica de portales|Losa.*concreto/i.test(mat.name))surface42(mat,'concrete_pavement',2.5,'#d7d3c9');
-  else if(mat.metadata?.surface35==='tierra_ia'||/Terreno residencial extendido|Pasaje residencial de tierra|Tierra compactada|Suelo terroso|Suelo de solar/i.test(mat.name)){
+  else if(mat.metadata?.surface35==='tierra_ia'||/Terreno residencial extendido|Pasaje residencial de tierra|Tierra compactada|Suelo terroso|Suelo de solar|Borde de tierra|Parche de tierra|Solar con tierra/i.test(mat.name)){
    const profile=barrioSoilProfile42(mat.name);
    surface42(mat,'brown_mud_dry',profile.scale,profile.tint);
    mat.roughness=.98;

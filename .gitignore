@@ -2,3 +2,8 @@ dist/
 node_modules/
 __pycache__/
 *.tmp
+scripts/boot-matrix.cjs
+scripts/boot-wgl1.cjs
+scripts/gl-probe.cjs
+scripts/nagua-boot-probe.cjs
+scripts/nagua-shot.cjs

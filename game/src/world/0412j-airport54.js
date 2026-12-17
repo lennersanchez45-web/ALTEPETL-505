@@ -19,8 +19,10 @@ function installAirport54(){
  const carCols=['#161616','#b3262b','#d9d9d9','#2f4b7a','#7c7f84','#e8e8e8','#1c3d2a','#8a5a2b'].map((c,i)=>M('Carro '+i,c,.35,.35));
  const X0=-690,X1=-266,cx=-470,cz=-212;
  // Texturas del juego (asfalto, concreto, pasto, muro) proyectadas en coordenadas de mundo.
- const uvScale=new Map([[asph,9],[apron,12],[grassM,14],[paver,3],[wall,4],[hang,4],[curb,3]]);
+ const uvScale=new Map([[asph,4.2],[apron,12],[grassM,2.3],[paver,3],[wall,4],[hang,4],[curb,3]]);
  for(const [m,sc] of uvScale)m.metadata={...(m.metadata||{}),uv54:sc};
+ surface42(asph,'asphalt_02',4.2,'#ffffff');
+ surface42(grassM,'aerial_grass_rock',2.3,'#b9cf9a');
  const texTries={n:0};
  // Texturas dibujadas a mano: asfalto con grietas, parches, manchas de aceite y huellas; losas con juntas; adoquín.
  let rs=5454;const rr=()=>{rs=(Math.imul(rs,1664525)+1013904223)>>>0;return rs/4294967296;};
@@ -38,11 +40,10 @@ function installAirport54(){
   c.strokeStyle='rgba(215,215,205,.35)';c.lineWidth=1.2;for(let k=0;k<=2;k++){c.beginPath();c.moveTo(k*h+3,0);c.lineTo(k*h+3,z);c.stroke();c.beginPath();c.moveTo(0,k*h+3);c.lineTo(z,k*h+3);c.stroke();}
   speck(c,2000,z);});
  const paverTex=mkTex('Adoquín54',256,(c,z)=>{c.fillStyle='#69645d';c.fillRect(0,0,z,z);for(let r=0;r<16;r++)for(let q=0;q<8;q++){const v=Math.floor(150+rr()*50);c.fillStyle='rgb('+v+','+(v-14)+','+(v-30)+')';const ox=(r%2)*16;c.fillRect(q*32+ox+1,r*16+1,30,14);}speck(c,3000,z);});
- const asphaltT=asphaltTex('Asfalto con detalles54','#454749',6,7,7),oldT=asphaltTex('Asfalto viejo54','#5c5f5e',10,12,9);
  function applyTex54(){
   const T=stage42.textures||{};let pending=false;
   const flat=(m,t)=>{m.albedoTexture=t;m.albedoColor=new B.Color3(1,1,1);m.roughness=.93;};
-  flat(asph,asphaltT);flat(apron,slabTex);flat(grassM,oldT);flat(paver,paverTex);
+  flat(apron,slabTex);flat(paver,paverTex);
   if(T.concrete_pavement?.diff)surface42(curb,'concrete_pavement',3,'#e0ded6');else pending=true;
   const wl=surfaceTextures31.concrete_wall_003;
   if(wl?.diff){for(const m of [wall,hang]){m.albedoTexture=wl.diff;if(wl.nor_gl)m.bumpTexture=wl.nor_gl;}}else pending=true;
@@ -69,7 +70,7 @@ function installAirport54(){
   box('Raya de parada54',-470,.036,-190.6,150,.01,.35,yel);
   for(const sx of [-505,-466,-428,-335]){if(sx>-340)continue;box('Línea de guía54',sx,.036,-168.5,.3,.01,44,yel);box('Barra de parada54',sx,.036,-152,6,.01,.35,yel);box('Barra de parada54',sx,.036,-149,.3,.01,6,yel);}
   for(const sx of [-640,-360])for(const dz of [-1,1]){box('Punto de mira54',sx,.036,-112+dz*5.2,22,.01,1.9,line);for(let k=1;k<=2;k++)box('Zona de toma54',sx+(sx<-500?1:-1)*k*20,.036,-112+dz*3.2,10,.01,1.1,line);}
-  box('Terreno de asfalto base54',-478,.008,-190,424,.012,188,grassM);
+  box('Terreno de asfalto base54',-478,.008,-190,424,.012,188,asph);
   // jardines con pasto verde
   for(const gx of [-541,-399]){box('Jardín54',gx,.03,-247,36,.05,30,paver);}
   box('Jardín frente54',cx,.03,-262.5,110,.05,3,paver);

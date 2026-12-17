@@ -3,7 +3,7 @@
 function installBarrio53(){
  if(stage42.barrio53)return;stage42.barrio53={groups:0};
  let seed=5309;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- const patch=['#7d4a2e','#8a6a40','#5f554c','#4f3a27','#94774a'].map((c,i)=>pbr('Parche de tierra53 '+i,c,.99));
+ const patch=['#e8ddcf','#f0e6d8','#c9c0b3','#d9c9b5','#f4ece0'].map((c,i)=>{const m=pbr('Parche de tierra53 '+i,c,.99);surface42(m,'brown_mud_dry',2.7,c);return m;});
  const puddle=pbr('Charco53','#3b4d55',.12,0),stone=pbr('Piedra suelta53','#8c8a83',.95),
   leaves=['#3f7a3a','#2f6b3f','#5a8f3a'].map((c,i)=>pbr('Arbusto53 '+i,c,.9)),
   flowers=['#c2185b','#e8590c','#f2c200','#f4f1ea','#9c27b0'].map((c,i)=>pbr('Flor53 '+i,c,.8)),
@@ -25,6 +25,7 @@ function installBarrio53(){
     const fl=flowers[Math.floor(rnd()*flowers.length)];for(let f=0;f<7;f++){const a=rnd()*6.283,e=.3+rnd()*.6,fm=add(B.MeshBuilder.CreateSphere('Flor53',{diameter:.13,segments:3},scene),fl);fm.position.set(x+Math.cos(a)*r*.85,y+r*(.7+e*.6),z+Math.sin(a)*r*.85);}
     if(i%3===0)cylinder('Maceta53',x+r+.3,y+.2,z,.2,.4,pot);}
   });
+  for(const m of root.getChildMeshes())if(m.material?.metadata?.surface42&&m.getTotalVertices())projectUV34(m,m.material.metadata.worldScale);
   registerDetail31(root,z0.x,z0.z,Math.max(z0.w,z0.d)*.6+60);stage42.barrio53.groups++;
  }
 }
