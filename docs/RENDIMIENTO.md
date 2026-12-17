@@ -234,3 +234,70 @@ El nuevo bloque modifica explícitamente el comportamiento físico para corregir
 La revisión visual modifica también el script `presentation46`; las garantías históricas de igualdad fuera de `appSource` se refieren a los bloques anteriores. El constructor actual verifica por hash todo lo externo a los dos scripts revisados y conserva los 16 bloques de recursos. Se sustituye el carrusel por una imagen WebP estática y se conservan interfaces y eventos del arranque. Detalles y límites: [INICIO_Y_MENU.md](INICIO_Y_MENU.md).
 
 La revisión posterior usa directamente el JPEG proporcionado por el usuario, sin recodificarlo ni regenerarlo. La fidelidad se comprueba con capturas del fixture y del juego completo después de la reconstrucción heredada del menú. Durante el inicio se oculta la telemetría visual para no cubrir la referencia; su preferencia y funcionamiento durante la partida se conservan. La zona con el 100 % impreso se cubre mientras la carga real sigue pendiente. Véase [INICIO_Y_MENU.md](INICIO_Y_MENU.md).
+
+## Bloque 14 — llamadas de dibujo por material, sin bajar calidad
+
+El bloque 13 (bajar la resolución automática hasta el 65 % y acotar el filtrado anisotrópico) quedó revertido por decisión de Lenner: no se baja calidad. La resolución automática conserva su piso original del 85 % y la anisotropía sigue en 8 en todas las calidades. La prueba `tests/performance-block13.cjs` vigila esa reversión.
+
+En su lugar se atacan las llamadas de dibujo innecesarias. `mergeDetail23` fusionaba cada detalle estático con multimaterial, dejando una submesh por pieza: una mata de guineo31 se crea con 15 piezas (33 con fruto) de solo 2-3 materiales, y las 18 matas de Sandino sumaban unas 378 piezas/submeshes. Ahora la fusión agrupa por material, como ya hacía `merge46` con los jardines: una malla y una llamada de dibujo por material, unas 42 para esas 18 matas. La geometría, los materiales y la apariencia se conservan; las piezas animadas, instanciadas o con multimaterial quedan intactas.
+
+Las plantillas del guineo modelado de patios (`plants37`) y de los árboles Sapling (`vegetation38`) también se fusionan por material antes de crear instancias, para no instanciar cada pieza suelta del modelo. Las palmas y jardines ya estaban fusionados por material (2 mallas por planta) y no cambian.
+
+La prueba `tests/performance-block14.cjs` es pura (sin LFS ni navegador): registra las fusiones con un Babylon simulado y comprueba los grupos por material y el conteo estimado de las matas. No certifica FPS en un teléfono físico.
+
+## Bloque 15 — sombras sin suelo plano, fachadas sin re-escaneo, HUD sin DOM repetido
+
+Sin bajar calidad. La lista de sombras excluía suelo por nombre, pero no atrapaba mallas fusionadas planas (parches de tierra/asfalto, charcos, arena mojada, playas, solar con tierra): su sombra cae bajo ellas mismas y era trabajo de dibujo inútil en el pase de sombras. Fachadas53 re-escaneaba todas las mallas y materiales cada 45 frames para siempre; ahora solo corre si cambió el conteo de mallas/materiales (llegó algo por streaming). El HUD de combate escribía ancho/aria/hidden en cada llamada y la vegetación apagada llamaba `setEnabled(false)` sin guarda en cada frame; ahora solo se escribe si el valor cambió.
+
+Prueba pura: `node tests/performance-block15.cjs`. No certifica FPS en Android físico.
+
+## Bloque 16 — snapshot de tráfico compartido por frame, colisión sin re-muestreo
+
+Sin bajar calidad. `stepTraffic25` reconstruía el snapshot de toda la flota y la lista de peatones (filter/map) una vez por vehículo y frame; ahora se construyen una vez por frame y todos planifican desde el mismo estado de inicio de frame, con niveles por altura cacheados. El giro de tráfico reutiliza la misma lista de peatones. En `contact40`, `groundAt(x,z)` se muestreaba dentro del bucle de vehículos; ahora es una sola muestra por llamada.
+
+Prueba pura: `node tests/performance-block16.cjs` (18 vehículos × 60 frames: 60 snapshots en vez de 1080). No certifica FPS en Android físico.
+
+## Bloque 17 — rocas y juncos del lago solo cerca de la orilla
+
+Sin bajar calidad. Las rocas (1.051 instancias finas de 60 vértices) y los juncos (114 instancias de 198 vértices) tienen la esfera envolvente de toda la orilla, así que se dibujaban también tierra adentro: 85.632 vértices por cuadro activos en el spawn, ya tapados por la niebla (fin a 280 m; la orilla está a z≈-294). Ahora residen solo cuando el jugador está a menos de ~264 m de la orilla (z<-30, con histéresis hasta z<-15), con la misma geometría y materiales al acercarse.
+
+Prueba pura: `node tests/performance-block17.cjs`. No certifica FPS en Android físico.
+
+## Bloque 18 — sin animar personajes lejanos invisibles
+
+Sin bajar calidad. Los peatones mantienen la raíz activa hasta 140 m pero apagan sus mallas cercanas más allá del detalle (45 m en calidad media) y los actores hasta 110 m con detalle a 40 m; no hay LOD humano. Su `AnimationGroup` seguía evaluando huesos invisibles cada cuadro. Ahora `syncAnimations` y `setClip` usan la misma visibilidad real: raíz activa y (cerca o LOD visible). Lejos sin LOD el clip se suspende y se reanuda al acercarse; con LOD visible sigue animando igual.
+
+Prueba pura: `node tests/performance-block18.cjs`. No certifica FPS en Android físico.
+
+## Bloque 19 — Traffic.plan sin recálculos ni escaneos de locks
+
+Sin bajar calidad. Cada `plan()` recalculaba el extent (seno/coseno del heading) de cada vecino en el bucle de líderes y otra vez en las comprobaciones de salida/cruce, y buscaba el dueño de cada lock con `all.find` por vehículo. Ahora el snapshot por frame cachea `extX`/`extZ` una vez por vehículo, el nivel por altura trae su índice `byId` y `plan()` lo usa para los locks; el bucle de líderes descarta primero por distancia longitudinal antes de medir el lateral.
+
+Prueba pura: `node tests/performance-block19.cjs` (6.600 planes aleatorios con equivalencia exacta de velocidad, razón, límite, locks, claims y denied contra el camino sin caché; lecturas de heading 0 con caché contra 3.030 sin caché en el fixture). No certifica FPS en Android físico.
+Banco local del fixture (40 vehículos, 80 peatones, 120.000 planes, mismo resultado): 9,98-10,64 s sin caché contra 2,57-2,91 s con caché/índice. Es CPU de escritorio con un fixture mayor que el tráfico real, no FPS de Android.
+
+## Bloque 20 — tendido53 en celdas espaciales, misma geometría
+
+Sin bajar calidad. Cada una de las 12 líneas del tendido eléctrico53 era una malla por material de ~500 m con esfera envolvente de radio medio ~220 m: se dibujaba entera aunque solo se viera un poste, y entraba entera al mapa de sombras si su centro caía cerca. Ahora las mismas piezas se agrupan en celdas de 125 m (una malla por material y celda, radio de residencia 260 m, que garantiza postes activos hasta ~172 m del jugador; más lejos manda la niebla). Las decisiones aleatorias (cajas, caída de cables, acometidas, zapatos) se precalculan en el orden original, así que ninguna pieza se mueve, se quita ni cambia de material.
+
+Prueba pura: `node tests/performance-block20.cjs`. Con el entorno simulado de la prueba (sin bloqueos de sitios) la firma SHA-256 de las 1.380 piezas coincide exactamente con la del código anterior; quedan 16 raíces y 80 mallas residentes con esfera máxima de 90,5 m. En la simulación de cono de frustum de la prueba (semiángulo 35°, rejilla de posiciones y rumbos, vértices estimados por tipo de pieza) las llamadas medias bajan de 16,2 a 13,8 y los vértices medios de 22.095 a 15.686. Es una estimación con piezas sin filtrar por bloqueos reales; no certifica FPS en Android físico. Los emisores de sombra del tendido suben ligeramente en la misma simulación (de 4,2 a 5,4 de media) con vértices de sombra casi iguales.
+
+## Bloque visual — Avenida Nicaragua siempre de día (2026-12-17)
+
+Pedido del creador con foto de referencia: copiar esa calle lo más exacto
+posible, siempre de día, iluminación y texturas por igual, en todo el mapa
+y manteniendo fluidez. Sin luces, mallas, texturas ni pases nuevos: se
+reutilizan los PBR escaneados ya cargados. `light42` fuerza el selector a
+«dia» y sube sol/ambiente/exposición con niebla luminosa y lejana; el cielo
+pasa a azul diurno con nubes claras. Asfalto y concreto dejan de ser
+metálicos (con `metallic=1` el PBR apagaba el difuso y la calle se veía
+oscura y plana) y bajan el AO que aplastaba el grano; escalas UV más finas
+y tintes de tierra/pasto seco amarillento. La teja de barro usa la textura
+compartida de ladrillo con UV métrica también en casas en streaming, y
+2 de cada 3 casas llevan techo de teja roja. Saturación global de 26 a 10
+para un grading natural.
+
+Prueba pura: `node tests/visual-dia-avenida.cjs`, más
+`tests/natural-ground-material.cjs` y `tests/barrio-soil-pbr.cjs`
+actualizadas. No certifica FPS ni el aspecto final en Android físico;
+falta captura en el teléfono para comparar contra la foto de referencia.

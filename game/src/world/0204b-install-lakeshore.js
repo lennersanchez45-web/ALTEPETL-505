@@ -1,6 +1,6 @@
 // Orilla del lago: volcanes al fondo, tierra y muro bajo los edificios, rocas,
 // y la vida del Puerto Salvador Allende (ranchos, lanchas, faro, gaviotas).
-const lakeshore={birds:[],floating:[],near:false,nextWave:0,rocks:0,reeds:0};
+const lakeshore={birds:[],floating:[],near:false,nextWave:0,rocks:0,reeds:0,shoreMeshes:[],shoreOn:null};
 
 function installLakeshore(){
  lakeHorizon();lakeGround();lakePort();
@@ -63,6 +63,10 @@ function lakeGround(){
  const reed=B.Mesh.MergeMeshes(blades,true,true),reeds=[];reed.name='Juncos del lago';reed.material=pbr('Juncos','#667a38',.92);reed.isPickable=false;
  for(const [from,to] of [[-400,-264],[112,340]])for(let x=from;x<to;x+=1.9){if(random()<.42)continue;const scale=.7+random()*.8;reeds.push(B.Matrix.Compose(V(scale,scale,scale),B.Quaternion.FromEulerAngles(0,random()*6.28,0),V(x+random(),-.09,-293.4-random()*2.4)));}
  lakeshore.reeds=reeds.length;const green=new Float32Array(reeds.length*16);reeds.forEach((m,i)=>m.copyToArray(green,i*16));reed.thinInstanceSetBuffer('matrix',green,16,true);
+ // Bloque 17: rocas y juncos son instancias finas con esfera envolvente de
+ // toda la orilla, así que se dibujaban también tierra adentro, ya tapadas
+ // por la niebla (fin a 280 m). Residen solo cerca del lago; misma geometría.
+ lakeshore.shoreMeshes=[rock,reed];lakeshore.shoreOn=null;
 }
 
 // Casco sencillo de panga o lancha, con la proa hacia +z local.
@@ -156,6 +160,9 @@ function lakePort(){
 
 function updateLakeshore(){
  const hero=driving?current.root.position:player.root.position,near=!homeMode&&hero.z<-170&&hero.x>-340&&hero.x<0;
+ // Orilla a z≈-294: a más de ~264 m la niebla ya la tapa por completo.
+ const shoreOn=lakeshore.shoreOn===null?hero.z<-30:lakeshore.shoreOn?hero.z<-15:hero.z<-30;
+ if(shoreOn!==lakeshore.shoreOn){lakeshore.shoreOn=shoreOn;for(const m of lakeshore.shoreMeshes)m.setEnabled(shoreOn);}
  if(near!==lakeshore.near){lakeshore.near=near;for(const b of lakeshore.birds)b.m.setEnabled(near);for(const f of lakeshore.floating)if(f.buoy)f.root.setEnabled(near);}
  if(near){
   for(const b of lakeshore.birds){const t=time*b.speed+b.phase,flap=Math.sin(time*6.5+b.phase*3),glide=Math.sin(time*.7+b.phase)>.35;

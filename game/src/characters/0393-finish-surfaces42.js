@@ -14,8 +14,8 @@ function finishSurfaces42(){
   // flat/bitmap-only legacy ground materials. Shared textures, no new downloads.
   // A tighter metre-space UV scale retains fine detail near the player.
   if(/^(zacate|Jardín de barrio|Jardín de rotonda)$/i.test(mat.name)){
-   if(stage42.textures.aerial_grass_rock?.diff)surface42(mat,'aerial_grass_rock',2.15,'#bdd49c');
-   else material34(mat,'aerial_grass_rock',2.15,'#bdd49c');
+   if(stage42.textures.aerial_grass_rock?.diff)surface42(mat,'aerial_grass_rock',2.0,'#d3cf9d');
+   else material34(mat,'aerial_grass_rock',2.0,'#d3cf9d');
    mat.roughness=.96;
    mat.metadata={...(mat.metadata||{}),naturalGroundStage1:true};
   }
@@ -24,7 +24,7 @@ function finishSurfaces42(){
    mat.roughness=.97;
    mat.metadata={...(mat.metadata||{}),naturalGroundStage1:true};
   }
-  else if(/^asfalto$|asfalt/i.test(mat.name))surface42(mat,'asphalt_02',3.2,'#ffffff');
+  else if(/^asfalto$|asfalt/i.test(mat.name))surface42(mat,'asphalt_02',3.2,'#b7bab6');
   else if(/^acera$|Losa de portal|Loseta de paseo|Losa de portal|Adoquín de corredor|Cerámica de portales|Losa.*concreto/i.test(mat.name))surface42(mat,'concrete_pavement',2.5,'#d7d3c9');
   else if(mat.metadata?.surface35==='tierra_ia'||/Terreno residencial extendido|Pasaje residencial de tierra|Tierra compactada|Suelo terroso|Suelo de solar|Borde de tierra|Parche de tierra|Solar con tierra/i.test(mat.name)){
    const profile=barrioSoilProfile42(mat.name);

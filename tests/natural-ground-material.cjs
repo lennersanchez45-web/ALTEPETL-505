@@ -31,7 +31,7 @@ for(const name of ["aerial_grass_rock","brown_mud_dry"]){
  assert.equal(m.metallic,0,name+" debe ser dieléctrico");
  assert.equal(m.useMetallnessFromMetallicTextureBlue,false,"No interpretar canal azul como metal");
  assert(m.roughness>=.95,"Tierra o hierba demasiado brillantes");
- assert(m.environmentIntensity<=.30,"Reflectancia de entorno excesiva");
+ assert(m.environmentIntensity<=.40,"Reflectancia de entorno excesiva");
 }
 { // Asfalto del usuario: mate (sin mapa ARM) para que no brille como metal.
  const m=check("asphalt_02",3.2,false);
@@ -51,4 +51,4 @@ assert.equal(stage42.materials,4);
 const empty=new PBRMaterial("sin textura");
 ctx.surface42(empty,"familia-no-disponible",2);
 assert.equal(stage42.materials,4,"Ausencia de mapas debe ser operación inocua");
-console.log("NATURAL_GROUND_MATERIAL_OK "+JSON.stringify({families:4,natural:["aerial_grass_rock","brown_mud_dry"],sharedAssets:true,originalRoadProperties:true,extraTextures:0}));
+console.log("NATURAL_GROUND_MATERIAL_OK "+JSON.stringify({families:4,natural:["aerial_grass_rock","brown_mud_dry"],sharedAssets:true,dielectricAsphalt:true,extraTextures:0}));
