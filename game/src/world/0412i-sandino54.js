@@ -280,3 +280,187 @@ function installRoadWear54(){
   registerDetail31(root,...xz(t0+40,0),70);stage42.roadWear54.groups++;
  }
 }
+
+// Etapa 55: Puerto (madera, tierra, arena, orilla y piedra), Barrio Sandino
+// (casas, tierra, desniveles, pueblito) y el Camino del Puerto que los conecta.
+// Todo fusionado por material compartido: sin luces ni texturas pesadas nuevas.
+function installPuertoSandino55(){
+ if(stage42.puertoSandino55)return;const st=stage42.puertoSandino55={puerto:0,sandino:0,camino:0};
+ const a=assetMats;let seed=5507;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const wood=pbr('Madera de muelle55','#8a6844',.93),wood2=pbr('Madera oscura55','#6d4f30',.95),
+  plank=pbr('Tabla curtida55','#a07a4e',.92),thatch=pbr('Palma de rancho55','#9a7b45',.98),
+  stone=pbr('Piedra de orilla55','#7d766b',.97),stone2=pbr('Piedra oscura55','#5d574e',.97),
+  sand=pbr('Arena de orilla55','#d9c08d',.98),earth=pbr('Tierra del camino55','#8a6544',.97),
+  dry=pbr('Pasto seco55','#b3a05e',.97),leaf=pbr('Hoja de ceiba55','#4a7a38',.92),
+  white=pbr('Cal de capilla55','#f0ead8',.9),tile=pbr('Teja de capilla55','#a84a34',.92),
+  blue=pbr('Azul puerto55','#1f5f8f',.75),red=pbr('Rojo puerto55','#a8382f',.75);
+ wood.albedoTexture=fabric('Vetas de muelle55','#b09166','wood');plank.albedoTexture=wood.albedoTexture;
+ thatch.albedoTexture=fabric('Hebras de palma55','#b3925a','fabric');thatch.albedoTexture.uScale=10;thatch.albedoTexture.vScale=3;
+ stone.albedoTexture=fabric('Grano de piedra55','#989084','stone');sand.albedoTexture=fabric('Grano de arena55','#e2cb9c','stone');
+ earth.albedoTexture=tile31('Tierra apisonada55','#96714c','soil');earth.albedoColor=new B.Color3(.95,.92,.88);
+ const lowCyl=(add)=>(name,x,y,z,r,h,mat,seg=8)=>{const m=B.MeshBuilder.CreateCylinder(name,{height:h,diameter:r*2,tessellation:seg},scene);m.position.set(x,y,z);return add(m,mat);};
+ const ball=(add)=>(name,x,y,z,sx,sy,sz,mat)=>{const m=B.MeshBuilder.CreateSphere(name,{diameter:2,segments:7},scene);m.position.set(x,y,z);m.scaling.set(sx,sy,sz);m.rotation.y=rnd()*3;return add(m,mat);};
+
+ // ---------- 1) PUERTO: pasarela de madera, orilla de piedra y arena ----------
+ const puerto=makeDetailGroup('Puerto madera y orilla55',tools=>{
+  const {box,add}=tools,cyl=lowCyl(add),sph=ball(add);
+  // Pasarela de tablones a ambos lados del embarcadero, sobre la arena.
+  for(const [x0,x1] of [[-264,-229],[-215,-180]]){
+   for(let x=x0;x<=x1;x+=.64)box('Tablón de pasarela55',x,.20,-286.6,.58,.07,3.4,(Math.round(x*2)%3)?plank:wood);
+   box('Viga de pasarela55',(x0+x1)/2,.12,-288.15,x1-x0,.16,.18,wood2);
+   box('Viga de pasarela55',(x0+x1)/2,.12,-285.05,x1-x0,.16,.18,wood2);
+   for(let x=x0+1;x<x1;x+=4.2)for(const z of[-288.1,-285.1])cyl('Pilote de pasarela55',x,-.25,z,.09,1.1,wood2);
+   // baranda de madera del lado del agua, con huecos para bajar a la arena
+   for(let x=x0+1;x<x1;x+=3.1){if(Math.abs(x+247)<3||Math.abs(x+197)<3)continue;cyl('Poste de baranda55',x,.68,-288.2,.05,.95,wood2);}
+   box('Pasamanos55',(x0+x1)/2,1.14,-288.2,x1-x0,.07,.09,wood);
+  }
+  // Escollera / orilla de piedra: dos filas de rocas entre arena y agua.
+  for(let x=-266;x<=-178;x+=1.05){
+   if(Math.abs(x+222)<3.4)continue;
+   const s=.45+rnd()*.5;box('Roca de orilla55',x,.02+rnd()*.14,-290.6-rnd()*.7,s,s*.62,s*.8,rnd()<.5?stone:stone2).rotation.set(rnd()*.5,rnd()*3,rnd()*.5);
+   if(rnd()<.7){const s2=.3+rnd()*.4;box('Roca de orilla55',x+.5,-.10+rnd()*.1,-292-rnd()*.8,s2,s2*.6,s2*.8,stone2).rotation.set(rnd()*.6,rnd()*3,rnd()*.6);}
+  }
+  // Dunas bajas de arena con pasto seco detrás de la pasarela.
+  for(let x=-260;x<=-184;x+=6.5){if(Math.abs(x+222)<6)continue;sph('Duna55',x,-.46,-283.4+rnd(),1.7+rnd()*1.1,.30,.85,sand);}
+  // Camino de tierra de la entrada al embarcadero.
+  for(let z=-267;z>=-284;z-=1.7)box('Tierra de entrada55',-222,.045,z,5.4,.05,1.75,earth);
+  for(const sx of[-1,1])for(let z=-269;z>=-283;z-=3.5){cyl('Poste de camino55',-222+sx*3.1,.5,z,.06,1.0,wood2);box('Piedra de borde55',-222+sx*2.85,.14,z-1.6,.42,.26,.42,stone).rotation.y=rnd()*3;}
+  // Puestos de pescado de madera con techo de palma/zinc, cajas y barriles.
+  for(const [x,paint] of [[-254,blue],[-238,red],[-206,red],[-190,blue]]){
+   const z=-274.5;
+   for(const sx of[-1,1])for(const sz of[-1,1]){cyl('Horcón de puesto55',x+sx*2.1,1.3,z+sz*1.5,.08,2.6,wood2);addWorldBox(x+sx*2.1,z+sz*1.5,.22,.22);}
+   box('Mostrador de tablas55',x,.95,z+1.35,4.4,.1,.8,plank);
+   box('Frente de puesto55',x,.5,z+1.62,4.4,.85,.08,paint);
+   box('Fondo de puesto55',x,1.25,z-1.5,4.4,2.3,.1,wood);
+   const roof=box('Techo de puesto55',x,2.95,z,5.4,.09,4.4,thatch);roof.rotation.x=.16;
+   box('Cumbrera de puesto55',x,3.32,z-.6,5.4,.12,.3,wood2);
+   for(let n=0;n<3;n++){box('Caja de pescado55',x-1.5+n*1.4,.28,z+2.35,.85,.5,.65,n%2?plank:wood).rotation.y=(rnd()-.5)*.4;}
+   cyl('Barril55',x+2.75,.45,z+1.9,.34,.9,paint,10);cyl('Barril55',x+2.75,.45,z+1.05,.34,.9,wood2,10);
+   box('Red colgando55',x-2.25,1.55,z+.6,.05,1.5,1.7,dry);
+   addWorldBox(x,z,4.6,3.4);st.puerto++;
+  }
+  // Pilas de cajas y rollos de cabo junto al embarcadero.
+  for(const [x,z] of [[-228,-280],[-216,-280],[-229,-291],[-215,-291]]){
+   box('Caja55',x,.3,z,.95,.55,.8,plank).rotation.y=rnd()*.5;
+   box('Caja55',x+.1,.85,z-.05,.8,.5,.7,wood).rotation.y=rnd()*.5;
+   const rope=B.MeshBuilder.CreateTorus('Rollo de cabo55',{diameter:.62,thickness:.13,tessellation:10},scene);
+   rope.position.set(x+1.1,.16,z+.5);rope.rotation.x=Math.PI/2;add(rope,dry);
+   addWorldBox(x,z,1.1,.95);
+  }
+ });
+ registerDetail31(puerto,-222,-284,235);
+ signPanel31('MERCADO DE PESCADO',puerto,-238,2.55,-272.6,5.2,.5);
+ for(let i=0;i<10;i++)grassPatch31(-258+i*8,-283.2,90+i,pbrSharedGrass31());
+
+ // ---------- 2) BARRIO SANDINO: plaza de pueblito, capilla y desniveles ----------
+ const sandino=makeDetailGroup('Sandino pueblito55',tools=>{
+  const {box,add}=tools,cyl=lowCyl(add),sph=ball(add);
+  // Plaza central entre las calles de tierra: disco de adoquín y tierra.
+  const plaza=B.MeshBuilder.CreateDisc('Plaza de Sandino55',{radius:9.5,tessellation:24,sideOrientation:2},scene);
+  plaza.rotation.x=Math.PI/2;plaza.position.set(-340,groundAt(-340,72)+.07,72);add(plaza,earth);
+  const ring=B.MeshBuilder.CreateTorus('Borde de plaza55',{diameter:19,thickness:.22,tessellation:28},scene);
+  ring.position.set(-340,groundAt(-340,72)+.1,72);ring.rotation.x=Math.PI/2;add(ring,stone);
+  // Quiosco de madera con techo de teja.
+  const kx=-340,kz=72,ky=groundAt(kx,kz);
+  cyl('Base de quiosco55',kx,ky+.3,kz,2.6,.6,stone,10);
+  for(let i=0;i<6;i++){const a2=i*Math.PI/3;cyl('Columna de quiosco55',kx+Math.cos(a2)*2.2,ky+1.9,kz+Math.sin(a2)*2.2,.09,2.7,wood2);}
+  const kroof=B.MeshBuilder.CreateCylinder('Techo de quiosco55',{diameterBottom:6.4,diameterTop:.5,height:1.7,tessellation:10},scene);
+  kroof.position.set(kx,ky+4.05,kz);add(kroof,tile);
+  for(let i=0;i<6;i++){const a2=i*Math.PI/3+.5;box('Banca de plaza55',kx+Math.cos(a2)*5.6,ky+.45,kz+Math.sin(a2)*5.6,1.9,.09,.5,plank).rotation.y=-a2;}
+  addWorldBox(kx,kz,5.4,5.4);
+  // Ceiba grande de la plaza.
+  cyl('Tronco de ceiba55',-348,groundAt(-348,66)+2.2,66,.55,4.6,wood2,9);
+  for(const [dx,dy,dz,s] of [[0,5.4,0,1.9],[-1.6,4.8,.7,1.35],[1.7,4.9,-.5,1.4],[.3,6.2,1.0,1.2],[-.8,5.9,-1.2,1.1]])
+   sph('Copa de ceiba55',-348+dx,groundAt(-348,66)+dy,66+dz,s,s*.62,s,leaf);
+  addWorldBox(-348,66,1.1,1.1);
+  // Asta con bandera y rótulo del barrio.
+  cyl('Asta55',-333,groundAt(-333,76)+3.2,76,.05,6.4,a.steel);
+  box('Bandera azul55',-332.2,groundAt(-333,76)+6.1,76,1.6,.34,.04,blue);
+  box('Bandera blanca55',-332.2,groundAt(-333,76)+5.75,76,1.6,.34,.04,white);
+  box('Bandera azul55',-332.2,groundAt(-333,76)+5.4,76,1.6,.34,.04,blue);
+  // Capilla blanca de teja con campanario, al este de la plaza.
+  const cx=-302,cz=72,cy=groundAt(cx,cz);
+  box('Nave de capilla55',cx,cy+1.9,cz,7,3.8,11,white);
+  for(const s of[-1,1]){const r=box('Techo de capilla55',cx+s*1.95,cy+4.55,cz,4.6,.12,12,tile);r.rotation.z=-s*.42;}
+  box('Fachada de capilla55',cx,cy+2.3,cz+5.6,7.4,4.6,.3,white);
+  box('Puerta de capilla55',cx,cy+1.25,cz+5.82,1.7,2.5,.1,wood2);
+  for(const s of[-1,1])box('Ventana de capilla55',cx+s*2.2,cy+2.4,cz+5.82,1,1.7,.08,a.glass);
+  box('Campanario55',cx,cy+6.1,cz+5.4,2.0,3.0,1.6,white);
+  box('Vano de campana55',cx,cy+6.5,cz+6.25,1.0,1.4,.1,stone2);
+  cyl('Campana55',cx,cy+6.45,cz+6.1,.32,.55,a.steel,9);
+  const croof=B.MeshBuilder.CreateCylinder('Cúpula de capilla55',{diameterBottom:2.9,diameterTop:.3,height:1.3,tessellation:8},scene);
+  croof.position.set(cx,cy+8.25,cz+5.4);add(croof,tile);
+  box('Cruz55',cx,cy+9.35,cz+5.4,.09,.9,.09,white);box('Cruz55',cx,cy+9.45,cz+5.4,.55,.09,.09,white);
+  box('Atrio de tierra55',cx,cy+.06,cz+8.6,8,.1,5.4,earth);
+  addWorldBox(cx,cz,7.4,11.4);st.sandino++;
+  // Desniveles: lomas de tierra y muros de contención de piedra entre calles.
+  for(const [x,z,s] of [[-368,72,3.2],[-356,95,2.8],[-318,52,3.0],[-296,88,2.6],[-376,46,2.4],[-312,96,2.7]])
+   sph('Loma de tierra55',x,groundAt(x,z)-.35,z,s,.75,s*.8,earth);
+  for(let x=-392;x<=-288;x+=4.4){
+   if(Math.abs(x+340)<11)continue;
+   box('Muro de contención55',x,groundAt(x,60.5)+.32,60.5,4.2,.72,.5,stone).rotation.y=(rnd()-.5)*.06;
+   box('Muro de contención55',x+2,groundAt(x+2,84.5)+.32,84.5,4.2,.72,.5,stone2).rotation.y=(rnd()-.5)*.06;
+  }
+  // Escalones de piedra que bajan de la calle principal a la plaza.
+  for(let i=0;i<4;i++)box('Escalón de barrio55',-340,groundAt(-340,63)+.12+i*.13,63.4-i*.55,3.2,.16,.6,stone);
+  // Cercas de madera y tendedero extra en patios, detalle de pueblito.
+  for(const [x,z] of [[-366,50],[-322,50],[-366,94],[-322,94],[-290,60],[-390,72]]){
+   for(let i=0;i<5;i++)box('Estaca de cerca55',x-2.4+i*1.2,groundAt(x,z)+.55,z,.09,1.1,.09,wood2);
+   box('Travesaño de cerca55',x,groundAt(x,z)+.85,z,5.2,.07,.05,wood);
+   box('Travesaño de cerca55',x,groundAt(x,z)+.45,z,5.2,.07,.05,wood);
+  }
+ });
+ registerDetail31(sandino,-340,72,150);sandinoDetails.push(sandino);
+ signPanel31('BARRIO SANDINO',sandino,-340,3.1,62.2,6.4,.62);
+ for(let i=0;i<8;i++)grassPatch31(-372+i*9,68+(i%3)*4,120+i,pbrSharedGrass31());
+
+ // ---------- 3) CONEXIÓN: Camino del Puerto, Sandino ↔ puerto ----------
+ const pts=[[-284,64],[-280,38],[-281,6],[-279,-38],[-280,-86],[-277,-132],[-274,-178],[-266,-216],[-252,-242],[-238,-256],[-228,-264],[-222,-267]];
+ const smooth=pp=>{const out=[];for(let i=0;i<pp.length-1;i++){const p0=pp[Math.max(0,i-1)],p1=pp[i],p2=pp[i+1],p3=pp[Math.min(pp.length-1,i+2)],L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),n=Math.max(2,Math.ceil(L/2.5));for(let q=0;q<n;q++){const t=q/n,t2=t*t,t3=t2*t,f=(a0,a1,a2,a3)=>.5*(2*a1+(-a0+a2)*t+(2*a0-5*a1+4*a2-a3)*t2+(-a0+3*a1-3*a2+a3)*t3);out.push([f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])]);}}out.push(pp[pp.length-1]);return out;};
+ const P=smooth(pts);st.camino=P.length;
+ // El corredor del camino entra al mundo jugable: sin hueco entre Sandino y la costa.
+ const baseInWorld55=inWorld;
+ inWorld=function(x,z){if(baseInWorld55(x,z))return true;
+  for(let i=0;i<P.length-1;i++){const ax=P[i][0],az=P[i][1],bx=P[i+1][0],bz=P[i+1][1];
+   const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2));
+   if(Math.hypot(x-(ax+dx*t),z-(az+dz*t))<5.2)return true;}
+  return false;};
+ const camino=makeDetailGroup('Camino del Puerto55',tools=>{
+  const {box,add}=tools,cyl=lowCyl(add);
+  // Cinta de tierra apisonada con huellas, siguiendo el terreno.
+  const pos=[],uv=[],idx=[];let len=0;const W=6.4;
+  for(let i=0;i<P.length;i++){const a0=P[Math.max(0,i-1)],a1=P[Math.min(P.length-1,i+1)];let tx=a1[0]-a0[0],tz=a1[1]-a0[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+   if(i)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+   for(const sd of[-1,1]){const x=P[i][0]-tz*sd*W/2,z=P[i][1]+tx*sd*W/2;pos.push(x,groundAt(x,z)+.22,z);uv.push(sd<0?0:1,len/7);}}
+  for(let i=0;i<P.length-1;i++){const q=i*2;idx.push(q,q+1,q+2,q+1,q+3,q+2);}
+  const nm=[];B.VertexData.ComputeNormals(pos,idx,nm);
+  if(nm[1]<0){for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}B.VertexData.ComputeNormals(pos,idx,nm);}
+  const m=new B.Mesh('Camino de tierra55',scene),vd=new B.VertexData();
+  vd.positions=pos;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);add(m,earth);
+  // Bordes de piedra, postes de madera y farolas solares del camino.
+  for(let i=2;i<P.length-2;i+=2){const q=P[i],tx=P[i+1][0]-P[i-1][0],tz=P[i+1][1]-P[i-1][1],l=Math.hypot(tx,tz)||1,nx=-tz/l,nz=tx/l;
+   for(const sd of[-1,1]){const x=q[0]+nx*sd*(W/2+.35),z=q[1]+nz*sd*(W/2+.35);
+    box('Piedra de borde55',x,groundAt(x,z)+.30,z,.45,.26,.45,rnd()<.5?stone:stone2).rotation.y=rnd()*3;}
+   if(i%10===2){const sd=(i/10)%2?1:-1,x=q[0]+nx*sd*(W/2+1.0),z=q[1]+nz*sd*(W/2+1.0),y=groundAt(x,z);
+    cyl('Poste del camino55',x,y+1.9,z,.09,3.8,wood2);box('Brazo solar55',x-nx*sd*.45,y+3.75,z-nz*sd*.45,.9,.07,.07,wood2).rotation.y=Math.atan2(nx,nz)+Math.PI/2;
+    box('Panel solar55',x,y+3.95,z,.85,.05,.6,blue).rotation.z=.35;
+    box('Luminaria del camino55',x-nx*sd*.85,y+3.62,z-nz*sd*.85,.34,.1,.24,a.lamp);
+    addWorldBox(x,z,.24,.24);}
+  }
+  // Puente corto de tablones sobre la zanja del tramo costero.
+  for(let i=0;i<7;i++)box('Tablón de puente55',-276.5+i*.0,.34,-156+i*.62,5.6,.09,.56,i%2?plank:wood);
+  for(const sx of[-1,1]){box('Baranda de puente55',-276.5+sx*2.7,.95,-154.1,.08,.08,4.6,wood2);
+   for(const dz of[-2,0,2])cyl('Poste de puente55',-276.5+sx*2.7,.6,-154.1+dz,.06,1.1,wood2);}
+ });
+ registerDetail31(camino,-272,-110,300);
+ signPanel31('CAMINO DEL PUERTO →',camino,-284,2.6,58,5.6,.55);
+ signPanel31('← BARRIO SANDINO',camino,-252,2.6,-238,5.6,.55);
+ // Postes de los rótulos de conexión.
+ const posts=makeDetailGroup('Postes de rótulo55',({box})=>{
+  for(const [x,z] of [[-286.6,58],[-281.4,58],[-254.6,-238],[-249.4,-238]])
+   box('Poste de rótulo55',x,groundAt(x,z)+1.3,z,.12,2.6,.12,wood2);
+ });
+ registerDetail31(posts,-272,-90,300);
+ // Destino en el mapa: la ruta completa queda marcada y transitable.
+ data.places.push(['Camino del Puerto · Sandino al lago',-272,-110]);
+}
