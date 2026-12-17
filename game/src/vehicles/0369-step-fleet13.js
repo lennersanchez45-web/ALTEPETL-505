@@ -319,6 +319,8 @@ function driveTrafficV4(v,dt,hero){
  if(obstacle.gap<Infinity)limit=Math.min(limit,obstacle.gap<=obstacle.margin?0:trafficBrakeV4(obstacle.gap-obstacle.margin,obstacle.speed));
  const target=Math.min(cruise,limit),accel=v.bike?2.4:v.caponera?1.3:1.7;
  v.trafficSpeed=target<v.trafficSpeed?Math.max(target,v.trafficSpeed-7*dt):Math.min(target,v.trafficSpeed+accel*dt);
+ // Luz de freno: al reducir o quedar detenido esperando el cruce.
+ v.brakeV4=target<v.trafficSpeed-.01||(v.trafficSpeed<.1&&target<.1);
  // Nunca avanzar sobre lo que está delante ni pasar la línea de alto.
  const room=Math.max(0,Math.min(obstacle.gap-(obstacle.person?.6:.35),line+.15));
  if(room<=0)v.trafficSpeed=0;
