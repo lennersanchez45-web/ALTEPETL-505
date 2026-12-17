@@ -12,22 +12,27 @@ const crossingResultV4={gap:Infinity,limit:Infinity};
 const pointScratchV4={x:0,z:0,fx:0,fz:0};
 const aheadScratchV4={x:0,z:0};
 
-// El vehículo del jugador ya no atraviesa a los peatones: se apartan.
+// El vehículo del jugador ya no atraviesa a los peatones ni a los NPC: reciben
+// daño según la velocidad, caen si es fuerte y, si siguen de pie, se apartan.
 function clearPedestriansV4(v){
  if(Math.abs(state.speed)<.3)return;
- const c=Math.cos(state.heading),s=Math.sin(state.heading),width=v.width/2+.35,length=v.length/2+.45;
- for(const q of pedestrians){
-  if(q.downUntil||q.trafficRider26||!q.root.isEnabled())continue;
-  const p=q.root.position,dx=p.x-state.x,dz=p.z-state.z;
-  const side=c*dx-s*dz,front=s*dx+c*dz;
-  if(Math.abs(side)>=width||Math.abs(front)>=length||Math.abs(p.y-v.root.position.y)>2)continue;
-  for(let k=0;k<2;k++){
-   const direction=side<0?(k?1:-1):(k?-1:1);
-   const out=direction*(width+.1),x=state.x+c*out+s*front,z=state.z-s*out+c*front;
-   if(blocked(x,z,.25,v,false))continue;
-   if(typeof runOver31==='function')runOver31(v,q,Math.abs(state.speed));
-   if(q.downUntil)break;
-   p.x=x;p.z=z;q.fleeUntil=gameplayTime+5;break;
+ const c=Math.cos(state.heading),s=Math.sin(state.heading),width=v.width/2+.35,length=v.length/2+.45,speed=Math.abs(state.speed);
+ for(let pass=0;pass<2;pass++){
+  const list=pass?((typeof city!=='undefined'&&city.actors)||[]):pedestrians;
+  for(let i=0;i<list.length;i++){
+   const q=list[i];
+   if(q.downUntil||q.trafficRider26||!q.root?.isEnabled?.())continue;
+   const p=q.root.position,dx=p.x-state.x,dz=p.z-state.z;
+   const side=c*dx-s*dz,front=s*dx+c*dz;
+   if(Math.abs(side)>=width||Math.abs(front)>=length||Math.abs((p.y||0)-v.root.position.y)>2)continue;
+   if(typeof runOver31==='function')runOver31(v,q,speed);
+   if(q.downUntil)continue;
+   for(let k=0;k<2;k++){
+    const direction=side<0?(k?1:-1):(k?-1:1);
+    const out=direction*(width+.1),x=state.x+c*out+s*front,z=state.z-s*out+c*front;
+    if(blocked(x,z,.25,v,false))continue;
+    p.x=x;p.z=z;q.fleeUntil=gameplayTime+5;break;
+   }
   }
  }
 }
@@ -180,6 +185,11 @@ function trafficObstacleV4(v,hero){
   const p=pedestrians[i];
   if(p.trafficRider26||!p.root?.isEnabled?.()||!trafficNearV4(p.root.position,pos,reach,2))continue;
   obstaclePeopleV4[peopleCount++]=p.root.position;
+ }
+ if(typeof city!=='undefined'&&city&&city.actors)for(let i=0;i<city.actors.length;i++){
+  const a=city.actors[i];
+  if(a.downUntil||a.trafficRider26||!a.root?.isEnabled?.()||!trafficNearV4(a.root.position,pos,reach,2))continue;
+  obstaclePeopleV4[peopleCount++]=a.root.position;
  }
  if(!driving&&trafficNearV4(hero,pos,reach,2))obstaclePeopleV4[peopleCount++]=hero;
  const first=Math.max(0,half-.4);

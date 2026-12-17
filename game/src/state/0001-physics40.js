@@ -8,18 +8,21 @@ var Physics40={
   return {vx:vx-(1+restitution)*incoming*nx,vz:vz-(1+restitution)*incoming*nz,normalSpeed:-incoming};
  },
  // Sweep in bounded increments, project contacts, retain tangential motion.
+ // Devuelve además el contacto más fuerte (con su tipo y vehículo asociado).
  sweep(x,z,vx,vz,dt,contact){
   const steps=Math.max(1,Math.ceil(Math.hypot(vx,vz)*dt/.16)),h=dt/steps;
-  let normalSpeed=0,hits=0;
+  let normalSpeed=0,hits=0,strongest=null;
   for(let n=0;n<steps;n++){
    const oldX=x,oldZ=z;let tx=x+vx*h,tz=z+vz*h,c;
    for(let pass=0;pass<4&&(c=contact(tx,tz));pass++){
-    const result=this.impact(vx,vz,c.nx,c.nz);normalSpeed=Math.max(normalSpeed,result.normalSpeed);vx=result.vx;vz=result.vz;
+    const result=this.impact(vx,vz,c.nx,c.nz);
+    if(result.normalSpeed>normalSpeed){normalSpeed=result.normalSpeed;strongest=c;}
+    vx=result.vx;vz=result.vz;
     tx+=c.nx*(c.depth+.0005);tz+=c.nz*(c.depth+.0005);hits++;
    }
    if(contact(tx,tz)){x=oldX;z=oldZ;vx=vz=0;break;}else{x=tx;z=tz;}
   }
-  return {x,z,vx,vz,normalSpeed,hits};
+  return {x,z,vx,vz,normalSpeed,hits,contact:strongest};
  }
 };
 

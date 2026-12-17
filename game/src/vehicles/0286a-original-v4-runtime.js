@@ -174,15 +174,19 @@ const originalV4=(()=>{
  // dibujarlas de una vez. Solo quedan sueltas las que mueven los clips que el
  // juego usa (ruedas y dirección). Las puertas no se abren en el juego: si algún
  // día se abren, hay que sumar sus clips "Mover_*" a esa lista.
+ // Piezas que el sistema de daños necesita separadas para abrir/desprender:
+ // puertas/compuerta (animadas por Mover_*) y luces, toldo, bandera y faros.
+ const keepParts32=/^(?:Hilux_SRV_(?:rojo|faro)|Protector_inferior|LandCruiser79_2026_(?:Grafito_parachoques|rojo|Luz_diurna_LED|faro)|Bandera_Nicaragua|Guardafango_delantero|Parabrisas|Toldo_azul|Faro_trasero|Piloto_trasero|Direccion_faro|Cristal_(?:NS200|Taypan))/;
  function joinStillParts(container,usedClips){
   if(!B.VertexData)return;
   const moving=new Set();
-  for(const group of container.animationGroups)if(usedClips.includes(group.name))
+  for(const group of container.animationGroups)if(usedClips.includes(group.name)||/^Mover_/.test(group.name))
    for(const {target} of group.targetedAnimations||[])moving.add(target);
   const world=node=>{if(node.parent)world(node.parent);return node.computeWorldMatrix(true);};
   const batches=new Map();
   for(const mesh of container.meshes){
    if(!mesh.getTotalVertices?.()||!mesh.material||mesh.skeleton||mesh.morphTargetManager||moving.has(mesh)||
+     keepParts32.test(mesh.name||'')||
      mesh.getChildren().length||mesh.subMeshes?.length!==1||mesh.material.needAlphaBlending?.())continue;
    let anchor=mesh.parent;
    while(anchor?.parent&&!moving.has(anchor))anchor=anchor.parent;

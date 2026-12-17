@@ -21,10 +21,10 @@ function installCombat38(){
   if(strike&&!strike.hit&&progress>=.40){
    strike.hit=true;
    const dir=V(-Math.sin(person.root.rotation.y),0,-Math.cos(person.root.rotation.y));
-   cityHitActor(person.root.position,dir,false,1.25,25);
+   const hitPunch=cityHitActor(person.root.position,dir,false,1.65,28);
    stage38.hitEvents++;
-   if(typeof effectAt31==='function')effectAt31(person.root.position.add(V(0,1.15,0)).add(dir.scale(.55)),'#fff1c9',.10,.09);
-   if(typeof gunSound31==='function')gunSound31('body',person.root.position);
+   if(typeof effectAt31==='function')effectAt31(person.root.position.add(V(0,1.15,0)).add(dir.scale(.55)),'#fff1c9',hitPunch?.10:.07,.09);
+   if(typeof gunSound31==='function'){gunSound31('body',person.root.position);if(hitPunch)gunSound31('hit',person.root.position);}
   }
   return true;
  };

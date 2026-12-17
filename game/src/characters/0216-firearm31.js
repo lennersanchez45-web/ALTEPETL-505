@@ -146,12 +146,14 @@ function damageVehicle31(v,amount){
  v.condition32=clamp(before-amount*(v.bike?1.6:1),0,100);gunplay31.vehicleHits++;
  if(v.traffic)v.panic31=gameplayTime+7;
  if(v.condition32<=0){const wrecked=!v.wrecked31;wreckVehicle31(v);return wrecked;}
+ if(typeof applyVehicleDamage32==='function')applyVehicleDamage32(v);
  if(before>=40&&v.condition32<40)toast('El vehículo está echando humo.');
  return false;
 }
 function wreckVehicle31(v){
  if(v.wrecked31)return;
  v.wrecked31=gameplayTime;v.condition32=0;v.trafficSpeed=0;
+ if(typeof applyVehicleDamage32==='function')applyVehicleDamage32(v);
  gunSound31('crash',v.root.position);toast('Vehículo averiado.');
 }
 function runOver31(v,q,speed){
@@ -159,7 +161,9 @@ function runOver31(v,q,speed){
  q.ranOver31=gameplayTime;gunplay31.runOver++;
  const dir=V(-Math.sin(state.heading),0,-Math.cos(state.heading)).scale(Math.sign(state.speed)||1);
  damageActor31(q,speed*11,dir);gunSound31('body',q.root.position);
- v.condition32=clamp((v.condition32??100)-speed*.35,0,100);
+ v.condition32=clamp((v.condition32??100)-speed*.35*(v.bike?1.3:1),0,100);
+ if(typeof applyVehicleDamage32==='function')applyVehicleDamage32(v);
+ if(v.condition32<=0&&typeof wreckVehicle31==='function')wreckVehicle31(v);
 }
 function alarmShot31(origin,hitSomeone){
  for(const p of pedestrians)if(B.Vector3.DistanceSquared(p.root.position,origin)<45*45)p.fleeUntil=gameplayTime+5;
@@ -220,6 +224,7 @@ function updateGunplay31(dt){
  arsenal31.recoil*=Math.exp(-dt*(typeof gunAiming31==='function'&&gunAiming31()?12:8));
  gunplay31.ready31=(gunplay31.ready31||0)+((typeof gunReady31==='function'&&gunReady31()?1:0)-(gunplay31.ready31||0))*(1-Math.exp(-Math.min(.05,dt||.016)*14));
  if(typeof updateFlash31==='function')updateFlash31(dt);
+ if(typeof updateDamage32==='function')updateDamage32(dt);
  if(GUNS31[equipped]?.auto&&(arsenal31.held||keys.KeyF||gunplay31.mouse))firearm31();
  if(equipped in GUNS31&&!driving&&!reloadWeapon&&!(ammo[equipped]>0)&&city.state.reserve[equipped]>0&&gameplayTime-(arsenal31.lastFire??-10)>.35)reloadItem();
  for(const q of gunplay31.puffs){
@@ -240,7 +245,10 @@ function updateGunplay31(dt){
   if(condition<=0&&!v.wrecked31)wreckVehicle31(v);
   const far=Math.hypot(v.root.position.x-hero.x,v.root.position.z-hero.z);
   // Pasado un rato, y fuera del alcance del jugador, el vehículo se repara.
-  if(v.wrecked31&&gameplayTime-v.wrecked31>45&&far>45&&!(driving&&v===current)){v.wrecked31=null;v.condition32=100;if(v.streamV4)v.streamV4NeedsPlace=true;continue;}
+  if(v.wrecked31&&gameplayTime-v.wrecked31>45&&far>45&&!(driving&&v===current)){
+   if(typeof repairVehicle32==='function')repairVehicle32(v);else{v.wrecked31=null;v.condition32=100;}
+   if(v.streamV4)v.streamV4NeedsPlace=true;continue;
+  }
   if(far>90||!v.root.isEnabled())continue;
   const h=v.root.rotation.y,at=v.root.position.add(V(-Math.sin(h)*v.length*.32,v.bike?.75:1.05,-Math.cos(h)*v.length*.32));
   puff31(at,false);if(v.wrecked31&&gameplayTime-v.wrecked31<14)puff31(at,true);
