@@ -11,7 +11,7 @@ function surface42(mat,family,scale,tint=null){
   mat.roughness=.98;
   mat.environmentIntensity=.28;
  }
- if(family==='asphalt_02'){mat.metallicTexture=null;mat.metallic=0;mat.roughness=.88;mat.useRoughnessFromMetallicTextureGreen=false;mat.useMetallnessFromMetallicTextureBlue=false;mat.useAmbientOcclusionFromMetallicTextureRed=false;mat.environmentIntensity=.3;mat.bumpTexture.level=.85;}
+ if(family==='asphalt_02'){mat.metallicTexture=null;mat.metallic=0;mat.roughness=.88;mat.useRoughnessFromMetallicTextureGreen=false;mat.useMetallnessFromMetallicTextureBlue=false;mat.useAmbientOcclusionFromMetallicTextureRed=false;mat.environmentIntensity=.78;mat.bumpTexture.level=.85;}
  // Asfalto: grano fino procedural encima del mapa escaneado. Da relieve de
  // cerca sin descargar texturas ni crear mallas; se apaga en calidad ligera.
  if(family==='asphalt_02'&&mat.detailMap){

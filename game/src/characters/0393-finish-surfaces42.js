@@ -24,7 +24,7 @@ function finishSurfaces42(){
    mat.roughness=.97;
    mat.metadata={...(mat.metadata||{}),naturalGroundStage1:true};
   }
-  else if(/^asfalto$|Asfalto|asfalto/i.test(mat.name))surface42(mat,'asphalt_02',1.8,'#e2e4e3');
+  else if(/^asfalto$|Asfalto|asfalto/i.test(mat.name))surface42(mat,'asphalt_02',1.8,'#ffffff');
   else if(/^acera$|Losa de portal|Loseta de paseo|Losa de portal|Adoquín de corredor|Cerámica de portales|Losa.*concreto/i.test(mat.name))surface42(mat,'concrete_pavement',2.5,'#d7d3c9');
   else if(mat.metadata?.surface35==='tierra_ia'||/Terreno residencial extendido|Pasaje residencial de tierra|Tierra compactada|Suelo terroso|Suelo de solar/i.test(mat.name)){
    const profile=barrioSoilProfile42(mat.name);

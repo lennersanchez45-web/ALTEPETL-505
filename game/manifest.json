@@ -3181,16 +3181,16 @@
       "group": "core",
       "symbol": "maps42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 364762,
-      "sha256": "a1421494c49175909ffbabf710eb1c94b2c6001d49ef81dc274e109f2a6ea521"
+      "utf8Bytes": 371762,
+      "sha256": "e8d30e6ec11716d9974ea041f0488bd5d168ceced056a7091ab3b96c304c148f"
     },
     {
       "path": "game/src/characters/0392-surface42.js",
       "group": "characters",
       "symbol": "surface42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2155,
-      "sha256": "e9dcf299ca044e7e9235f59d3ef970595d9a3f7dbcca7647e5e45672950e7f1d"
+      "utf8Bytes": 2156,
+      "sha256": "4548058260d40b1b7c5fb5c461ff7c7c1bd284b377164236989e6e56c7176ba1"
     },
     {
       "path": "game/src/characters/0393-finish-surfaces42.js",
@@ -3198,7 +3198,7 @@
       "symbol": "finishSurfaces42",
       "type": "FunctionDeclaration",
       "utf8Bytes": 3007,
-      "sha256": "aa284bed07138e4ee4e7043be2eed51369bbcd4ad3e4578785d54f9d9d9e737a"
+      "sha256": "6ffc9cad249d41b2e5cf7e9e9d31ebf96dd27382483b50ada5879439bb7e437e"
     },
     {
       "path": "game/src/rendering/0394-light42.js",
