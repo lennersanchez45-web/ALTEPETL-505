@@ -27,7 +27,7 @@ function firearm31(){
  ammo[equipped]--;arsenal31.shots++;city.shots++;arsenal31.recoil=Math.min(.05,arsenal31.recoil+spec.kick);
  arsenal31.last={weapon:equipped,origin:origin.asArray(),direction:dir.asArray(),end:end.asArray(),region:hit.region??null,obstructed:hit.kind==='wall',kind:hit.kind};
  refreshEquipmentUI();gunSound31(equipped);
- effectAt31(origin,'#ffdf89',.11,.045);
+ effectAt31(origin,'#ffdf89',.11,.045);effectAt31(origin,'#ffb347',.24,.03);
  const beam=B.MeshBuilder.CreateLines('trace31',{points:[origin,end]},scene);beam.color=new B.Color3(1,.83,.48);beam.isPickable=false;effects.push({m:beam,until:time+.055});
  if(hit.kind==='person'){
   const factor=hit.region==='head'?3:hit.region==='legs'?.65:1;
@@ -155,7 +155,7 @@ function gunHold31(item,hand){
  const ready=gunReady31(),forward=V(-Math.sin(player.root.rotation.y),0,-Math.cos(player.root.rotation.y));
  const dir=ready?gunDirection31():forward.scale(.45).add(V(0,-.9,0)).normalize();
  hand.computeWorldMatrix(true);
- const rotation=B.Quaternion.FromLookDirectionLH(dir.scale(-1),B.Vector3.Up()),at=hand.getAbsolutePosition().add(dir.scale(.07)).add(V(0,.035,0));
+ const kick=arsenal31.recoil||0,rotation=B.Quaternion.FromLookDirectionLH(dir.scale(-1),B.Vector3.Up()),at=hand.getAbsolutePosition().add(dir.scale(.07-kick*1.5)).add(V(0,.035+kick*.9,0));
  const local=B.Matrix.Compose(V(1,1,1),rotation,at).multiply(hand.getWorldMatrix().clone().invert()),scale=V(),turn=new B.Quaternion(),position=V();
  local.decompose(scale,turn,position);item.scaling.copyFrom(scale);item.position.copyFrom(position);item.rotationQuaternion=turn;
 }
@@ -184,6 +184,7 @@ function puff31(position,flame){
 function updateGunplay31(dt){
  updateReload();
  arsenal31.recoil*=Math.exp(-dt*9);
+ if(typeof updateFlash31==='function')updateFlash31();
  if(GUNS31[equipped]?.auto&&(arsenal31.held||keys.KeyF||gunplay31.mouse))firearm31();
  if(equipped in GUNS31&&!driving&&!reloadWeapon&&!(ammo[equipped]>0)&&city.state.reserve[equipped]>0&&gameplayTime-(arsenal31.lastFire??-10)>.35)reloadItem();
  for(const q of gunplay31.puffs){
