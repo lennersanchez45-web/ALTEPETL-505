@@ -1,15 +1,26 @@
 // Armas: disparo con impacto en personas, motoristas, vehículos y paredes;
 // caídas, averías, humo, puntería sobre el hombro y mira en pantalla.
 const GUNS31={
- pistol:{name:'Pistola',delay:.32,range:70,damage:34,spread:.010,kick:.016,vehicle:7,auto:false},
- rifle:{name:'Rifle',delay:.13,range:100,damage:30,spread:.016,kick:.012,vehicle:8,auto:true}
+ pistol:{name:'Pistola',delay:.32,range:70,damage:34,spread:.010,kick:.016,vehicle:7,auto:false,mag:12,reload:1.25,falloffStart:22,falloffEnd:70,falloffMin:.55},
+ rifle:{name:'Rifle',delay:.13,range:100,damage:30,spread:.016,kick:.012,vehicle:8,auto:true,mag:30,reload:1.65,falloffStart:45,falloffEnd:100,falloffMin:.7}
 };
 const GUN_GOODS31=[
  {label:'Balas de pistola · 24',type:'ammo',weapon:'pistol',amount:24,price:60},
  {label:'Rifle',type:'weapon',weapon:'rifle',price:600},
  {label:'Balas de rifle · 60',type:'ammo',weapon:'rifle',amount:60,price:110}
 ];
-const gunplay31={mouse:false,rightMouse:false,blend:0,clock:0,puffs:[],next:0,kills:0,vehicleHits:0,runOver:0,warned:-10};
+const gunplay31={mouse:false,rightMouse:false,blend:0,ready31:0,clock:0,puffs:[],next:0,kills:0,vehicleHits:0,runOver:0,warned:-10};
+
+function gunMag31(weapon){return GUNS31[weapon]?.mag||(weapon==='pistol'?12:30);}
+function gunReloadTime31(weapon){return GUNS31[weapon]?.reload||(weapon==='pistol'?1.25:1.65);}
+// La bala pierde fuerza con la distancia: el cuerpo a cuerpo pega todo y el
+// blanco lejano recibe un porcentaje decreciente hasta el mínimo del arma.
+function damageFalloff31(spec,distance){
+ const start=spec.falloffStart??spec.range*.35,end=spec.falloffEnd??spec.range,min=spec.falloffMin??.6;
+ if(distance<=start)return 1;
+ const k=clamp((distance-start)/Math.max(1,end-start),0,1);
+ return 1-k*(1-min);
+}
 
 function firearm31(){
  const spec=GUNS31[equipped];if(!spec)return;
@@ -25,20 +36,31 @@ function firearm31(){
  if(!expansion29.combat.aim)player.root.rotation.y=Math.atan2(-dir.x,-dir.z);
  const hit=traceShot31(origin,dir,spec.range),end=origin.add(dir.scale(hit.distance));
  ammo[equipped]--;arsenal31.shots++;city.shots++;arsenal31.recoil=Math.min(.05,arsenal31.recoil+spec.kick);
- arsenal31.last={weapon:equipped,origin:origin.asArray(),direction:dir.asArray(),end:end.asArray(),region:hit.region??null,obstructed:hit.kind==='wall',kind:hit.kind};
+ arsenal31.last={weapon:equipped,origin:origin.asArray(),direction:dir.asArray(),end:end.asArray(),distance:hit.distance,region:hit.region??null,obstructed:hit.kind==='wall',kind:hit.kind,damage:0,killed:false};
  refreshEquipmentUI();gunSound31(equipped);
  effectAt31(origin,'#ffdf89',.11,.045);effectAt31(origin,'#ffb347',.24,.03);
- const beam=B.MeshBuilder.CreateLines('trace31',{points:[origin,end]},scene);beam.color=new B.Color3(1,.83,.48);beam.isPickable=false;effects.push({m:beam,until:time+.055});
+ if(typeof tracer31==='function')tracer31(origin,end,.07);
+ else{const beam=B.MeshBuilder.CreateLines('trace31',{points:[origin,end]},scene);beam.color=new B.Color3(1,.83,.48);beam.isPickable=false;effects.push({m:beam,until:time+.055});}
  if(hit.kind==='person'){
   const factor=hit.region==='head'?3:hit.region==='legs'?.65:1;
-  damageActor31(hit.actor,spec.damage*factor,dir);
-  arsenal31.hits++;arsenal31.hitUntil=time+.22;gunSound31('body',end);effectAt(end,'#c7ad87',.10,.12);
+  const damage=spec.damage*factor*damageFalloff31(spec,hit.distance);
+  const killed=damageActor31(hit.actor,damage,dir);
+  arsenal31.last.damage=damage;arsenal31.last.killed=!!killed;
+  arsenal31.hits++;arsenal31.hitUntil=time+.22;if(killed)arsenal31.killUntil=time+.45;
+  gunSound31('body',end);gunSound31(killed?'kill':'hit',end);
+  effectAt(end,'#c7ad87',.10,.12);effectAt31(end,killed?'#ff6b4a':'#ffd27a',killed?.20:.12,killed?.16:.10);
  }else if(hit.kind==='vehicle'){
-  damageVehicle31(hit.vehicle,spec.vehicle);arsenal31.hits++;arsenal31.hitUntil=time+.22;
-  gunSound31('metal',end);effectAt(end,'#ffc96b',.09,.10);
- }else if(hit.kind==='wall'){arsenal31.blocked++;gunSound31('wall',end);effectAt(end,'#cabda4',.07,.18);}
+  const damage=spec.vehicle*Math.max(.45,damageFalloff31(spec,hit.distance)),wrecked=damageVehicle31(hit.vehicle,damage);
+  arsenal31.last.damage=damage;arsenal31.last.killed=!!wrecked;
+  arsenal31.hits++;arsenal31.hitUntil=time+.22;if(wrecked)arsenal31.killUntil=time+.45;
+  gunSound31(wrecked?'crash':'metal',end);gunSound31(wrecked?'kill':'hit',end);
+  effectAt(end,'#ffc96b',.09,.10);effectAt31(end,'#ffd27a',.14,.10);
+ }else if(hit.kind==='wall'){
+  arsenal31.blocked++;gunSound31('wall',end);effectAt(end,'#cabda4',.07,.18);effectAt31(end,'#ffd27a',.10,.08);
+  if(arsenal31.shots%3===0)gunSound31('ricochet',end);
+ }
  alarmShot31(origin,hit.kind==='person');
- for(const t of targets){if(!t.root.isEnabled())continue;const d=t.root.position.add(V(0,.65,0)).subtract(origin),along=B.Vector3.Dot(d,dir);if(along>0&&along<hit.distance+.7&&d.subtract(dir.scale(along)).length()<.65){t.hp--;arsenal31.hitUntil=time+.22;if(t.hp<=0){t.root.setEnabled(false);t.respawn=time+12;}}}
+ for(const t of targets){if(!t.root.isEnabled())continue;const d=t.root.position.add(V(0,.65,0)).subtract(origin),along=B.Vector3.Dot(d,dir);if(along>0&&along<hit.distance+.7&&d.subtract(dir.scale(along)).length()<.65){t.hp--;arsenal31.hitUntil=time+.22;gunSound31('hit',end);if(t.hp<=0){t.root.setEnabled(false);t.respawn=time+12;arsenal31.killUntil=time+.45;gunSound31('kill',end);}}}
 }
 
 // Lo primero que toca la bala entre paredes, personas, motoristas y vehículos.
@@ -123,8 +145,9 @@ function damageVehicle31(v,amount){
  const before=v.condition32??100;
  v.condition32=clamp(before-amount*(v.bike?1.6:1),0,100);gunplay31.vehicleHits++;
  if(v.traffic)v.panic31=gameplayTime+7;
- if(v.condition32<=0)wreckVehicle31(v);
- else if(before>=40&&v.condition32<40)toast('El vehículo está echando humo.');
+ if(v.condition32<=0){const wrecked=!v.wrecked31;wreckVehicle31(v);return wrecked;}
+ if(before>=40&&v.condition32<40)toast('El vehículo está echando humo.');
+ return false;
 }
 function wreckVehicle31(v){
  if(v.wrecked31)return;
@@ -153,11 +176,22 @@ function gunDirection31(){
 }
 function gunHold31(item,hand){
  const ready=gunReady31(),forward=V(-Math.sin(player.root.rotation.y),0,-Math.cos(player.root.rotation.y));
- const dir=ready?gunDirection31():forward.scale(.45).add(V(0,-.9,0)).normalize();
+ const dt=typeof engine!=='undefined'&&engine?.getDeltaTime?Math.min(.05,engine.getDeltaTime()/1000):.016;
+ gunplay31.ready31=(gunplay31.ready31||0)+((ready?1:0)-(gunplay31.ready31||0))*(1-Math.exp(-dt*14));
+ const blend=clamp(gunplay31.ready31,0,1),low=forward.scale(.45).add(V(0,-.9,0)).normalize();
+ const readyDir=ready?gunDirection31():low;
+ const dir=readyDir.scale(blend).add(low.scale(1-blend));if(dir.lengthSquared()<1e-6)dir.copyFrom(low);dir.normalize();
+ const reloading=typeof reloadWeapon!=='undefined'&&!!reloadWeapon&&reloadWeapon===equipped;
+ const reloadDuration=reloading?gunReloadTime31(reloadWeapon):1,reloadPhase=reloading?clamp(1-(reloadUntil-gameplayTime)/reloadDuration,0,1):0,reloadDip=reloading?Math.sin(reloadPhase*Math.PI):0;
+ const moving=Math.min(1,Math.max(0,player.speed||frameMoveSpeed||0));
+ const bob=Math.sin(time*7.4)*.006*moving*(1-blend*.7),breathe=Math.sin(time*1.7)*.0035*(1-blend*.5);
  hand.computeWorldMatrix(true);
- const kick=arsenal31.recoil||0,rotation=B.Quaternion.FromLookDirectionLH(dir.scale(-1),B.Vector3.Up()),at=hand.getAbsolutePosition().add(dir.scale(.07-kick*1.5)).add(V(0,.035+kick*.9,0));
+ const kick=arsenal31.recoil||0,rotation=B.Quaternion.FromLookDirectionLH(dir.scale(-1),B.Vector3.Up());
+ const at=hand.getAbsolutePosition().add(dir.scale(.07-kick*1.5-reloadDip*.05)).add(V(0,.035+kick*.9-reloadDip*.10+bob+breathe,0));
  const local=B.Matrix.Compose(V(1,1,1),rotation,at).multiply(hand.getWorldMatrix().clone().invert()),scale=V(),turn=new B.Quaternion(),position=V();
- local.decompose(scale,turn,position);item.scaling.copyFrom(scale);item.position.copyFrom(position);item.rotationQuaternion=turn;
+ local.decompose(scale,turn,position);
+ if(reloading)turn=B.Quaternion.RotationAxis(V(0,0,1),-.5*reloadDip).multiply(turn);
+ item.scaling.copyFrom(scale);item.position.copyFrom(position);item.rotationQuaternion=turn;
 }
 
 // Humo y fuego: láminas suaves que miran a la cámara y se reutilizan.
@@ -183,8 +217,9 @@ function puff31(position,flame){
 }
 function updateGunplay31(dt){
  updateReload();
- arsenal31.recoil*=Math.exp(-dt*9);
- if(typeof updateFlash31==='function')updateFlash31();
+ arsenal31.recoil*=Math.exp(-dt*(typeof gunAiming31==='function'&&gunAiming31()?12:8));
+ gunplay31.ready31=(gunplay31.ready31||0)+((typeof gunReady31==='function'&&gunReady31()?1:0)-(gunplay31.ready31||0))*(1-Math.exp(-Math.min(.05,dt||.016)*14));
+ if(typeof updateFlash31==='function')updateFlash31(dt);
  if(GUNS31[equipped]?.auto&&(arsenal31.held||keys.KeyF||gunplay31.mouse))firearm31();
  if(equipped in GUNS31&&!driving&&!reloadWeapon&&!(ammo[equipped]>0)&&city.state.reserve[equipped]>0&&gameplayTime-(arsenal31.lastFire??-10)>.35)reloadItem();
  for(const q of gunplay31.puffs){

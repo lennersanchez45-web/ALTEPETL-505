@@ -1,8 +1,12 @@
 // Mira, puntería sobre el hombro, brazos al apuntar y botón derecho del ratón.
 function installWeapons31(){
  const reticle=document.createElement('div');reticle.id='reticle31';reticle.hidden=true;
- reticle.style.cssText='position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-9px 0 0 -9px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px #000;pointer-events:none;z-index:6';
- reticle.innerHTML='<i style="position:absolute;left:6px;top:6px;width:2px;height:2px;background:#fff"></i>';$('hud').append(reticle);
+ reticle.style.cssText='position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-10px 0 0 -10px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 4px #000,inset 0 0 3px #0008;pointer-events:none;z-index:6;transition:border-color .08s linear';
+ reticle.innerHTML='<i style="position:absolute;left:7px;top:7px;width:2px;height:2px;background:#fff;border-radius:50%"></i>';
+ for(const [l,t,w,h] of [['50%',-8,2,5],['50%','calc(100% + 3px)',2,5],[-8,'50%',5,2],['calc(100% + 3px)','50%',5,2]]){
+  const tick=document.createElement('b');tick.style.cssText='position:absolute;background:#fff;box-shadow:0 0 2px #000;opacity:.85;left:'+(typeof l==='number'?l+'px':l)+';top:'+(typeof t==='number'?t+'px':t)+';width:'+w+'px;height:'+h+'px;margin-left:'+(w===5?'-2px':'-1px')+';margin-top:'+(h===5?'-2px':'-1px');reticle.append(tick);
+ }
+ $('hud').append(reticle);
  const look=$('look');
  look.addEventListener('contextmenu',e=>e.preventDefault());
  look.addEventListener('pointerdown',e=>{if(e.button===2)gunplay31.rightMouse=true;});
@@ -27,6 +31,13 @@ function installWeapons31(){
  scene.onBeforeRenderObservable.add(()=>{
   const show=playing&&!driving&&equipped in GUNS31&&(expansion29.combat.aim||gunReady31());
   if(reticle.hidden===show)reticle.hidden=!show;
-  if(show){const color=arsenal31.hitUntil>time?'#ff5b45':'#fff';if(reticle.style.borderColor!==color)reticle.style.borderColor=color;}
+  if(show){
+   const hit=arsenal31.hitUntil>time,kill=arsenal31.killUntil>time,reloading=!!reloadWeapon;
+   const color=kill?'#ff2d1f':hit?'#ff7a5c':'#fff';
+   if(reticle.style.borderColor!==color)reticle.style.borderColor=color;
+   const spread=1+(reloading?.18:0)+((expansion29.combat.aim?0:.08))+(arsenal31.recoil||0)*5+(hit?.12:0);
+   reticle.style.transform='scale('+spread.toFixed(3)+')';
+   reticle.style.opacity=reloading?'.45':'1';
+  }
  });
 }

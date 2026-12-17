@@ -1,10 +1,13 @@
 // Pelea con las acciones que trae Mateo, sin interpolar huesos del rig eliminado.
 function installCombat38(){
+ const basePose=updateEquipmentPose;
  // El bucle de dibujo la llama a pie; true = el combate controla el esqueleto.
  updateEquipmentPose=function(person,dt){
+  // Con armas o herramientas la pose base sigue mandando: brazo de empuñadura,
+  // apoyo del rifle, recarga y retroceso. Antes se perdía al entrar en combate.
+  if(equipped!=='hands')return basePose(person,dt);
   const punching=actionTimer>0;
   actionTimer=Math.max(0,actionTimer-dt);
-  if(equipped!=='hands')return false;
   if(city.state.block){
    originalV4.setClip(person,'Guard',true);
    return true;
