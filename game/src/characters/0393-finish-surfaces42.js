@@ -2,10 +2,10 @@
 // Los caminos conservan grano más fino; los patios, polvo menos uniforme.
 function barrioSoilProfile42(name){
  if(/^Tierra compactada|^Pasaje residencial de tierra/i.test(name))
-  return {scale:2.7,tint:'#c7af8d',zone:'camino'};
+  return {scale:2.5,tint:'#d3ba93',zone:'camino'};
  if(/^Suelo terroso|^Suelo de solar|^Terreno residencial extendido/i.test(name))
-  return {scale:3.1,tint:'#bca78a',zone:'patio'};
- return {scale:3.6,tint:'#cbb99e',zone:'suelo'};
+  return {scale:2.9,tint:'#cbb28c',zone:'patio'};
+ return {scale:3.3,tint:'#d8c39f',zone:'suelo'};
 }
 
 function finishSurfaces42(){
@@ -14,8 +14,8 @@ function finishSurfaces42(){
   // flat/bitmap-only legacy ground materials. Shared textures, no new downloads.
   // A tighter metre-space UV scale retains fine detail near the player.
   if(/^(zacate|Jardín de barrio|Jardín de rotonda)$/i.test(mat.name)){
-   if(stage42.textures.aerial_grass_rock?.diff)surface42(mat,'aerial_grass_rock',2.15,'#bdd49c');
-   else material34(mat,'aerial_grass_rock',2.15,'#bdd49c');
+   if(stage42.textures.aerial_grass_rock?.diff)surface42(mat,'aerial_grass_rock',2.0,'#d3cf9d');
+   else material34(mat,'aerial_grass_rock',2.0,'#d3cf9d');
    mat.roughness=.96;
    mat.metadata={...(mat.metadata||{}),naturalGroundStage1:true};
   }
@@ -24,8 +24,8 @@ function finishSurfaces42(){
    mat.roughness=.97;
    mat.metadata={...(mat.metadata||{}),naturalGroundStage1:true};
   }
-  else if(/^asfalto$|Asfalto|asfalto/i.test(mat.name))surface42(mat,'asphalt_02',3.2,'#b3b5b4');
-  else if(/^acera$|Losa de portal|Loseta de paseo|Losa de portal|Adoquín de corredor|Cerámica de portales|Losa.*concreto/i.test(mat.name))surface42(mat,'concrete_pavement',2.5,'#d7d3c9');
+  else if(/^asfalto$|Asfalto|asfalto/i.test(mat.name))surface42(mat,'asphalt_02',2.6,'#c9cbc8');
+  else if(/^acera$|Losa de portal|Loseta de paseo|Losa de portal|Adoquín de corredor|Cerámica de portales|Losa.*concreto/i.test(mat.name))surface42(mat,'concrete_pavement',2.2,'#e2ddd2');
   else if(mat.metadata?.surface35==='tierra_ia'||/Terreno residencial extendido|Pasaje residencial de tierra|Tierra compactada|Suelo terroso|Suelo de solar/i.test(mat.name)){
    const profile=barrioSoilProfile42(mat.name);
    surface42(mat,'brown_mud_dry',profile.scale,profile.tint);

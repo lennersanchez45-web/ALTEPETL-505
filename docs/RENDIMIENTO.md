@@ -275,3 +275,29 @@ Sin bajar calidad. Cada `plan()` recalculaba el extent (seno/coseno del heading)
 
 Prueba pura: `node tests/performance-block19.cjs` (6.600 planes aleatorios con equivalencia exacta de velocidad, razón, límite, locks, claims y denied contra el camino sin caché; lecturas de heading 0 con caché contra 3.030 sin caché en el fixture). No certifica FPS en Android físico.
 Banco local del fixture (40 vehículos, 80 peatones, 120.000 planes, mismo resultado): 9,98-10,64 s sin caché contra 2,57-2,91 s con caché/índice. Es CPU de escritorio con un fixture mayor que el tráfico real, no FPS de Android.
+
+## Bloque 20 — tendido53 en celdas espaciales, misma geometría
+
+Sin bajar calidad. Cada una de las 12 líneas del tendido eléctrico53 era una malla por material de ~500 m con esfera envolvente de radio medio ~220 m: se dibujaba entera aunque solo se viera un poste, y entraba entera al mapa de sombras si su centro caía cerca. Ahora las mismas piezas se agrupan en celdas de 125 m (una malla por material y celda, radio de residencia 260 m, que garantiza postes activos hasta ~172 m del jugador; más lejos manda la niebla). Las decisiones aleatorias (cajas, caída de cables, acometidas, zapatos) se precalculan en el orden original, así que ninguna pieza se mueve, se quita ni cambia de material.
+
+Prueba pura: `node tests/performance-block20.cjs`. Con el entorno simulado de la prueba (sin bloqueos de sitios) la firma SHA-256 de las 1.380 piezas coincide exactamente con la del código anterior; quedan 16 raíces y 80 mallas residentes con esfera máxima de 90,5 m. En la simulación de cono de frustum de la prueba (semiángulo 35°, rejilla de posiciones y rumbos, vértices estimados por tipo de pieza) las llamadas medias bajan de 16,2 a 13,8 y los vértices medios de 22.095 a 15.686. Es una estimación con piezas sin filtrar por bloqueos reales; no certifica FPS en Android físico. Los emisores de sombra del tendido suben ligeramente en la misma simulación (de 4,2 a 5,4 de media) con vértices de sombra casi iguales.
+
+## Bloque visual — Avenida Nicaragua siempre de día (2026-12-17)
+
+Pedido del creador con foto de referencia: copiar esa calle lo más exacto
+posible, siempre de día, iluminación y texturas por igual, en todo el mapa
+y manteniendo fluidez. Sin luces, mallas, texturas ni pases nuevos: se
+reutilizan los PBR escaneados ya cargados. `light42` fuerza el selector a
+«dia» y sube sol/ambiente/exposición con niebla luminosa y lejana; el cielo
+pasa a azul diurno con nubes claras. Asfalto y concreto dejan de ser
+metálicos (con `metallic=1` el PBR apagaba el difuso y la calle se veía
+oscura y plana) y bajan el AO que aplastaba el grano; escalas UV más finas
+y tintes de tierra/pasto seco amarillento. La teja de barro usa la textura
+compartida de ladrillo con UV métrica también en casas en streaming, y
+2 de cada 3 casas llevan techo de teja roja. Saturación global de 26 a 10
+para un grading natural.
+
+Prueba pura: `node tests/visual-dia-avenida.cjs`, más
+`tests/natural-ground-material.cjs` y `tests/barrio-soil-pbr.cjs`
+actualizadas. No certifica FPS ni el aspecto final en Android físico;
+falta captura en el teléfono para comparar contra la foto de referencia.

@@ -29,16 +29,23 @@ for(const name of ["aerial_grass_rock","brown_mud_dry"]){
  assert.equal(m.metallic,0,name+" debe ser dieléctrico");
  assert.equal(m.useMetallnessFromMetallicTextureBlue,false,"No interpretar canal azul como metal");
  assert(m.roughness>=.95,"Tierra o hierba demasiado brillantes");
- assert(m.environmentIntensity<=.30,"Reflectancia de entorno excesiva");
+ assert(m.environmentIntensity<=.40,"Reflectancia de entorno excesiva");
 }
-for(const name of ["asphalt_02","bark_brown_02"]){
- const m=check(name,3.2);
- assert.equal(m.metallic,1,"No cambiar comportamiento heredado de otros materiales");
+{ // Asfalto dieléctrico: metallic=1 apagaba el difuso y oscurecía la calle.
+ const m=check("asphalt_02",2.6);
+ assert.equal(m.metallic,0,"Asfalto no es metal");
+ assert.equal(m.useMetallnessFromMetallicTextureBlue,false);
+ assert.equal(m.roughness,.94);
+ assert.equal(m.environmentIntensity,.50);
+ assert.equal(m.ambientTextureStrength,.38,"AO sin aplastar el grano");
+}
+{ const m=check("bark_brown_02",3.2);
+ assert.equal(m.metallic,1,"Corteza conserva comportamiento heredado");
  assert.equal(m.useMetallnessFromMetallicTextureBlue,true);
- assert.equal(m.environmentIntensity,.48);
+ assert.equal(m.environmentIntensity,.62);
 }
 assert.equal(stage42.materials,4);
 const empty=new PBRMaterial("sin textura");
 ctx.surface42(empty,"familia-no-disponible",2);
 assert.equal(stage42.materials,4,"Ausencia de mapas debe ser operación inocua");
-console.log("NATURAL_GROUND_MATERIAL_OK "+JSON.stringify({families:4,natural:["aerial_grass_rock","brown_mud_dry"],sharedAssets:true,originalRoadProperties:true,extraTextures:0}));
+console.log("NATURAL_GROUND_MATERIAL_OK "+JSON.stringify({families:4,natural:["aerial_grass_rock","brown_mud_dry"],sharedAssets:true,dielectricAsphalt:true,extraTextures:0}));

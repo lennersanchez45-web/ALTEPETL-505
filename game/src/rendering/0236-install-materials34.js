@@ -1,10 +1,10 @@
 function installMaterials34(){
  for(const m of scene.materials.slice()){
  const name=m.name;
- if(name==='asfalto'){material34(m,'asphalt_03',3.2);m.albedoColor=new B.Color3(.70,.82,1);}
+ if(name==='asfalto'){material34(m,'asphalt_03',3.2);m.albedoColor=new B.Color3(.92,.94,.95);}
  else if(name==='Asfalto reparado33')material34(m,'asphalt_02',3.6);
  else if(name==='acera'||/Paseo del lago|Losa|Loseta de paseo|Paseo del puerto|Pavimento costero|Acceso/.test(name)&&m.albedoTexture)material34(m,'concrete_floor',2.8);
- else if(/^pared\d$|Estuco barrio|Pared residencial|Fachada \d|Local |Estuco pintado/.test(name)){const tint=m.albedoColor.clone();material34(m,'painted_plaster_wall',3.0);m.albedoColor=B.Color3.Lerp(tint,B.Color3.White(),.28);}
+ else if(/^pared\d$|Estuco barrio|Pared residencial|Fachada \d|Local |Estuco pintado/.test(name)){const tint=m.albedoColor.clone();material34(m,'painted_plaster_wall',3.0);m.albedoColor=B.Color3.Lerp(tint,B.Color3.White(),.45);}
  else if(/Estuco envejecido|Bloque de patio/.test(name))material34(m,'estuco_ia',2.4);
  else if(/Tierra compactada|Suelo terroso|Borde de tierra/.test(name))material34(m,'brown_mud_dry',3.2);
  else if(name==='Lámina de techo'||name==='Zinc envejecido31')material34(m,'corrugated_iron',1.65);
