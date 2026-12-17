@@ -3181,8 +3181,8 @@
       "group": "core",
       "symbol": "maps42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 371762,
-      "sha256": "e8d30e6ec11716d9974ea041f0488bd5d168ceced056a7091ab3b96c304c148f"
+      "utf8Bytes": 2667257,
+      "sha256": "f96d2aaede7ae9cd59d011593eaa3a64e0a4749178f5f5f36d3f76b72978ef95"
     },
     {
       "path": "game/src/characters/0392-surface42.js",
@@ -3405,8 +3405,8 @@
       "group": "world",
       "symbol": "installSandino54",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 29146,
-      "sha256": "22adb9c5446058cc49ca19ba267c40c7c4c548e81c63fb82a576ad3a0efef78a"
+      "utf8Bytes": 30258,
+      "sha256": "8c8df95c32e6af88e7a5eb2e2e65414ac110629ce0036b269a8eb0037da4933f"
     },
     {
       "path": "game/src/world/0412j-airport54.js",

@@ -119,7 +119,7 @@ function installSandino54(){
     c.restore();t.hasAlpha=true;t.update(true);
    };
    paint(null);
-   try{const img=new Image();img.onload=()=>{try{paint(img);}catch(e){}};img.src=TIERRA_USUARIO;}catch(e){}
+   try{const img=new Image();img.onload=()=>{try{paint(img);}catch(e){}};aclarar42(TIERRA_USUARIO,2.2).then(u=>{img.src=u;});}catch(e){}
    t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;return t;})();
   const dirtM=pbr('Calle de tierra54','#ffffff',.93);dirtM.albedoTexture=mudTex;dirtM.albedoColor=new B.Color3(1,1,1);dirtM.useAlphaFromAlbedoTexture=true;dirtM.transparencyMode=B.Material.MATERIAL_ALPHATEST;dirtM.alphaCutOff=.5;dirtM.backFaceCulling=false;dirtM.zOffset=-2;dirtM.bumpTexture=nrm('Relieve de tierra54',128,4.5,(u,v)=>-Math.exp(-Math.pow((u-.3)/.09,2))*1.1-Math.exp(-Math.pow((u-.7)/.09,2))*1.1+wFine(u,v)*.3+wMed(u,v)*.25);dirtM.bumpTexture.level=1.4;
   const puddleM=pbr('Charco54','#4f6166',.04,.25);puddleM.alpha=.78;puddleM.transparencyMode=B.Material.MATERIAL_ALPHABLEND;puddleM.backFaceCulling=false;puddleM.zOffset=-3;

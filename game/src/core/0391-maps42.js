@@ -1,9 +1,11 @@
 let asfaltoCache42=null,tierraCache42=null;
+// Aclara una textura (sin cambiar su tono) para compensar lo que oscurece la iluminación del juego.
+function aclarar42(src,k){return new Promise(resolve=>{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){a[i]=Math.min(255,a[i]*k);a[i+1]=Math.min(255,a[i+1]*k);a[i+2]=Math.min(255,a[i+2]*k);}g.putImageData(d,0,0);resolve(c.toDataURL('image/jpeg',.9));}catch(e){resolve(src);}};img.onerror=()=>resolve(src);img.src=src;});}
 async function asfaltoUsuario42(A){
- if(!A)return;try{if(!asfaltoCache42){const aniso=Math.min(16,engine.getCaps().maxAnisotropy||8),d=await loadTexture(ASFALTO_USUARIO,false),n=await loadTexture(ASFALTO_USUARIO_NORMAL,false);d.gammaSpace=true;d.anisotropicFilteringLevel=aniso;n.gammaSpace=false;n.anisotropicFilteringLevel=aniso;asfaltoCache42={d,n};}A.diff=asfaltoCache42.d;A.normal=asfaltoCache42.n;}catch(e){stage42.errors.push('asfalto usuario: '+e);}
+ if(!A)return;try{if(!asfaltoCache42){const aniso=Math.min(16,engine.getCaps().maxAnisotropy||8),d=await loadTexture(await aclarar42(ASFALTO_USUARIO,3.0),false),n=await loadTexture(ASFALTO_USUARIO_NORMAL,false);d.gammaSpace=true;d.anisotropicFilteringLevel=aniso;n.gammaSpace=false;n.anisotropicFilteringLevel=aniso;asfaltoCache42={d,n};}A.diff=asfaltoCache42.d;A.normal=asfaltoCache42.n;}catch(e){stage42.errors.push('asfalto usuario: '+e);}
 }
 async function tierraUsuario42(A){
- if(!A)return;try{if(!tierraCache42){const aniso=Math.min(16,engine.getCaps().maxAnisotropy||8),d=await loadTexture(TIERRA_USUARIO,false);d.gammaSpace=true;d.anisotropicFilteringLevel=aniso;tierraCache42={d};}A.diff=tierraCache42.d;}catch(e){stage42.errors.push('tierra usuario: '+e);}
+ if(!A)return;try{if(!tierraCache42){const aniso=Math.min(16,engine.getCaps().maxAnisotropy||8),d=await loadTexture(await aclarar42(TIERRA_USUARIO,2.2),false);d.gammaSpace=true;d.anisotropicFilteringLevel=aniso;tierraCache42={d};}A.diff=tierraCache42.d;}catch(e){stage42.errors.push('tierra usuario: '+e);}
 }
 async function maps42(){
  const el=$('asset-materials42'),raw=await packed48('materials42');el.remove();
