@@ -6,7 +6,7 @@ function light42(){
  sun.intensity=day?1.92:1.18;
  sun.diffuse=B.Color3.FromHexString(day?'#fff0d2':'#e2b88f');
  if(ambient){ambient.intensity=day?.43:.32;ambient.diffuse=B.Color3.FromHexString(day?'#aebfd0':'#7f8da0');ambient.groundColor=B.Color3.FromHexString(day?'#8c7a5a':'#6a6454');}
- scene.environmentIntensity=day?.58:.43;
+ scene.environmentIntensity=day?.62:.48;
  scene.imageProcessingConfiguration.exposure=day?1.03:1.0;
  scene.imageProcessingConfiguration.contrast=1.12;
  try{const ipc=scene.imageProcessingConfiguration;ipc.vignetteEnabled=true;ipc.vignetteWeight=day?.7:1.0;ipc.vignetteStretch=.35;ipc.vignetteCameraFov=.9;ipc.vignetteColor=new B.Color4(.02,.03,.05,0);
