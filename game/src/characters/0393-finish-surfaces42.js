@@ -44,6 +44,7 @@ function finishSurfaces42(){
    mat.bumpTexture=quality==='low'?null:textures?.normal||textures?.nor_gl||null;
   }
   for(const m of stage42.asphaltMats42||[])if(m.detailMap)m.detailMap.isEnabled=quality!=='low';
+  for(const m of stage42.soilMats42||[])if(m.detailMap)m.detailMap.isEnabled=quality!=='low';
  };
  settings=function(){priorSettings();applyNaturalQualityStage1();};
  applyNaturalQualityStage1();
