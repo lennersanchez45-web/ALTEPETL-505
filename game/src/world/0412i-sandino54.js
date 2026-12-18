@@ -510,7 +510,7 @@ function installVegetation57(){
   spots.push([x-5.6,z-4.6],[x+5.7,z-4.4],[x-5.9,z+3.4],[x+6.0,z+3.8]);}
  // Montes en aceras de las avenidas principales.
  for(const c of [-185,-111,-37,37,111,185])for(let t=-196;t<200;t+=16){
-  spots.push([c+7.6,t+((t*7)%5)],[c-7.6,t+8+((t*3)%5)],[t+((t*5)%5),c+7.6],[t+8+((t*11)%5),c-7.6]);}
+  spots.push([c+10.8,t+((t*7)%5)],[c-10.8,t+8+((t*3)%5)],[t+((t*5)%5),c+10.8],[t+8+((t*11)%5),c-10.6]);}
  const cells=new Map();
  for(const [x,z] of spots){
   if(Math.abs(x)>430||z<-262||z>262)continue;
@@ -546,7 +546,7 @@ function installVegetation57(){
  if(stage38.treeSources?.length){
   let ti=0;
   for(const c of [-148,-74,0,74,148])for(let t=-180;t<190;t+=74){
-   for(const [x,z] of [[c+8.2,t],[t,c-8.2]]){
+   for(const [x,z] of [[c+11.4,t],[t,c-11.4]]){
     if(blocked(x,z,.7,null,true))continue;
     const root=new B.TransformNode('Árbol de acera57 '+ti,scene);
     for(const src of stage38.treeSources[ti%2].getChildMeshes()){
@@ -578,4 +578,174 @@ function installVegetation57(){
   const m=meshData('Junco57',pos,nor,uv,idx,col,reedMat,root);m.isPickable=false;
   registerDetail31(root,x0+45,-296,150);st.groups++;
  }
+}
+
+// Etapa 58: árboles solo en tierra a los lados, animación de subir/bajar de
+// carros (puerta que abre, personaje sentado visible) y motos, piruetas
+// (caballito + stoppie con riesgo de caída), calles del centro adoquinadas
+// como las de Nicaragua y refuerzo de tierra en Barrio Sandino.
+function installStage58(){
+ if(stage42.stage58)return;const st=stage42.stage58={anim:null,treesRemoved:0,adoquin:0,sandino58:0,doorClips:[]};
+ const avenues=[-185,-111,-37,37,111,185];
+ const onRoad58=(x,z,pad=9.5)=>avenues.some(c=>(Math.abs(x-c)<pad&&Math.abs(z)<215)||(Math.abs(z-c)<pad&&Math.abs(x)<215));
+ st.onRoad58=onRoad58;
+ const cleanTrees58=()=>{for(const nd of [...scene.transformNodes]){if(nd.isDisposed()||!/Árbol|Sapling38/.test(nd.name||''))continue;const p=nd.getAbsolutePosition();if(onRoad58(p.x,p.z,10.2)){district31.roots=district31.roots.filter(r=>r!==nd);if(stage38.trees)stage38.trees=stage38.trees.filter(r=>r!==nd);if(city.groups)city.groups=city.groups.filter(r=>r!==nd);nd.dispose();st.treesRemoved++;}}};
+ setTimeout(cleanTrees58,2600);setTimeout(cleanTrees58,6500);
+
+ // ---- Calles del centro: adoquín gris claro intertrabado, bordillo y
+ // línea amarilla, reductores amarillos (foto de calles de Nicaragua). ----
+ try{
+  const tex=new B.DynamicTexture('Adoquín centro58',{width:256,height:256},scene,true),c=tex.getContext();
+  c.fillStyle='#8a867c';c.fillRect(0,0,256,256);
+  const pts=[[4,4],[60,4],[60,18],[50,26],[50,40],[60,48],[60,62],[4,62],[4,48],[14,40],[14,26],[4,18]];
+  let q=5813;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
+  for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+   const v=168+Math.floor(rr()*34);c.fillStyle='rgb('+v+','+(v-4)+','+(v-14)+')';
+   c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(col*64+x,row*64+y):c.moveTo(col*64+x,row*64+y));c.closePath();c.fill();
+   c.strokeStyle='rgba(70,66,58,.85)';c.lineWidth=2;c.stroke();
+   c.fillStyle='rgba(255,255,255,.10)';c.fillRect(col*64+8,row*64+8,48,10);
+  }
+  for(let i=0;i<2600;i++){c.fillStyle=rr()<.5?'rgba(60,56,48,.25)':'rgba(235,232,222,.22)';c.fillRect(rr()*256,rr()*256,1.6,1.6);}
+  tex.update(true);tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=8;
+  const paver=pbr('Adoquín del centro58','#ffffff',.96);paver.albedoTexture=tex;paver.zOffset=-2;
+  const yellow=pbr('Amarillo vial58','#e8b81c',.85),dark=pbr('Reductor oscuro58','#2c2c2c',.9);
+  yellow.zOffset=-3;dark.zOffset=-3;
+  for(const axis of ['x','z'])for(const c0 of [-37,37])for(let t0=-196;t0<196;t0+=56){
+   const root=makeDetailGroup('Adoquín centro58 '+axis+c0+'/'+t0,({box,add})=>{
+    const plane=B.MeshBuilder.CreatePlane('Calle adoquinada58',{width:10.7,height:56},scene);
+    plane.rotation.x=Math.PI/2;if(axis==='x')plane.rotation.z=Math.PI/2;
+    const uv=plane.getVerticesData(B.VertexBuffer.UVKind);
+    for(let i=0;i<uv.length;i+=2){uv[i]*=3.5;uv[i+1]*=18;}
+    plane.setVerticesData(B.VertexBuffer.UVKind,uv);
+    plane.position.set(axis==='x'?t0+28:c0,.052,axis==='x'?c0:t0+28);
+    add(plane,paver);
+    for(const sd of[-1,1]){ // bordillos amarillos
+     if(axis==='x')box('Bordillo amarillo58',t0+28,.09,c0+sd*5.45,56,.14,.34,yellow);
+     else box('Bordillo amarillo58',c0+sd*5.45,.09,t0+28,.34,.14,56,yellow);
+    }
+    for(let t=t0+4;t<t0+54;t+=7){ // línea central amarilla discontinua
+     if(avenues.some(a=>Math.abs(t-a)<8))continue;
+     if(axis==='x')box('Línea amarilla58',t,.065,c0,3.4,.02,.24,yellow);
+     else box('Línea amarilla58',c0,.065,t,.24,.02,3.4,yellow);
+    }
+    // reductor de velocidad amarillo/negro cerca de cada cruce
+    for(const a of avenues){const t=a+13;if(t<t0+3||t>t0+53)continue;
+     for(let k=0;k<8;k++){const o=-4.7+k*1.35,m=k%2?dark:yellow;
+      if(axis==='x')box('Reductor58',t,.10,c0+o,.85,.13,1.3,m);
+      else box('Reductor58',c0+o,.10,t,1.3,.13,.85,m);}}
+   });
+   registerDetail31(root,axis==='x'?t0+28:c0,axis==='x'?c0:t0+28,95);st.adoquin++;
+  }
+ }catch(e){st.adoquinErr=String(e&&e.stack||e);}
+
+ // ---- Barrio Sandino: huellas marcadas y cercas de zinc junto a la tierra ----
+ try{
+  const track=pbr('Huella de llanta58','#4a3420',1);track.alpha=.42;track.zOffset=-3;
+  const zinc=pbr('Cerca de zinc58','#b9beb9',.6,.45),zincR=pbr('Cerca de zinc oxidado58','#a9765a',.75,.3),post=pbr('Poste de cerca58','#5a4230',.95);
+  const root=makeDetailGroup('Sandino tierra y zinc58',({box})=>{
+   for(const [z0,x0,x1] of [[37,-404,-260],[64,-404,-278],[81,-404,-278],[102,-404,-278]])
+    for(const sd of[-1.7,1.7])for(let x=x0;x<x1;x+=7)
+     box('Huella58',x+3.5,groundAt(x+3.5,z0+sd)+.085,z0+sd+Math.sin(x*.08)*.5,7,.015,.58,track).rotation.y=Math.sin(x*.08)*.06;
+   let k=0;
+   for(let x=-400;x<-282;x+=6.2){k++;if(k%5===0)continue; // huecos de entrada
+    const z=48.5+Math.sin(x*.05)*.8,y=groundAt(x,z);
+    box('Cerca de zinc58',x,y+.75,z,6.0,1.5,.06,k%3?zinc:zincR);
+    box('Poste de cerca58',x-3,y+.85,z,.12,1.7,.12,post);
+   }
+  });
+  registerDetail31(root,-340,64,120);st.sandino58=1;
+ }catch(e){st.sandinoErr=String(e&&e.stack||e);}
+
+ // ---- Animación subir/bajar + piruetas ----
+ const origChange58=changeDrive;
+ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+ const doorSetup58=v=>{
+  const names=v.v4?[...v.v4.groups.keys()]:[];
+  const clips=names.filter(n=>/^Mover_/i.test(n)&&/puerta|door/i.test(n));
+  st.doorClips=clips;
+  const nodes=[];
+  if(!clips.length)for(const nd of v.root.getDescendants(false))
+   if(/puerta|door/i.test(nd.name||'')&&nd.getChildMeshes?.().length)nodes.push([nd,nd.rotation.y]);
+  return {clips,nodes};
+ };
+ const setDoor58=(anim,phase)=>{
+  const sideName=anim.side<0?/izq|left|_L\b/i:/der|right|_R\b/i;
+  const clip=anim.door.clips.find(n=>sideName.test(n))||anim.door.clips[0];
+  if(clip&&originalV4.seekClip)originalV4.seekClip(anim.v,clip,phase);
+  for(const [nd,y0] of anim.door.nodes)nd.rotation.y=y0+anim.side*phase*.95;
+  anim.doorPhase=phase;
+ };
+ const startAnim58=(v,entering)=>{
+  const h=v.heading,fx=-Math.sin(h),fz=-Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);
+  const px=player.root.position.x,pz=player.root.position.z;
+  const side=((px-v.root.position.x)*rx+(pz-v.root.position.z)*rz)>=0?1:-1;
+  const bike=!!(v.bike||v.caponera);
+  const doorOff=bike?.85:v.width/2+.8;
+  const doorPt=V(v.root.position.x+rx*side*doorOff+fx*(bike?-.15:-.25),
+                 v.root.position.y, v.root.position.z+rz*side*doorOff+fz*(bike?-.15:-.25));
+  const seatPt=V(v.root.position.x+rx*side*(bike?0:.36)+fx*(bike?-.1:.3),
+                 v.root.position.y+(bike?.85:.5), v.root.position.z+rz*side*(bike?0:.36)+fz*(bike?-.1:.3));
+  v.traffic=false;v.trafficSpeed=0;v.playerHeld=true;
+  st.anim={v,entering,bike,side,t:0,dur:bike?1.15:1.7,door:doorSetup58(v),doorPhase:0,
+           from:player.root.position.clone(),doorPt,seatPt,exitPt:doorPt.clone()};
+  if(!entering){player.root.parent=null;player.root.position.copyFrom(seatPt);player.root.setEnabled(true);resetPose(player);}
+  clearInput();toast(entering?(bike?'Subiendo a la moto…':'Abriendo la puerta…'):'Bajando…');
+ };
+ const finishAnim58=anim=>{
+  const v=anim.v;setDoor58(anim,0);st.anim=null;
+  if(anim.entering){
+   nearest=v;origChange58();
+   if(driving&&!anim.bike){ // sentado visible dentro del carro/camioneta
+    humanRide(player,v);player.root.position.x=anim.side*.36;player.root.setEnabled(true);
+   }
+  }else{
+   origChange58();
+   if(!driving){player.root.position.copyFrom(anim.exitPt);player.root.rotation.y=v.heading;}
+  }
+  controlsUI();
+ };
+ changeDrive=function(force=false){
+  if(st.anim)return;
+  if(force||!ready||!playing)return origChange58(force);
+  if(driving){
+   if(Math.abs(state.speed)>2){toast('Frená antes de bajar del vehículo.');return;}
+   startAnim58(current,false);return;
+  }
+  if(!nearest){toast('Acercate a un vehículo para subir.');return;}
+  startAnim58(nearest,true);
+ };
+ let last58=performance.now(),fall58=0;
+ scene.onBeforeRenderObservable.add(()=>{
+  const now=performance.now(),dt=Math.min(.25,(now-last58)/1000);last58=now;
+  const anim=st.anim;
+  if(anim){
+   anim.t+=dt;const u=Math.min(1,anim.t/anim.dur),v=anim.v;
+   {const h=v.heading,fx=-Math.sin(h),fz=-Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h),doorOff=anim.bike?.85:v.width/2+.8;
+    anim.doorPt.set(v.root.position.x+rx*anim.side*doorOff+fx*(anim.bike?-.15:-.25),v.root.position.y,v.root.position.z+rz*anim.side*doorOff+fz*(anim.bike?-.15:-.25));
+    anim.seatPt.set(v.root.position.x+rx*anim.side*(anim.bike?0:.36)+fx*(anim.bike?-.1:.3),v.root.position.y+(anim.bike?.85:.5),v.root.position.z+rz*anim.side*(anim.bike?0:.36)+fz*(anim.bike?-.1:.3));
+    anim.exitPt.copyFrom(anim.doorPt);}
+   clearInput();player.moveX=player.moveZ=0;if(anim.entering)state.speed=0;
+   const lerp=(a,b,t)=>V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t+Math.sin(t*Math.PI)*(anim.bike?.55:.18),a.z+(b.z-a.z)*t);
+   if(anim.entering){
+    if(u<.35){player.root.position.copyFrom(lerp(anim.from,anim.doorPt,ease(u/.35)));setDoor58(anim,anim.bike?0:ease(u/.35));}
+    else if(u<.82){player.root.position.copyFrom(lerp(anim.doorPt,anim.seatPt,ease((u-.35)/.47)));setDoor58(anim,anim.bike?0:1);}
+    else{player.root.position.copyFrom(anim.seatPt);setDoor58(anim,anim.bike?0:1-ease((u-.82)/.18));}
+   }else{
+    if(u<.3){player.root.position.copyFrom(anim.seatPt);setDoor58(anim,anim.bike?0:ease(u/.3));}
+    else if(u<.8){player.root.position.copyFrom(lerp(anim.seatPt,anim.exitPt,ease((u-.3)/.5)));setDoor58(anim,anim.bike?0:1);}
+    else{player.root.position.copyFrom(anim.exitPt);setDoor58(anim,anim.bike?0:1-ease((u-.8)/.2));}
+   }
+   player.root.rotation.y=v.heading+(anim.side>0?-Math.PI/2:Math.PI/2)*(u<.35&&anim.entering?1:0);
+   if(u>=1)finishAnim58(anim);
+   return;
+  }
+  // Piruetas: stoppie compensa altura; caballito pasado + giro = caída.
+  if(driving&&current?.bike&&!current.bicycle){
+   if((state.wheelie||0)<0)current.root.position.y+=current.wheelbase*.5*Math.sin(-state.wheelie);
+   if(state.wheelie>.38&&Math.abs(state.steer||0)>.32){fall58+=dt;
+    if(fall58>.8){fall58=0;state.wheelie=0;state.speed*=.22;toast('¡Te caíste haciendo caballito!');try{hurtPlayer(6);}catch(e){}}
+   }else fall58=Math.max(0,fall58-dt*2);
+  }
+ });
+ st.hint58='Q o botón Caballito: caballito · Caballito + Frenar: stoppie';
 }
