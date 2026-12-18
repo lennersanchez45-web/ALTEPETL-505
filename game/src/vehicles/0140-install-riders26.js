@@ -16,7 +16,7 @@ function installRiders26(){
   for(const {v,p} of polish26.riders){
    const dx=v.root.position.x-hero.x,dz=v.root.position.z-hero.z,d=dx*dx+dz*dz;
    // Histéresis: evita activar/desactivar las mallas a cada vibración.
-   const animV=stage42.stage58&&stage42.stage58.anim&&stage42.stage58.anim.v;
+   const animV=typeof stage42!=='undefined'&&stage42.stage58&&stage42.stage58.anim&&stage42.stage58.anim.v;
    const active=!!v.traffic&&!(driving&&v===current)&&v!==animV&&!v.playerHeld&&(v.root.isEnabled?.()??true);
    const visible=active&&(p.riderVisible49===undefined?d<130*130:d<(p.riderVisible49?138:122)**2);
    if(visible!==p.riderVisible49){
