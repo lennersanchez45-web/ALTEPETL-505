@@ -38,11 +38,11 @@ const check=(name,scale,zone,tint)=>{
  assert.equal(m.useMetallnessFromMetallicTextureBlue,false);
  assert(m.roughness>=.97,"No plastic sheen");
 };
-check("Tierra compactada31",2.7,"camino","#c7af8d");
-check("Pasaje residencial de tierra35",2.7,"camino","#c7af8d");
-check("Suelo terroso de patios31",3.1,"patio","#bca78a");
-check("Suelo de solar33",3.1,"patio","#bca78a");
-check("Terreno residencial extendido35",3.1,"patio","#bca78a");
+check("Tierra compactada31",2.7,"camino","#d3b57e");
+check("Pasaje residencial de tierra35",2.7,"camino","#d3b57e");
+check("Suelo terroso de patios31",3.1,"patio","#c9ab76");
+check("Suelo de solar33",3.1,"patio","#c9ab76");
+check("Terreno residencial extendido35",3.1,"patio","#c9ab76");
 assert.equal(byName.tierra.metadata.surface42,"brown_mud_dry");
 assert.equal(byName.asfalto.metadata.surface42,"asphalt_02");
 assert.equal(byName["Pared residencial"].metadata.surface42,undefined);

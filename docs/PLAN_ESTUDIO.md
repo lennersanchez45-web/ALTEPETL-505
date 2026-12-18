@@ -1,0 +1,51 @@
+# ALTEPETL-505 · Plan de estudio por etapas
+
+Objetivo: juego pequeño, funcional y divertido. Regla: cada etapa se prueba en navegador,
+se captura, se sube a `main` y solo entonces se pasa a la siguiente. Día permanente,
+fluidez en el ZTE de Lenner sin bajar calidad.
+
+## Lo que ya existe (no duplicar)
+- Mundo: Avenida Nicaragua, puerto, Barrio Sandino, Camino del Puerto, aeropuerto, lago.
+- Movimiento, vehículos (Hilux, Land Cruiser, motos, mototaxi, caponera), lanchas, natación.
+- Tiendas, entregas repetibles (C$90/140/170), economía C$, guardado parcial en localStorage.
+- Combate, armas, territorios, peatones con rutinas, tráfico con semáforos.
+- Policía a pie: búsqueda 0–3★, advertencia, detención, combate, memoria de última posición.
+- Historia escrita «Cuando vuelve la luz»: 6 capítulos, 14 pasos, diálogos y guardado propio.
+- Radio, sonido, mapa/minimapa, HUD, streaming por zonas y bloques de rendimiento 1–20.
+
+## Etapa A — Aviones del aeropuerto ✅ (esta entrega)
+Equipo de rampa, conos, calzos, carro de equipaje, sombra de contacto.
+Aceptación: captura del avión de día, sin errores, sin luces nuevas.
+
+## Etapa B — Texturas de casas según foto ✅ (esta entrega)
+Teja terracota a escala fina, paredes claras desgastadas, asfalto oscuro con grano,
+acera cálida, tierra seca amarillenta. Aceptación: captura de calle comparable a la foto.
+
+## Etapa D — Historia + misiones + policía vehicular ✅ (esta entrega)
+Historia reactivada con HUD, marcador, recompensa por capítulo y guardado;
+patrulla que persigue con búsqueda y detiene con multa.
+Aceptación: iniciar misión, completar objetivo, cobrar; subir búsqueda, persecución y detención.
+
+## Siguientes etapas (en orden)
+1. **Compras que no roben:** rifle/pala quedan poseídos al comprar; ropa visible o fuera de tienda.
+   Aceptación: comprar, equipar, recargar y seguir teniéndolo; segunda compra bloqueada.
+2. **Primeros 10 minutos:** objetivo inicial guiado a la primera entrega; rotación/cooldown
+   de trabajos para no farmear la ruta corta. Aceptación: jugador nuevo cobra sin buscar a ciegas.
+3. **Policía creíble:** uniforme distintivo, indicador de enfriamiento, arresto ≠ hospital,
+   delitos por choque/robo de vehículo. Aceptación: escapar ocultándose baja estrellas claro.
+4. **Guardado completo:** esquema v2 con migración; posición, equipo, vehículo y daño;
+   nueva partida con confirmación. Aceptación: recargar restaura todo lo acordado.
+5. **Mapa útil:** iconos de taller/farmacia/puerto/garaje, tocar para destino, borrar destino,
+   zonas fuera de encuadre indicadas. Aceptación: marcar destino desde el mapa y llegar.
+6. **Progresión económica:** niveles de repartidor, rutas largas mejor pagadas, pintura completa,
+   propiedad/mejora simple de vehículo. Aceptación: objetivo de ahorro alcanzable en una sesión.
+7. **Actividades (una por vez):** pasajeros en caponera, carrera corta, pesca, coleccionables.
+   Aceptación por actividad: inicio, final, recompensa, récord persistente, sin caída de FPS.
+8. **Certificación Android:** ruta fija en el ZTE (a pie, moto, carro, puerto, Sandino),
+   FPS/arranque medidos. Aceptación: 30 FPS estables antes de prometer 60.
+
+## Bugs conocidos a vigilar
+- Rifle/pala se cobran sin entregar; ropa sin cambio visual; policía sin uniforme.
+- Muerte y arresto comparten consecuencia; radio suena en motos y no obedece mute general.
+- Entrega de almuerzo (16 m, C$90) es granja de dinero dominante.
+- Mapa no cubre aeropuerto/playa; ruta de destino es línea recta.

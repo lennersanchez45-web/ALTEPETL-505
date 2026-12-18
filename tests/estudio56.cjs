@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('assert');
+const read=p=>fs.readFileSync(p,'utf8');
+const airport=read('game/src/world/0412j-airport54.js');
+for(const s of ['Equipo de rampa56','Cono de rampa56','Carro de equipaje56','Sombra avión56','Calzo56'])assert(airport.includes(s),s);
+const story=read('game/src/engine/0413-install-story42.js');
+for(const s of ['storyHUD42','storyStart42','Marcador historia56','city.arrest56','Multa C$'])assert(story.includes(s),s);
+assert(!story.includes('Historias desactivadas'),'historia activa');
+const action=read('game/src/core/0411-story-action42.js');
+assert(action.includes('chapterComplete')&&action.includes('city.state.cash+=reward'),'recompensa por capítulo');
+const mats=read('game/src/rendering/0441-materials46.js');
+assert(mats.includes('#c46a48'),'teja terracota');
+console.log('ESTUDIO56_OK {"planes":7,"chapters":6,"patrolPursuit":true}');

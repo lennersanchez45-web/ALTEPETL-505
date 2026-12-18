@@ -250,6 +250,20 @@ function installAirport54(){
  });
  const planes=[jet('A',-505,-168,PI,blue),jet('B',-466,-170,PI,red),jet('C',-428,-168,PI,blue,32),jet('D',-335,-143,-PI/2,red),small('1',-395,-160,PI),small('2',-383,-166,PI),small('3',-640,-160,PI)];
  for(const p of planes)registerDetail31(p,-470,-165,260);
+ // Etapa estudio: equipo de rampa y sombra de contacto (materiales compartidos, fusionado por material).
+ const shadowM=new B.StandardMaterial('Sombra de contacto avión56',scene);shadowM.diffuseColor=new B.Color3(.05,.06,.07);shadowM.alpha=.32;shadowM.disableLighting=true;
+ const ground56=makeDetailGroup('Equipo de rampa56',({box,cylinder,add})=>{
+  const spots56=[[-505,-168,PI,38],[-466,-170,PI,38],[-428,-168,PI,32],[-335,-143,-PI/2,38],[-395,-160,PI,9],[-383,-166,PI,9],[-640,-160,PI,9]];
+  for(const [px,pz,th,len] of spots56){const c=cosr(th),sn=sinr(th),W=(lx,lz)=>[px+lx*c+lz*sn,pz-lx*sn+lz*c];
+   const sh=B.MeshBuilder.CreateGround('Sombra avión56',{width:len*.95,height:len>20?30:12},scene);sh.position.set(px,.045,pz);sh.rotation.y=th+PI/2;add(sh,shadowM);
+   for(const [lx,lz] of [[-3,len/2+3],[3,len/2+3],[-len*.42,-2],[len*.42,-2]]){const q=W(lx,lz);const cone=add(B.MeshBuilder.CreateCylinder('Cono de rampa56',{height:.75,diameterTop:.08,diameterBottom:.5,tessellation:12},scene),orange);cone.position.set(q[0],.38,q[1]);const band=cylinder('Banda de cono56',q[0],.45,q[1],.19,.14,line);}
+   if(len>20){const q=W(6.5,-6);const cart=box('Carro de equipaje56',q[0],.85,q[1],3.4,1.1,1.7,steel);cart.rotation.y=th;const top=box('Equipaje56',q[0],1.65,q[1],2.8,.55,1.35,blue);top.rotation.y=th;
+    for(const dx of [-1.2,1.2])for(const dz of [-.65,.65]){const wq=W(6.5+dx,-6+dz);const wh=cylinder('Rueda de carro56',wq[0],.32,wq[1],.32,.18,wheel);wh.rotation.z=PI/2;}
+    const tq=W(0,len/2+6);const tow=box('Barra de remolque56',tq[0],.28,tq[1],.18,.12,5.5,yel);tow.rotation.y=th;
+    for(const dx of [-.55,.55]){const cq=W(dx,len/2-3.6);const ch=box('Calzo56',cq[0],.22,cq[1],.5,.42,.7,yel);ch.rotation.y=th;}}}
+ });
+ registerDetail31(ground56,-470,-165,270);
+ stage42.airport54.ground56=true;
  // ---------- Rótulo de neón, banderas y monumento ----------
  const neon=(x,y,z,w,h)=>{const T=new B.DynamicTexture('Neón aeropuerto54',{width:1024,height:Math.round(1024*h/w)},scene,true),ctx=T.getContext(),hh=Math.round(1024*h/w);ctx.clearRect(0,0,1024,hh);ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#27b5ff';ctx.shadowBlur=26;ctx.fillStyle='#8be1ff';
   const L=[['Aeropuerto Internacional',.17,'bold '+Math.round(hh*.17)+'px Georgia'],['Augusto C. Sandino',.5,'bold '+Math.round(hh*.30)+'px Georgia'],['Nicaragua Libre',.83,'bold '+Math.round(hh*.26)+'px Georgia']];
