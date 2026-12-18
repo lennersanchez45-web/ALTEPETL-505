@@ -3425,6 +3425,14 @@
       "sha256": "440753da01d202fabbfaac17735e8c276b49e0d4530b81721f6927a052af57c5"
     },
     {
+      "path": "game/src/world/0412l-afinado65.js",
+      "group": "world",
+      "symbol": "installAfinado65",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 7342,
+      "sha256": "14284cf5e57b7a37795706ee38d6f5bfd0ad5179fa8a666ed9040bbdb256408c"
+    },
+    {
       "path": "game/src/engine/0413-install-story42.js",
       "group": "engine",
       "symbol": "installStory42",

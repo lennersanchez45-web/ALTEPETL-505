@@ -15,8 +15,9 @@ var Driving={
  const reverseAssist=v.bike&&t<0&&s.speed<=0;
  const opposing=t*s.speed<-.02;let drive=opposing?-Math.sign(s.speed)*mass*7*Math.abs(t):Math.sign(t)*Math.min(wheelForce,powerForce,traction)*Math.abs(t);
  if(reverseAssist)drive=-mass*1.5*Math.abs(t);
+ if(i.stunt&&v.bike&&opposing&&s.speed>2)drive*=.32; // etapa 65: stoppie rueda, no se clava
  const drag=.5*1.225*(v.bike?.46:v.bus?4: .80)*s.speed*speed,rolling=mass*9.81*(v.bicycle?.006:.015)*Math.sign(s.speed);
- const engineBrake=v.bicycle?0:(1-Math.abs(t))*Math.sign(s.speed)*mass*(v.bike?.30:.22);let acceleration=(drive-drag-rolling-engineBrake)/mass;if(brake)acceleration-=Math.sign(s.speed)*(p.brake||8.5)*brake;
+ const engineBrake=v.bicycle?0:(1-Math.abs(t))*Math.sign(s.speed)*mass*(v.bike?.30:.22);let acceleration=(drive-drag-rolling-engineBrake)/mass;if(brake)acceleration-=Math.sign(s.speed)*(p.brake||8.5)*brake*(i.stunt&&v.bike&&s.speed>2?.45:1);
  if(s.shiftTimer41>.27&&t*s.speed>=0)acceleration-=drive/mass*.35;
  const rawSteer=c(i.steer||0,-1,1),steerInput=v.bicycle?rawSteer:Math.abs(rawSteer)<.035?0:Math.sign(rawSteer)*Math.pow(Math.abs(rawSteer),v.bike?1.22:1.3);
  const angle=.58/(1+Math.abs(s.speed)*(v.bike?.13:.10)),rate=v.bike?c(10-mass*.010,5.8,8.5):c(11/(1+mass/3500),4.2,9);
@@ -33,9 +34,15 @@ var Driving={
  acceleration=c(acceleration,-longitudinalCapacity,longitudinalCapacity);
  const before=s.speed;s.speed=c(s.speed+acceleration*dt,-(v.bike?1.2:v.bus?3:4.5),v.maxSpeed||p.maxSpeed||30);
  if((brake||!t||opposing)&&before*s.speed<0)s.speed=0;if(Math.abs(s.speed)<.04&&!t&&Math.abs(before)/dt<=longitudinalCapacity)s.speed=0;
- const stunt=!!i.stunt&&v.bike&&!v.bicycle&&s.speed>5&&s.speed<18&&t>.3&&!brake&&Math.abs(i.steer||0)<.55;
- const stoppie58=!!i.stunt&&v.bike&&!v.bicycle&&brake&&s.speed>6&&Math.abs(i.steer||0)<.4;
- const wheelie=stoppie58?-.24:stunt?c(.24+hp/mass*1.1,.26,.43):0;s.wheelie=(s.wheelie||0)+(wheelie-(s.wheelie||0))*(1-Math.exp(-dt*(stunt?3.8:6)));
+ // Etapa 65: trucos alcanzables con un dedo en el teléfono. Caballito desde
+ // ~13 km/h manteniendo el botón (la píldora acelera sola); stoppie con
+ // Frenar (reversa) o F. mano, que es lo que el jugador toca de verdad.
+ const stunt=!!i.stunt&&v.bike&&!v.bicycle&&s.speed>3.5&&s.speed<23&&t>.12&&!brake&&Math.abs(i.steer||0)<.85;
+ const stoppieTrig=!!i.stunt&&v.bike&&!v.bicycle&&(brake||t<-.25)&&s.speed>4.5&&Math.abs(i.steer||0)<.7;
+ if(stoppieTrig)s.stoppieHold65=1.4;else s.stoppieHold65=Math.max(0,(s.stoppieHold65||0)-dt);
+ const stoppie58=stoppieTrig||(!!i.stunt&&(s.stoppieHold65||0)>0&&s.speed>2.2);
+ const wheelie=stoppie58?-.30:stunt?c(.30+hp/mass*1.1,.32,.47):0;s.wheelie=(s.wheelie||0)+(wheelie-(s.wheelie||0))*(1-Math.exp(-dt*((stunt||stoppie58)?5.2:6)));
+ s.stunt65=stunt?1:stoppie58?-1:0;
  const yaw=-s.speed/(v.wheelbase||2.65)*Math.tan(s.steer)*(1-(s.wheelie||0)*.45),longitudinal=Math.min(grip,Math.abs((s.speed-before)/dt)),available=Math.sqrt(Math.max(0,grip*grip-longitudinal*longitudinal)),lateralLimit=Math.min(available,v.bike?9.81*Math.tan(.57):grip),limit=lateralLimit/Math.max(Math.abs(s.speed),.5);const desiredYaw=c(yaw,-limit,limit);const yawResponse=v.bike?6:c(14/(1+mass/2600+(v.wheelbase||2.65)*.12),3.5,9);s.yawRate=(s.yawRate||0)+(desiredYaw-(s.yawRate||0))*(1-Math.exp(-dt*yawResponse));s.yawRate=c(s.yawRate,-limit,limit);s.heading+=s.yawRate*dt;
  const lateral=-s.speed*s.yawRate,lean=v.bike?c(Math.atan(lateral/9.81),-.57,.57):c(lateral/9.81*.17,-.09,.09);const leanTarget=v.bike?c(lean,-.49,.49)*c(Math.abs(s.speed)/2.5,0,1):lean;s.lean+=(leanTarget-s.lean)*(1-Math.exp(-dt*(v.bike?rate:9)));
  s.acceleration=(s.speed-before)/dt;

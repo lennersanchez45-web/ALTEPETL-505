@@ -514,6 +514,8 @@ function installVegetation57(){
  const cells=new Map();
  for(const [x,z] of spots){
   if(Math.abs(x)>430||z<-262||z>262)continue;
+  // Etapa 65: ningún monte en calzada ni en el cruce de la otra avenida.
+  if(Math.abs(x)<222&&Math.abs(z)<222&&[-185,-111,-37,37,111,185].some(c=>Math.abs(x-c)<7.4||Math.abs(z-c)<7.4))continue;
   if(blocked(x,z,.55,null,true))continue;
   const key=Math.floor(x/64)+','+Math.floor(z/64);
   if(!cells.has(key))cells.set(key,[]);
@@ -596,30 +598,39 @@ function installStage58(){
  // etapa 59: a Lenner el adoquín nuevo le pareció feo; vuelve la textura
  // de cemento de su captura, viva, con desgaste y baches leves). ----
  try{
-  const tex=new B.DynamicTexture('Cemento centro59',{width:256,height:256},scene,true),c=tex.getContext();
-  c.fillStyle='#a9aeb4';c.fillRect(0,0,256,256);
-  let q=5917;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
-  // manchas marmoleadas suaves del cemento
-  for(let i=0;i<90;i++){const x=rr()*256,y=rr()*256,r=18+rr()*55,v=rr();
+  // Etapa 65: lienzo 512 con variación de escala grande (manchas, parches,
+  // juntas de losa, desgaste de rodadura y grietas) y repetición menor
+  // (tile ~5,4x5,6 m) para que no se lea el patrón repetido.
+  const tex=new B.DynamicTexture('Cemento centro59',{width:512,height:512},scene,true),c=tex.getContext();
+  c.fillStyle='#a9aeb4';c.fillRect(0,0,512,512);
+  let q=6517;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
+  for(let i=0;i<70;i++){const x=rr()*512,y=rr()*512,r=40+rr()*130,v=rr();
    const g=c.createRadialGradient(x,y,0,x,y,r);
-   g.addColorStop(0,v<.5?'rgba(122,128,136,.20)':'rgba(205,210,215,.20)');
+   g.addColorStop(0,v<.5?'rgba(116,122,130,.22)':'rgba(208,213,218,.22)');
    g.addColorStop(1,'rgba(169,174,180,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
-  // parches de reparación y desgaste
-  for(let i=0;i<14;i++){c.fillStyle=rr()<.5?'rgba(132,138,146,.28)':'rgba(188,193,199,.30)';
-   c.beginPath();c.ellipse(rr()*256,rr()*256,10+rr()*30,6+rr()*16,rr()*3,0,7);c.fill();}
-  // grano fino de cemento
-  for(let i=0;i<9000;i++){c.fillStyle=rr()<.5?'rgba(88,94,102,.28)':'rgba(228,232,236,.26)';
-   c.fillRect(rr()*256,rr()*256,1.3,1.3);}
-  // piedritas y baches leves oscuros
-  for(let i=0;i<260;i++){c.fillStyle='rgba(96,100,106,.5)';c.beginPath();
-   c.arc(rr()*256,rr()*256,.8+rr()*1.8,0,7);c.fill();}
-  for(let i=0;i<10;i++){const x=rr()*256,y=rr()*256;
-   c.fillStyle='rgba(104,109,116,.45)';c.beginPath();c.ellipse(x,y,5+rr()*9,3+rr()*5,rr()*3,0,7);c.fill();
-   c.fillStyle='rgba(210,214,218,.35)';c.beginPath();c.ellipse(x-2,y-2,3+rr()*5,2+rr()*3,rr()*3,0,7);c.fill();}
-  // grietas finas
-  c.strokeStyle='rgba(92,97,104,.55)';c.lineWidth=1;
-  for(let i=0;i<16;i++){let x=rr()*256,y=rr()*256;c.beginPath();c.moveTo(x,y);
-   for(let k=0;k<6;k++){x+=(rr()-.5)*36;y+=(rr()-.5)*36;c.lineTo(x,y);}c.stroke();}
+  // desgaste de rodadura: dos bandas suaves a lo largo del tile
+  for(const bx of[128,384]){const g=c.createLinearGradient(bx-70,0,bx+70,0);
+   g.addColorStop(0,'rgba(96,102,110,0)');g.addColorStop(.5,'rgba(96,102,110,.16)');
+   g.addColorStop(1,'rgba(96,102,110,0)');c.fillStyle=g;c.fillRect(bx-70,0,140,512);}
+  // parches de reparación rectangulares con borde
+  for(let i=0;i<9;i++){const x=rr()*430,y=rr()*430,w=40+rr()*90,h=30+rr()*70;
+   c.fillStyle=rr()<.5?'rgba(128,134,142,.34)':'rgba(190,195,201,.34)';c.fillRect(x,y,w,h);
+   c.strokeStyle='rgba(84,90,98,.45)';c.lineWidth=2;c.strokeRect(x,y,w,h);}
+  for(let i=0;i<22;i++){c.fillStyle=rr()<.5?'rgba(132,138,146,.26)':'rgba(188,193,199,.28)';
+   c.beginPath();c.ellipse(rr()*512,rr()*512,16+rr()*55,10+rr()*30,rr()*3,0,7);c.fill();}
+  // juntas de losa (una transversal y bordes) con desgaste
+  c.fillStyle='rgba(78,84,92,.55)';c.fillRect(0,254,512,4);c.fillRect(0,0,512,3);
+  c.fillStyle='rgba(220,224,228,.35)';c.fillRect(0,258,512,2);
+  for(let i=0;i<26000;i++){c.fillStyle=rr()<.5?'rgba(88,94,102,.28)':'rgba(228,232,236,.26)';
+   c.fillRect(rr()*512,rr()*512,1.4,1.4);}
+  for(let i=0;i<700;i++){c.fillStyle='rgba(96,100,106,.5)';c.beginPath();
+   c.arc(rr()*512,rr()*512,.8+rr()*2.2,0,7);c.fill();}
+  for(let i=0;i<14;i++){const x=rr()*512,y=rr()*512;
+   c.fillStyle='rgba(100,105,112,.45)';c.beginPath();c.ellipse(x,y,7+rr()*14,4+rr()*8,rr()*3,0,7);c.fill();
+   c.fillStyle='rgba(212,216,220,.32)';c.beginPath();c.ellipse(x-3,y-3,4+rr()*8,3+rr()*5,rr()*3,0,7);c.fill();}
+  c.strokeStyle='rgba(88,93,100,.6)';c.lineWidth=1.4;
+  for(let i=0;i<22;i++){let x=rr()*512,y=rr()*512;c.beginPath();c.moveTo(x,y);
+   for(let k=0;k<7;k++){x+=(rr()-.5)*60;y+=(rr()-.5)*60;c.lineTo(x,y);}c.stroke();}
   tex.update(true);tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=8;
   const paver=pbr('Cemento del centro59','#ffffff',.96);paver.albedoTexture=tex;paver.zOffset=-2;
   const yellow=pbr('Amarillo vial58','#e8b81c',.85),dark=pbr('Reductor oscuro58','#2c2c2c',.9);
@@ -629,7 +640,7 @@ function installStage58(){
     const plane=B.MeshBuilder.CreatePlane('Calle de cemento59',{width:10.7,height:56},scene);
     plane.rotation.x=Math.PI/2;if(axis==='x')plane.rotation.z=Math.PI/2;
     const uv=plane.getVerticesData(B.VertexBuffer.UVKind);
-    for(let i=0;i<uv.length;i+=2){uv[i]*=3.5;uv[i+1]*=18;}
+    for(let i=0;i<uv.length;i+=2){uv[i]*=2;uv[i+1]*=10;} // etapa 65: tile grande, sin patrón visible
     plane.setVerticesData(B.VertexBuffer.UVKind,uv);
     plane.position.set(axis==='x'?t0+28:c0,.052,axis==='x'?c0:t0+28);
     add(plane,paver);

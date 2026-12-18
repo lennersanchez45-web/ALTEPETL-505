@@ -27,14 +27,21 @@ function installIdentidad60(){
    'padding:14px 16px;border-radius:999px;border:2px solid #f0c987;background:#10202ce6;'+
    'color:#fff3d8;font:700 15px system-ui,Arial,sans-serif;box-shadow:0 3px 10px #0007';
   $('hud').append(bar);
+  // Etapa 65: las píldoras escriben en buttons.trick65, que sync() de
+  // controls32 respeta. Antes escribían buttons.stunt directo y sync() lo
+  // anulaba en el siguiente frame: por eso los trucos nunca funcionaban.
+  buttons.trick65=buttons.trick65||{};
   const hold=(el,on,off)=>{let id=null;
    el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;
-    el.setPointerCapture(id);el.style.background='#7a5a2ae6';on();});
-   const end=e=>{if(e.pointerId!==id)return;id=null;el.style.background='#10202ce6';off();};
-   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);};
-  hold(bar.children[0],()=>{buttons.stunt=1;buttons.accelerate=1;},()=>{buttons.stunt=0;buttons.accelerate=0;}); // caballito acelera solo: un dedo basta
-  hold(bar.children[1],()=>{buttons.stunt=1;buttons.brake=1;},
-   ()=>{buttons.stunt=0;buttons.brake=0;});
+    try{el.setPointerCapture(id);}catch(_){}el.style.background='#7a5a2ae6';on();});
+   const end=e=>{if(id===null||(e.pointerId!==undefined&&e.pointerId!==id))return;id=null;el.style.background='#10202ce6';off();};
+   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+   el.addEventListener('lostpointercapture',end);
+   el.addEventListener('contextmenu',e=>e.preventDefault());};
+  hold(bar.children[0],()=>{buttons.trick65.stunt=1;buttons.trick65.gas=1;buttons.trick65.brake=0;},
+   ()=>{buttons.trick65.stunt=0;buttons.trick65.gas=0;}); // caballito acelera solo: un dedo basta
+  hold(bar.children[1],()=>{buttons.trick65.stunt=1;buttons.trick65.brake=1;buttons.trick65.gas=0;},
+   ()=>{buttons.trick65.stunt=0;buttons.trick65.brake=0;});
   st.trucosBar=bar;
   // Visibilidad propia: no depende de que el resto de la etapa termine.
   scene.onBeforeRenderObservable.add(()=>{
@@ -152,7 +159,7 @@ function installIdentidad60(){
    post(box,x,z,2.4);st.direccion++;
   }
   // puesto de fritanga callejero junto a la plaza de Sandino
-  const fx0=-344,fz0=58,fy=groundAt(fx0,fz0);
+  const fx0=-344,fz0=54.5,fy=groundAt(fx0,fz0); // etapa 65: mesas fuera de la calle de tierra (z=64)
   box('Mostrador fritanga60',fx0,fy+.55,fz0,3.2,1.1,.8,wood);
   box('Comal60',fx0-1,fy+1.18,fz0,.9,.12,.7,grill);
   cylinder('Olla60',fx0+.8,fy+1.25,fz0,.32,.35,grill);
@@ -201,7 +208,7 @@ function installIdentidad60(){
    let nx=-dx*.9,ny=-dy*.9,nz=1;const l=Math.hypot(nx,ny,nz),i=(y*128+x)*4;
    img.data[i]=(nx/l*.5+.5)*255;img.data[i+1]=(ny/l*.5+.5)*255;img.data[i+2]=(nz/l*.5+.5)*255;img.data[i+3]=255;}
   nc.putImageData(img,0,0);ntex.update(false);
-  ntex.wrapU=ntex.wrapV=B.Texture.WRAP_ADDRESSMODE;ntex.uScale=3.5;ntex.vScale=18;
+  ntex.wrapU=ntex.wrapV=B.Texture.WRAP_ADDRESSMODE;ntex.uScale=2;ntex.vScale=10; // etapa 65: mismo tile grande que el color
   const cement=scene.getMaterialByName('Cemento del centro59');
   if(cement){cement.bumpTexture=ntex;cement.bumpTexture.level=.5;st.cementoRelieve=true;}
  }catch(e){st.relieveErr=String(e&&e.stack||e);}

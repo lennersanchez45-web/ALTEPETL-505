@@ -24,7 +24,7 @@ function gardens46(){
  }
  const palmSource=stage42.sources.find(r=>r.name==='Fuente palma42');if(palmSource)prototypes.push(palmSource);
  art46.plantTypes=['árbol de sombra','árbol de patio','maceta tropical','guineo de portal','palmera de avenida'];
- const positions=[];for(const road of [-185,-111,-37,37,111,185])for(let z=-160;z<=232;z+=28)for(const side of [-1,1]){const x=road+side*10.8;if(inWorld(x,z)&&!blocked(x,z,.45,null,true))positions.push({x,z,zone:'avenida',type:Math.abs(Math.round(z/44+road))%2});}
+ const positions=[];for(const road of [-185,-111,-37,37,111,185])for(let z=-160;z<=232;z+=28)for(const side of [-1,1]){const x=road+side*10.8;if([-185,-111,-37,37,111,185].some(c=>Math.abs(z-c)<8))continue;if(inWorld(x,z)&&!blocked(x,z,.45,null,true))positions.push({x,z,zone:'avenida',type:Math.abs(Math.round(z/44+road))%2});}
  for(const [i,b] of data.buildings.entries())if(i%2===0&&b.type==='casa'){const x=b.x+b.w*.5+.72,z=b.y-b.d*.22;if(inWorld(x,z)&&!blocked(x,z,.18,null,true))positions.push({x,z,zone:'patio',type:i%4===0?3:2});}
  // Etapa 53: árboles detallados (mismos modelos) en lotes de la ciudad y en Sandino.
  {const hs=(x,z)=>Math.abs(Math.imul(Math.round(x*3)^Math.imul(Math.round(z*7),374761393),668265263)>>>0)%97,rd=[-185,-111,-37,37,111,185],dist=(x,z)=>Math.min(...rd.map(r=>Math.min(Math.abs(x-r),Math.abs(z-r))));
