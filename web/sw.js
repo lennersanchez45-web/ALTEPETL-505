@@ -1,5 +1,8 @@
 /* Nagua City: cache only the lightweight installable shell, never the ~184 MB game. */
 const SHELL_CACHE = "nagua-city-shell-__BUILD_ID__";
+// Etapa 64: assets con hash en el nombre = inmutables. Caché estable entre
+// sesiones y builds: no se purga al actualizar, solo cambia el archivo nuevo.
+const ASSET_CACHE = "nagua-assets-v1";
 const SHELL = [
   "./", "./index.html", "./style.css?v=__BUILD_ID__", "./app.js?v=__BUILD_ID__",
   "./manifest.webmanifest", "./offline.html",
@@ -24,9 +27,33 @@ self.addEventListener("fetch", event => {
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   if (url.pathname === scope.pathname + "version.json") { event.respondWith(fetch(request, {cache: "no-store"})); return; }
-  // Juego enorme: siempre desde la red. No llenar la cuota ni duplicarlo en Cache Storage.
+  // Etapa 64: el juego lleva sello ?v=<build> en la URL, así que cache-first
+  // por URL exacta es seguro: misma build = copia local inmediata, build
+  // nueva = URL nueva = descarga fresca. Antes era no-store y el teléfono
+  // redescargaba ~10 MB en cada apertura.
   if (url.pathname === scope.pathname + "Managua.html") {
-    if (request.mode === "navigate") event.respondWith(fetch(request, {cache: "no-store"}).catch(() => caches.match("./offline.html")));
+    event.respondWith((async () => {
+      const cache = await caches.open(ASSET_CACHE);
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      try {
+        const response = await fetch(request);
+        if (response.ok) event.waitUntil(cache.put(request, response.clone()));
+        return response;
+      } catch { return caches.match("./offline.html"); }
+    })());
+    return;
+  }
+  // Assets de streaming con hash: cache-first para siempre (inmutables).
+  if (url.pathname.startsWith(scope.pathname + "assets/stream/")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(ASSET_CACHE);
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      const response = await fetch(request);
+      if (response.ok) event.waitUntil(cache.put(request, response.clone()));
+      return response;
+    })());
     return;
   }
   if (request.mode === "navigate") {

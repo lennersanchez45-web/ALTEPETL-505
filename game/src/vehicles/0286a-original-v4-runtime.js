@@ -64,10 +64,12 @@ const originalV4=(()=>{
    if(url.origin!==location.origin)throw Error("Origen V4 no permitido: "+id);
    // Etapa 63: en 4G una descarga puede cortarse; reintentar antes de rendirse.
    let gzip=null,lastError=null;
-   for(let attempt=0;attempt<4&&!gzip;attempt++){
+   // Etapa 64: secundarios no deben colgar el arranque minutos reintentando.
+   const critical=id===CAST[0],maxAttempts=critical?4:2,timeoutMs=critical?45000:25000;
+   for(let attempt=0;attempt<maxAttempts&&!gzip;attempt++){
     try{
      const ctl=typeof AbortController!=="undefined"?new AbortController():null;
-     const timer=ctl?setTimeout(()=>ctl.abort(),45000):null;
+     const timer=ctl?setTimeout(()=>ctl.abort(),timeoutMs):null;
      const response=await fetch(url.href+(attempt?"?r="+attempt:""),
       {cache:attempt?"reload":"force-cache",signal:ctl?.signal});
      if(timer)clearTimeout(timer);
@@ -95,15 +97,23 @@ const originalV4=(()=>{
   if(done)return true;
   const skipped=[];
   try{
-   for(const v of items){
-    let data;
-    try{data=await bytesFor(v.id);}
-    catch(error){
+   // Etapa 64: descargar en paralelo (límite 4) en vez de uno por uno;
+   // el parseo Babylon sigue secuencial para no saturar CPU/memoria.
+   const downloads=new Array(items.length);let nextDownload=0;
+   await Promise.all(Array.from({length:Math.min(4,items.length)},async()=>{
+    while(nextDownload<items.length){const i=nextDownload++;
+     downloads[i]=await bytesFor(items[i].id).then(data=>({data}),error=>({error}));}
+   }));
+   for(let itemIndex=0;itemIndex<items.length;itemIndex++){
+    const v=items[itemIndex];let data;
+    if(downloads[itemIndex].error){
+     const error=downloads[itemIndex].error;
      // Un personaje/vehículo secundario no debe bloquear todo el juego.
      if(kind==="people"&&v.id===CAST[0])throw error;
      console.warn("Modelo omitido, el juego sigue sin él:",v.id,error);
      skipped.push(v.id);continue;
     }
+    data=downloads[itemIndex].data;
     const container=await B.SceneLoader.LoadAssetContainerAsync("",data,scene,null,".glb");
     const names=new Set(container.animationGroups.map(g=>g.name));
     const required=kind==="people"?["Idle","Walk","Run","Punch_L","Punch_R"]:["Direccion_Izquierda","Direccion_Derecha",...v.wheels.map(w=>"Rodar_"+w)];

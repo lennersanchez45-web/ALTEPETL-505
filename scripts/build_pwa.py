@@ -95,7 +95,7 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
     for name in ["index.html", "style.css", "app.js", "sw.js"]:
         digest.update((WEB / name).read_bytes())
     build_id = digest.hexdigest()[:12]
-    version = "v63"
+    version = "v64"
     for name in ["index.html", "style.css", "app.js", "sw.js",
                  "manifest.webmanifest", "offline.html"]:
         shutil.copyfile(WEB / name, output / name)
@@ -114,9 +114,9 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
         'd.textContent="⟳ Actualizar a "+v.version;d.style.pointerEvents="auto";d.style.cursor="pointer";'
         'd.onclick=function(){purge(v.build)}}}).catch(function(){});'
         'var d0=document.getElementById("nagua-version");'
-        'function purge(build){var done=function(){location.replace("./Managua.html?v="+build+"&t="+Date.now())};'
+        'function purge(build){var done=function(){location.replace("./Managua.html?v="+build)};'
         'var jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}'
-        'try{if(window.caches)jobs.push(caches.keys().then(function(ns){return Promise.all(ns.filter(function(n){return n.indexOf("nagua-city-")===0}).map(function(n){return caches.delete(n)}))}))}catch(e){}'
+        'try{if(window.caches)jobs.push(caches.keys().then(function(ns){return Promise.all(ns.filter(function(n){return n.indexOf("nagua-city-shell-")===0}).map(function(n){return caches.delete(n)}))}))}catch(e){}'
         'Promise.all(jobs).then(done,done)}'
         'if(d0)d0.onclick=function(){purge(b)};})();</script>'
     )

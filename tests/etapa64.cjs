@@ -1,0 +1,13 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert");
+const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const sw=read("web/sw.js"),app=read("web/app.js"),v4=read("game/src/vehicles/0286a-original-v4-runtime.js");
+assert(sw.includes('ASSET_CACHE = "nagua-assets-v1"'),"caché estable de assets");
+assert(sw.includes('assets/stream/'),"assets cache-first");
+assert(!sw.includes('cache: "no-store"}).catch(() => caches.match("./offline.html"))'),"juego ya no es no-store");
+assert(!app.includes('name.startsWith("nagua-city-")'),"purga no borra assets");
+assert(v4.includes("nextDownload"),"descargas V4 en paralelo");
+assert(v4.includes("maxAttempts=critical?4:2"),"reintentos secundarios cortos");
+assert(read("game/src/interface/0020-status.js").includes("statusMax64"),"progreso sin reiniciarse");
+assert(read("scripts/build_pwa.py").includes('version = "v64"'),"versión v64");
+console.log("ETAPA64_OK");

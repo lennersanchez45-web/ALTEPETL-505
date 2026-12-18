@@ -1,1 +1,1 @@
-function status(text,pct){if(boot45?.inspect().failed)return;boot45?.progress(text,pct);$('status').textContent=text;$('loadbar').firstElementChild.style.width=pct+'%';}
+let statusMax64=0;function status(text,pct){if(boot45?.inspect().failed)return;pct=Math.max(statusMax64,Math.min(100,pct));statusMax64=pct;boot45?.progress(text,pct);$('status').textContent=text;$('loadbar').firstElementChild.style.width=pct+'%';}

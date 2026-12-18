@@ -128,7 +128,7 @@
       }
       if ("caches" in window) {
         for (const name of await caches.keys()) {
-          if (name.startsWith("nagua-city-") && !name.includes(keepBuild)) await caches.delete(name);
+          if (name.startsWith("nagua-city-shell-") && !name.includes(keepBuild)) await caches.delete(name);
         }
       }
     } catch {}
@@ -139,12 +139,14 @@
         for (const reg of await navigator.serviceWorker.getRegistrations()) await reg.unregister();
       }
       if ("caches" in window) {
+        // Etapa 64: conservar nagua-assets-v1 (archivos con hash inmutables);
+        // borrarla obligaba a redescargar ~100 MB en cada actualización.
         for (const name of await caches.keys()) {
-          if (name.startsWith("nagua-city-")) await caches.delete(name);
+          if (name.startsWith("nagua-city-shell-")) await caches.delete(name);
         }
       }
     } catch {}
-    location.replace("./Managua.html?v=" + (build || embeddedBuild) + "&t=" + Date.now());
+    location.replace("./Managua.html?v=" + (build || embeddedBuild));
   };
   const updateBtn = document.getElementById("update-game");
   if (updateBtn) { updateBtn.hidden = false; updateBtn.onclick = () => forceUpdate(); }
