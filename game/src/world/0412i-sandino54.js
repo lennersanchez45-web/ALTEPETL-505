@@ -601,9 +601,12 @@ function installStage58(){
   // Etapa 65: lienzo 512 con variación de escala grande (manchas, parches,
   // juntas de losa, desgaste de rodadura y grietas) y repetición menor
   // (tile ~5,4x5,6 m) para que no se lea el patrón repetido.
-  const tex=new B.DynamicTexture('Cemento centro59',{width:512,height:512},scene,true),c=tex.getContext();
+  // Etapa 67: dos variaciones del mismo cemento claro granulizado (otra
+  // semilla = otras manchas/parches/grietas) alternadas por tramo, para que
+  // la calle no repita el mismo dibujo cada 56 m. Mismo color base claro.
+  const cementoTex67=(nombre,seed)=>{const tex=new B.DynamicTexture(nombre,{width:512,height:512},scene,true),c=tex.getContext();
   c.fillStyle='#a9aeb4';c.fillRect(0,0,512,512);
-  let q=6517;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
+  let q=seed;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
   for(let i=0;i<70;i++){const x=rr()*512,y=rr()*512,r=40+rr()*130,v=rr();
    const g=c.createRadialGradient(x,y,0,x,y,r);
    g.addColorStop(0,v<.5?'rgba(116,122,130,.22)':'rgba(208,213,218,.22)');
@@ -631,19 +634,26 @@ function installStage58(){
   c.strokeStyle='rgba(88,93,100,.6)';c.lineWidth=1.4;
   for(let i=0;i<22;i++){let x=rr()*512,y=rr()*512;c.beginPath();c.moveTo(x,y);
    for(let k=0;k<7;k++){x+=(rr()-.5)*60;y+=(rr()-.5)*60;c.lineTo(x,y);}c.stroke();}
-  tex.update(true);tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=8;
-  const paver=pbr('Cemento del centro59','#ffffff',.96);paver.albedoTexture=tex;paver.zOffset=-2;
+  tex.update(true);tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=8;return tex;};
+  const paver=pbr('Cemento del centro59','#ffffff',.96);paver.albedoTexture=cementoTex67('Cemento centro59',6517);paver.zOffset=-2;
+  const paver67=pbr('Cemento del centro67','#ffffff',.96);paver67.albedoTexture=cementoTex67('Cemento centro67',90210);paver67.zOffset=-2;
   const yellow=pbr('Amarillo vial58','#e8b81c',.85),dark=pbr('Reductor oscuro58','#2c2c2c',.9);
   yellow.zOffset=-3;dark.zOffset=-3;
   for(const axis of ['x','z'])for(const c0 of [-37,37])for(let t0=-196;t0<196;t0+=56){
+   // Etapa 67: hash estable del tramo -> escala, desplazamiento y espejo UV
+   // propios; ningún tramo comparte exactamente el mismo encuadre.
+   let h67=(Math.imul(t0+196,2654435761)^(c0*97)^(axis==='x'?0x9e37:0x51f7))>>>0;
+   const rnd67=()=>{h67=(Math.imul(h67,1664525)+1013904223)>>>0;return h67/4294967296;};
+   const su67=(1.7+rnd67()*.6)*(rnd67()<.5?-1:1),sv67=(8.6+rnd67()*2.8)*(rnd67()<.5?-1:1);
+   const ou67=rnd67()*4,ov67=rnd67()*10,mat67=((t0/56)+(c0>0?1:0)+(axis==='x'?1:0))%2?paver67:paver;
    const root=makeDetailGroup('Cemento centro59 '+axis+c0+'/'+t0,({box,add})=>{
     const plane=B.MeshBuilder.CreatePlane('Calle de cemento59',{width:10.7,height:56},scene);
     plane.rotation.x=Math.PI/2;if(axis==='x')plane.rotation.z=Math.PI/2;
     const uv=plane.getVerticesData(B.VertexBuffer.UVKind);
-    for(let i=0;i<uv.length;i+=2){uv[i]*=2;uv[i+1]*=10;} // etapa 65: tile grande, sin patrón visible
+    for(let i=0;i<uv.length;i+=2){uv[i]=uv[i]*su67+ou67;uv[i+1]=uv[i+1]*sv67+ov67;} // etapa 67: tile grande con variación por tramo
     plane.setVerticesData(B.VertexBuffer.UVKind,uv);
     plane.position.set(axis==='x'?t0+28:c0,.052,axis==='x'?c0:t0+28);
-    add(plane,paver);
+    add(plane,mat67);
     for(const sd of[-1,1]){ // bordillos amarillos
      if(axis==='x')box('Bordillo amarillo58',t0+28,.09,c0+sd*5.45,56,.14,.34,yellow);
      else box('Bordillo amarillo58',c0+sd*5.45,.09,t0+28,.34,.14,56,yellow);

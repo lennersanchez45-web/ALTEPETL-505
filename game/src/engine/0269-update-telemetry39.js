@@ -1,4 +1,5 @@
 function updateTelemetry39(){
+ if(!stage39.panelVisible)return; // etapa 67: sin panel no hay ordenación ni DOM
  const sorted=[...stage39.samples].sort((a,b)=>a-b),mean=stage39.samples.reduce((a,b)=>a+b,0)/Math.max(1,stage39.samples.length),fps=mean?1000/mean:0,mem=performance.memory?.usedJSHeapSize,gpu=stage39.instrument?.gpuFrameTimeCounter?.current;
  stage39.gpuMs=Number.isFinite(gpu)&&gpu>0?gpu/1e6:null;stage39.drawCalls=Number.isFinite(engine._drawCalls?.current)?engine._drawCalls.current:null;
  stage39.metrics={fps,frameMs:mean,p95:sorted.length?sorted[Math.floor((sorted.length-1)*.95)]:null,jsMs:stage39.jsMs,memoryBytes:Number.isFinite(mem)&&mem>0?mem:null,gpuMs:stage39.gpuMs,cpuPercent:null,temperatureC:null,drawCalls:stage39.drawCalls,activeMeshes:scene.getActiveMeshes().length,zones:zones.size,width:engine.getRenderWidth(),height:engine.getRenderHeight()};

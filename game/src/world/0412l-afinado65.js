@@ -88,6 +88,11 @@ function installAfinado65(){
     const w=state.wheelie||0;
     player.root.rotation.x+=w*.45;
     player.root.position.z+=w*.16;
+    // Etapa 67: el piloto se inclina con la moto (extra sobre el lean que ya
+    // hereda del chasis), sincronizado con state.lean y atenuado durante
+    // caballito/stoppie para no pelear con la pirueta de la etapa 65.
+    const lean67=Math.max(-.17,Math.min(.17,(state.lean||0)*.35))*(1-Math.min(1,Math.abs(w)*2.2));
+    player.root.rotation.z+=-lean67;
    }};
  }catch(e){st.riderErr=String(e&&e.stack||e);}
  // ---- Tierra de Sandino variada: manchas grandes claras/oscuras, polvo y

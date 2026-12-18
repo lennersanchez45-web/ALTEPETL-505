@@ -36,6 +36,13 @@
       announce("Abre el menú del navegador y elige «Instalar aplicación».");
     }
   });
+  // Etapa 67: ?debug=1 en la portada se propaga al juego (panel de métricas).
+  try {
+    if (new URLSearchParams(location.search).get("debug") === "1") {
+      const play = document.getElementById("play");
+      if (play) play.href += "&debug=1";
+    }
+  } catch {}
   document.getElementById("close-instructions").addEventListener("click", () => instructions.close());
   document.getElementById("ok-instructions").addEventListener("click", () => instructions.close());
   if ("serviceWorker" in navigator) {
@@ -146,7 +153,8 @@
         }
       }
     } catch {}
-    location.replace("./Managua.html?v=" + (build || embeddedBuild));
+    location.replace("./Managua.html?v=" + (build || embeddedBuild) +
+      (new URLSearchParams(location.search).get("debug") === "1" ? "&debug=1" : ""));
   };
   const updateBtn = document.getElementById("update-game");
   if (updateBtn) { updateBtn.hidden = false; updateBtn.onclick = () => forceUpdate(); }
