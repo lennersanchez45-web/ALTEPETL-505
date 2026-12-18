@@ -43,3 +43,44 @@ Agregados etapa 60 (formas genéricas, nombres de lugar):
 - Nada de logos de marcas reales; negocios con nombres genéricos/ficticios.
 - Día permanente, materiales compartidos, sin luces nuevas: identidad por
   forma, color y rótulos, no por costo de render.
+
+## Negocios de barrio (etapa 66)
+
+Investigación de referencia (ambiente genérico de Managua/Nicaragua, sin
+copiar marcas, logos ni rótulos reales; todos los nombres son ficticios):
+
+- **Pulperías de barrio**: fachada azul vivo, roja o blanca, ventana de
+  servicio con rejas, rótulo grande pintado, botellas y sacos de abarrotes.
+- **Fritangas y comedores**: amarillo/rojo o naranja/verde, toldo, comal y
+  parrilla a la vista, mesas y sillas plásticas con manteles de colores,
+  rótulo caballete en la acera.
+- **Ferreterías**: rótulo amarillo fuerte, palas, tubos PVC, cubetas de
+  pintura y escalera exhibidos en la acera.
+- **Farmacias**: verde/blanco con cruz verde luminosa sobre el parapeto.
+- **Panaderías**: crema/naranja, vitrina con panes alargados en bandejas.
+- **Barberías**: turquesa, poste rayado rojo/blanco/azul en espiral, espejo
+  y silla de barbero.
+- **Talleres de motos**: gris/rojo, llantas apiladas y apoyadas, banco de
+  herramientas y bidones.
+- **Refresquerías**: verde lima/rosa, vasos de batidos de colores,
+  licuadora y cajas de fruta.
+- **Carnicerías**: rojo/blanco, barra con ganchos y piezas colgando,
+  vitrina fría.
+- **Lavanderías**: celeste/blanco, lavadoras con puerta redonda y ropa
+  tendida de colores.
+- **Papelerías**: morado/amarillo, cuadernos de colores y lapicero.
+
+Agregados etapa 66 (`0412m-negocios66.js`, 14 locales: 12 en el centro y
+2 en Sandino): cada local con parapeto y cornisa, banda de rótulo con
+nombre propio (atlas único de texturas), toldo inclinado a rayas, vitrina
+con marcos y vidrio, puerta, mostrador, estantería con productos de
+colores, detalle propio del rubro, maceteras y cajas en la acera, rótulo
+caballete y techo de zinc con cumbrera. Ubicación verificada en el juego
+contra las colisiones existentes: si el sitio choca con un edificio se
+busca otro; el frente y todo lo de la acera quedan a ≥8.2 m del eje de la
+avenida (nada en la calzada) y en Sandino fuera de la calle de tierra.
+Los locales se registran como tiendas usables (comida, farmacia,
+herramientas, ropa y reparación de motos) con los goods existentes.
+Colores: grade leve sobre la etapa 65 (exposición 1.10, saturación 20)
+sin quemar la imagen; materiales compartidos y fusión por cluster, sin
+luces nuevas.

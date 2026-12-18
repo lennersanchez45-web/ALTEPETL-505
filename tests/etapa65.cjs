@@ -57,5 +57,5 @@ assert(af.includes("doNotSyncBoundingInfo=true"),"estáticos sin resincronizar")
 const stream=read("game/src/world/0428-stream-pass44.js");
 assert(stream.includes("{r:178,max:20}"),"distancia de carga mayor");
 assert(stream.includes("):2;"),"dos zonas por pasada");
-assert(read("scripts/build_pwa.py").includes('version = "v65"'),"versión v65");
+assert(read("scripts/build_pwa.py").includes('version = "v66"'),"versión v66 (actualizada en etapa 66)");
 console.log("ETAPA65_OK caballito="+cab.wheelie.toFixed(3)+" stoppie="+stop.peak.toFixed(3));

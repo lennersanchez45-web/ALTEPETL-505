@@ -3433,6 +3433,14 @@
       "sha256": "14284cf5e57b7a37795706ee38d6f5bfd0ad5179fa8a666ed9040bbdb256408c"
     },
     {
+      "path": "game/src/world/0412m-negocios66.js",
+      "group": "world",
+      "symbol": "installNegocios66",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 20419,
+      "sha256": "9aa53c96e5ed65824c1f0e9c90065610770676749c1a7c2b9e48d5cc7c442627"
+    },
+    {
       "path": "game/src/engine/0413-install-story42.js",
       "group": "engine",
       "symbol": "installStory42",
