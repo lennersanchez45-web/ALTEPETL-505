@@ -47,7 +47,7 @@ async function launch(){
     entry.playHref=await page.locator("#play").getAttribute("href");
     assert.equal(entry.status,200);
     assert(entry.imageLoaded,"No carga el arte original de Managua");
-    assert.equal(entry.playHref,"./Managua.html");
+    assert.match(entry.playHref,/^\.\/Managua\.html\?v=[^&]+$/,"El enlace al juego debe llevar sello de versión anti-caché");
     assert(entry.overflow.document<=2,"La portada se desborda horizontalmente");
     if(width===844)assert(entry.artBounds.top>=0&&entry.artBounds.bottom<=height,"La ilustración queda fuera de la pantalla horizontal");
     await page.locator("#guide-trigger").click();
