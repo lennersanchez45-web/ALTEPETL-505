@@ -47,7 +47,7 @@ function installStory42(){
     best.root.position.y=groundAt(best.root.position.x,best.root.position.z);
     best.heading=Math.atan2(dx,dz);best.root.rotation.y=best.heading;}
    const speed=driving?Math.abs(state.speed||0):Math.hypot(player.moveX||0,player.moveZ||0);
-   if(best&&bd<12&&speed<4){arrestHold+=dt;
+   if(best&&bd<12&&(!driving||speed<4)){arrestHold+=dt;
     if(arrestHold>.8){const fine=Math.min(city.state.cash,100*wanted);city.state.cash-=fine;city.state.wanted=0;city.state.hiddenTime=0;arrestHold=0;
      city.arrest56={fine,at:gameplayTime};saveCity();
      toast('Policía: detenido. Multa C$'+fine+'. Quedás libre, sin búsqueda.');}
