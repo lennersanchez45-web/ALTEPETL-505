@@ -40,7 +40,7 @@
   document.getElementById("ok-instructions").addEventListener("click", () => instructions.close());
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", {scope: "./"}).catch(() => {
+      navigator.serviceWorker.register("./sw.js?v=__BUILD_ID__", {scope: "./", updateViaCache: "none"}).catch(() => {
         announce("Puedes jugar con conexión. La instalación requiere HTTPS y un navegador compatible.");
       });
     });
@@ -113,3 +113,22 @@
   window.addEventListener("offline", updateConnectionState);
   updateConnectionState();
 })();
+
+  // Actualización automática: version.json nunca se cachea; si cambió, recarga una sola vez.
+  const embeddedBuild = "__BUILD_ID__";
+  const checkVersion = async () => {
+    try {
+      const r = await fetch("./version.json?t=" + Date.now(), {cache: "no-store"});
+      if (!r.ok) return;
+      const v = await r.json();
+      const label = document.getElementById("game-version");
+      if (label && v.version) label.textContent = v.version;
+      if (v.build && embeddedBuild !== "__BUILD" + "_ID__" && v.build !== embeddedBuild) {
+        const key = "nagua-update-" + v.build;
+        const btn = document.getElementById("update-game");
+        if (btn) { btn.hidden = false; btn.onclick = () => location.replace("./?v=" + v.build); }
+        if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, "1"); location.replace("./?v=" + v.build); }
+      }
+    } catch {}
+  };
+  checkVersion();

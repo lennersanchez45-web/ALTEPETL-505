@@ -9,6 +9,7 @@ Requiere Pillow (solo durante la construcción) para generar PNG válidos.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -88,9 +89,34 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
         shutil.copyfile(game, target)
     # Stream assets in the hosted PWA only; leave the standalone HTML intact.
     fast_web = split_web_game(target, output / 'assets' / 'stream') if stream_web else None
+    # Sello de versión por build: cambia si cambia el juego o la portada.
+    digest = hashlib.sha256()
+    digest.update(target.read_bytes())
+    for name in ["index.html", "style.css", "app.js", "sw.js"]:
+        digest.update((WEB / name).read_bytes())
+    build_id = digest.hexdigest()[:12]
+    version = "v61"
     for name in ["index.html", "style.css", "app.js", "sw.js",
                  "manifest.webmanifest", "offline.html"]:
         shutil.copyfile(WEB / name, output / name)
+    for name in ["index.html", "app.js", "sw.js"]:
+        f = output / name
+        f.write_text(f.read_text().replace("__BUILD_ID__", build_id).replace("__VERSION__", version))
+    (output / "version.json").write_text(json.dumps({"version": version, "build": build_id}))
+    # Insignia de versión + aviso de actualización dentro del juego (solo copia web).
+    badge = (
+        '<div id="nagua-version" style="position:fixed;right:8px;bottom:8px;z-index:99999;'
+        'background:rgba(10,20,28,.72);color:#fff;font:600 12px system-ui;padding:4px 8px;'
+        'border-radius:999px;pointer-events:none">' + version + '</div>'
+        '<script>(function(){var b="' + build_id + '";'
+        'fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})'
+        '.then(function(v){if(v.build&&v.build!==b){var d=document.getElementById("nagua-version");'
+        'd.textContent="⟳ Actualizar a "+v.version;d.style.pointerEvents="auto";d.style.cursor="pointer";'
+        'd.onclick=function(){location.replace("./Managua.html?v="+v.build)}}}).catch(function(){})})();</script>'
+    )
+    html = target.read_bytes()
+    if b"</body>" in html:
+        target.write_bytes(html.replace(b"</body>", badge.encode() + b"</body>", 1))
     assets = output / "assets"
     assets.mkdir(exist_ok=True)
     shutil.copyfile(ART, assets / "managua-menu-reference.jpg")
@@ -112,6 +138,8 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
         "startURL": manifest["start_url"],
         "offlineGame": False,
         "offlineShell": True,
+        "version": version,
+        "build": build_id,
     }
     print(json.dumps(report, ensure_ascii=False))
     return report
