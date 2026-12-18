@@ -10,10 +10,10 @@ const html = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
 const js = fs.readFileSync(path.join(root, "web/app.js"), "utf8");
 for (const id of ["guide-trigger", "guide", "guide-tab-explorar",
   "guide-tab-conducir", "guide-tab-ajustes", "guide-content",
-  "guide-step", "guide-title", "guide-description", "connection-state"]) {
+  "guide-step", "guide-title", "guide-description", "connection-state", "game-version", "update-game"]) {
   assert.match(html, new RegExp('id="' + id + '"'), "falta " + id);
 }
-assert.match(html, /href="\.\/Managua\.html"/, "no perder el enlace al juego");
+assert.match(html, /href="\.\/Managua\.html\?v=__BUILD_ID__"/, "enlace al juego con versión");
 assert.match(html, /managua-menu-reference\.jpg/, "conservar arte original");
 assert.match(html, /role="tablist"/);
 assert.match(html, /aria-expanded="false"/);
@@ -41,7 +41,7 @@ let focused = null;
 const ids = [
   "install", "install-state", "instructions", "close-instructions", "ok-instructions",
   "guide-trigger", "guide", "guide-tab-explorar", "guide-tab-conducir", "guide-tab-ajustes",
-  "guide-content", "guide-step", "guide-title", "guide-description", "connection-state"
+  "guide-content", "guide-step", "guide-title", "guide-description", "connection-state", "game-version", "update-game"
 ];
 const nodes = Object.fromEntries(ids.map(id => [id, element(id)]));
 const tabs = ["explorar", "conducir", "ajustes"].map((name, i) => {
@@ -61,7 +61,7 @@ const window = {
   addEventListener(name, listener) { events.set(name, listener); }
 };
 const document = {getElementById(id) { assert.ok(nodes[id], id); return nodes[id]; }};
-vm.runInNewContext(js, {window, navigator, document}, {timeout: 2000, filename: "web/app.js"});
+vm.runInNewContext(js, {window, navigator, document, fetch: async () => ({ok:false}), sessionStorage: {getItem:()=>null,setItem:()=>{}}, location: {replace:()=>{}}}, {timeout: 2000, filename: "web/app.js"});
 assert.match(nodes["connection-state"].textContent, /Conexión detectada/);
 assert.equal(nodes["connection-state"].dataset.connected, "true");
 
