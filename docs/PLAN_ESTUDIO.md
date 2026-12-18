@@ -64,3 +64,12 @@ muelle, agua más clara con brillo. Compras que no roben: el arma comprada
 queda poseída (segunda compra bloqueada) y la ropa tiñe camisa/pantalón.
 Draw calls antes→después: calle 638→603, puerto 564→515, Sandino 461→456,
 lago 466→394, aeropuerto 219→217. Siguiente: primeros 10 minutos guiados.
+
+## Etapa 60 — Señalización, identidad Managua, trucos visibles
+Señales ALTO/CEDA EL PASO/SIGA/curva/bache/escuela/30/parada con atlas único
+en cruces de la retícula, rotonda, Sandino y Camino del Puerto. Identidad:
+árboles de colores genéricos, paradas de bus, rótulos de referencia al estilo
+managua, fritanga callejera en Sandino (ver docs/IDENTIDAD_MANAGUA.md).
+Cemento con relieve y juntas de losa. Botones grandes Caballito/Stoppie
+siempre visibles al montar moto; animación subir/bajar con caminata y
+orientación al movimiento, arco reducido.

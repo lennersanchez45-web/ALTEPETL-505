@@ -3417,6 +3417,14 @@
       "sha256": "c2177a23dcb366c512f533e61ff311924e3d08d17b2c3d9396da464a9d8277a2"
     },
     {
+      "path": "game/src/world/0412k-identidad60.js",
+      "group": "world",
+      "symbol": "installIdentidad60",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 13610,
+      "sha256": "440753da01d202fabbfaac17735e8c276b49e0d4530b81721f6927a052af57c5"
+    },
+    {
       "path": "game/src/engine/0413-install-story42.js",
       "group": "engine",
       "symbol": "installStory42",
