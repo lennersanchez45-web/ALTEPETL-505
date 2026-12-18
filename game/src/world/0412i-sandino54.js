@@ -582,8 +582,8 @@ function installVegetation57(){
 
 // Etapa 58: árboles solo en tierra a los lados, animación de subir/bajar de
 // carros (puerta que abre, personaje sentado visible) y motos, piruetas
-// (caballito + stoppie con riesgo de caída), calles del centro adoquinadas
-// como las de Nicaragua y refuerzo de tierra en Barrio Sandino.
+// (caballito + stoppie con riesgo de caída), calles del centro de cemento
+// granulizado (etapa 59) y y refuerzo de tierra en Barrio Sandino.
 function installStage58(){
  if(stage42.stage58)return;const st=stage42.stage58={anim:null,treesRemoved:0,adoquin:0,sandino58:0,doorClips:[]};
  const avenues=[-185,-111,-37,37,111,185];
@@ -592,27 +592,41 @@ function installStage58(){
  const cleanTrees58=()=>{for(const nd of [...scene.transformNodes]){if(nd.isDisposed()||!/Árbol|Sapling38/.test(nd.name||''))continue;const p=nd.getAbsolutePosition();if(onRoad58(p.x,p.z,10.2)){district31.roots=district31.roots.filter(r=>r!==nd);if(stage38.trees)stage38.trees=stage38.trees.filter(r=>r!==nd);if(city.groups)city.groups=city.groups.filter(r=>r!==nd);nd.dispose();st.treesRemoved++;}}};
  setTimeout(cleanTrees58,2600);setTimeout(cleanTrees58,6500);
 
- // ---- Calles del centro: adoquín gris claro intertrabado, bordillo y
- // línea amarilla, reductores amarillos (foto de calles de Nicaragua). ----
+ // ---- Calles del centro: cemento gris claro granulizado (corrección
+ // etapa 59: a Lenner el adoquín nuevo le pareció feo; vuelve la textura
+ // de cemento de su captura, viva, con desgaste y baches leves). ----
  try{
-  const tex=new B.DynamicTexture('Adoquín centro58',{width:256,height:256},scene,true),c=tex.getContext();
-  c.fillStyle='#8a867c';c.fillRect(0,0,256,256);
-  const pts=[[4,4],[60,4],[60,18],[50,26],[50,40],[60,48],[60,62],[4,62],[4,48],[14,40],[14,26],[4,18]];
-  let q=5813;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
-  for(let row=0;row<4;row++)for(let col=0;col<4;col++){
-   const v=168+Math.floor(rr()*34);c.fillStyle='rgb('+v+','+(v-4)+','+(v-14)+')';
-   c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(col*64+x,row*64+y):c.moveTo(col*64+x,row*64+y));c.closePath();c.fill();
-   c.strokeStyle='rgba(70,66,58,.85)';c.lineWidth=2;c.stroke();
-   c.fillStyle='rgba(255,255,255,.10)';c.fillRect(col*64+8,row*64+8,48,10);
-  }
-  for(let i=0;i<2600;i++){c.fillStyle=rr()<.5?'rgba(60,56,48,.25)':'rgba(235,232,222,.22)';c.fillRect(rr()*256,rr()*256,1.6,1.6);}
+  const tex=new B.DynamicTexture('Cemento centro59',{width:256,height:256},scene,true),c=tex.getContext();
+  c.fillStyle='#a9aeb4';c.fillRect(0,0,256,256);
+  let q=5917;const rr=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};
+  // manchas marmoleadas suaves del cemento
+  for(let i=0;i<90;i++){const x=rr()*256,y=rr()*256,r=18+rr()*55,v=rr();
+   const g=c.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,v<.5?'rgba(122,128,136,.20)':'rgba(205,210,215,.20)');
+   g.addColorStop(1,'rgba(169,174,180,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+  // parches de reparación y desgaste
+  for(let i=0;i<14;i++){c.fillStyle=rr()<.5?'rgba(132,138,146,.28)':'rgba(188,193,199,.30)';
+   c.beginPath();c.ellipse(rr()*256,rr()*256,10+rr()*30,6+rr()*16,rr()*3,0,7);c.fill();}
+  // grano fino de cemento
+  for(let i=0;i<9000;i++){c.fillStyle=rr()<.5?'rgba(88,94,102,.28)':'rgba(228,232,236,.26)';
+   c.fillRect(rr()*256,rr()*256,1.3,1.3);}
+  // piedritas y baches leves oscuros
+  for(let i=0;i<260;i++){c.fillStyle='rgba(96,100,106,.5)';c.beginPath();
+   c.arc(rr()*256,rr()*256,.8+rr()*1.8,0,7);c.fill();}
+  for(let i=0;i<10;i++){const x=rr()*256,y=rr()*256;
+   c.fillStyle='rgba(104,109,116,.45)';c.beginPath();c.ellipse(x,y,5+rr()*9,3+rr()*5,rr()*3,0,7);c.fill();
+   c.fillStyle='rgba(210,214,218,.35)';c.beginPath();c.ellipse(x-2,y-2,3+rr()*5,2+rr()*3,rr()*3,0,7);c.fill();}
+  // grietas finas
+  c.strokeStyle='rgba(92,97,104,.55)';c.lineWidth=1;
+  for(let i=0;i<16;i++){let x=rr()*256,y=rr()*256;c.beginPath();c.moveTo(x,y);
+   for(let k=0;k<6;k++){x+=(rr()-.5)*36;y+=(rr()-.5)*36;c.lineTo(x,y);}c.stroke();}
   tex.update(true);tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE;tex.anisotropicFilteringLevel=8;
-  const paver=pbr('Adoquín del centro58','#ffffff',.96);paver.albedoTexture=tex;paver.zOffset=-2;
+  const paver=pbr('Cemento del centro59','#ffffff',.96);paver.albedoTexture=tex;paver.zOffset=-2;
   const yellow=pbr('Amarillo vial58','#e8b81c',.85),dark=pbr('Reductor oscuro58','#2c2c2c',.9);
   yellow.zOffset=-3;dark.zOffset=-3;
   for(const axis of ['x','z'])for(const c0 of [-37,37])for(let t0=-196;t0<196;t0+=56){
-   const root=makeDetailGroup('Adoquín centro58 '+axis+c0+'/'+t0,({box,add})=>{
-    const plane=B.MeshBuilder.CreatePlane('Calle adoquinada58',{width:10.7,height:56},scene);
+   const root=makeDetailGroup('Cemento centro59 '+axis+c0+'/'+t0,({box,add})=>{
+    const plane=B.MeshBuilder.CreatePlane('Calle de cemento59',{width:10.7,height:56},scene);
     plane.rotation.x=Math.PI/2;if(axis==='x')plane.rotation.z=Math.PI/2;
     const uv=plane.getVerticesData(B.VertexBuffer.UVKind);
     for(let i=0;i<uv.length;i+=2){uv[i]*=3.5;uv[i+1]*=18;}
