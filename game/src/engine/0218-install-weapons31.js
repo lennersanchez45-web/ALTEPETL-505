@@ -27,7 +27,7 @@ function installWeapons31(){
   camera.position.copyFrom(B.Vector3.Lerp(camera.position,head.subtract(forward.scale(back)),gunplay31.blend));camera.setTarget(aim);
   if(aiming)player.root.rotation.y=-yaw;
  };
- scene.onAfterAnimationsObservable.add(()=>{if(playing&&gunReady31())originalV4.aimArms(player,gunDirection31(),equipped==='rifle');});
+ scene.onAfterAnimationsObservable.add(()=>{if(playing&&gunReady31())originalV4.aimArms(player,gunDirection31(),equipped!=='pistol');});
  scene.onBeforeRenderObservable.add(()=>{
   const show=playing&&!driving&&equipped in GUNS31&&(expansion29.combat.aim||gunReady31());
   if(reticle.hidden===show)reticle.hidden=!show;

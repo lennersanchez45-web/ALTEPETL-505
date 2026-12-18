@@ -3441,6 +3441,14 @@
       "sha256": "9aa53c96e5ed65824c1f0e9c90065610770676749c1a7c2b9e48d5cc7c442627"
     },
     {
+      "path": "game/src/world/0412n-armas68.js",
+      "group": "world",
+      "symbol": "installArmas68",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 17901,
+      "sha256": "e7dd05e65ba18c74f8bc5303b10bc8c755979f02d7057e97c43b4709798885f7"
+    },
+    {
       "path": "game/src/engine/0413-install-story42.js",
       "group": "engine",
       "symbol": "installStory42",

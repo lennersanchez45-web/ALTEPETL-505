@@ -95,7 +95,7 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
     for name in ["index.html", "style.css", "app.js", "sw.js"]:
         digest.update((WEB / name).read_bytes())
     build_id = digest.hexdigest()[:12]
-    version = "v67"
+    version = "v68"
     for name in ["index.html", "style.css", "app.js", "sw.js",
                  "manifest.webmanifest", "offline.html"]:
         shutil.copyfile(WEB / name, output / name)
@@ -126,6 +126,18 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
     assets = output / "assets"
     assets.mkdir(exist_ok=True)
     shutil.copyfile(ART, assets / "managua-menu-reference.jpg")
+    # Etapa 68: modelos Blender y sonidos de armas, descarga al equipar.
+    armas_src = ROOT / "game" / "armas68"
+    if armas_src.is_dir():
+        armas_dst = assets / "armas68"
+        armas_dst.mkdir(exist_ok=True)
+        import base64 as _b64
+        for f in armas_src.iterdir():
+            if f.name.endswith((".glb.b64", ".ogg.b64")):
+                # En el repo van en base64 (texto); aquí vuelven a binario.
+                (armas_dst / f.name[:-4]).write_bytes(_b64.b64decode(f.read_text()))
+            elif f.suffix == ".md":
+                shutil.copyfile(f, armas_dst / f.name)
     icons = output / "icons"
     icons.mkdir(exist_ok=True)
     for size in [192, 512]:
