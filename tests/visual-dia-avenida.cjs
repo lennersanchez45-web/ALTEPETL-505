@@ -32,7 +32,7 @@ assert(!sky.includes("vec3(.14,.27,.38)"),"Sin cenit oscuro de atardecer");
 
 // --- Texturas: asfalto/concreto dieléctricos con grano visible ---
 const finish=read("game/src/characters/0393-finish-surfaces42.js");
-assert(finish.includes("surface42(mat,'asphalt_02',3.2,'#565b5e')"),"Asfalto oscuro con grano como la foto");
+assert(finish.includes("surface42(mat,'asphalt_02',1.7,'#a9aeb4')"),"Calle clara granulizada etapa 57");
 assert(finish.includes("surface42(mat,'concrete_pavement',2.5,'#c8bfa9')"),"Acera detallada");
 assert(finish.includes("'#d3cf9d'"),"Pasto seco amarillento");
 const surface=read("game/src/characters/0392-surface42.js");

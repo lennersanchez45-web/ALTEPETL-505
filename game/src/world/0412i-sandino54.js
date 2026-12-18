@@ -261,7 +261,7 @@ function installRoadWear54(){
  applyAsphalt();const prevSettings=settings;settings=function(){prevSettings();applyAsphalt();};
  let seed=40417;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const mk=(n,c,a)=>{const m=pbr(n,c,.95);m.alpha=a;m.zOffset=-3;m.environmentIntensity=.15;return m;};
- const crack=mk('Grieta de asfalto54','#151617',.85),skid=mk('Marca de llanta54','#161718',.38),worn=mk('Línea gastada54','#3a3c3d',.7),hole=mk('Tapa de alcantarilla54','#2a2c2d',1),ring=mk('Aro de alcantarilla54','#55585a',1);
+ const crack=mk('Grieta de asfalto54','#2a2c2d',.8),skid=mk('Marca de llanta54','#26282a',.34),worn=mk('Línea gastada54','#4a4d4f',.65),hole=mk('Tapa de alcantarilla54','#34373a',1),ring=mk('Aro de alcantarilla54','#6a6e71',1),pothole=mk('Bache57','#3b3833',.88),patch=mk('Parche de asfalto57','#565a5e',.9),gravel=mk('Gravilla de calle57','#9a958a',1),dust=mk('Polvo de borde57','#b3a284',.55);
  const roads=[-185,-111,-37,37,111,185],cross=roads;let k=0;
  const nearCross=t=>cross.some(c=>Math.abs(t-c)<10);
  for(const axis of ['x','z'])for(const c of roads)for(let t0=-200;t0<200;t0+=80){
@@ -276,6 +276,15 @@ function installRoadWear54(){
    {const t=t0+15+r()*50;if(!nearCross(t)){const o=(r()>.5?1:-1)*(2+r()*2.2),[X,Z]=xz(t,o);cylinder('Aro de alcantarilla54',X,.03,Z,.46,.012,ring);cylinder('Tapa de alcantarilla54',X,.036,Z,.38,.012,hole);for(const q of[-.22,0,.22])box('Rejilla54',X,.045,Z+q,.62,.006,.035,ring);}}
    // desgaste de la línea central
    for(let i=0;i<9;i++){const t=t0+r()*78;if(nearCross(t))continue;seg('Desgaste de línea54',t,(r()-.5)*.35,0,.4+r()*1.3,.2+r()*.1,worn,.037);}
+   // Etapa 57: calle clara y viva — baches con borde roto y gravilla,
+   // parches rectangulares de reparación y polvo acumulado en los bordes.
+   // Todo dentro del mismo grupo fusionado por material: sin draws extra.
+   for(let i=0;i<3;i++){const t=t0+8+r()*64,o=(r()-.5)*7.5;if(nearCross(t))continue;const [X,Z]=xz(t,o),rad=.30+r()*.38;
+    for(let q=0;q<4;q++)cylinder('Bache57',X+(r()-.5)*rad*.9,.024+q*.002,Z+(r()-.5)*rad*.9,rad*(.55+r()*.5),.012,pothole);
+    cylinder('Fondo de bache57',X,.034,Z,rad*.5,.01,crack);
+    for(let q=0;q<9;q++){const a=q/9*6.283+r()*.5;cylinder('Gravilla de calle57',X+Math.cos(a)*rad*(1+r()*.35),.04,Z+Math.sin(a)*rad*(1+r()*.35),.035+r()*.05,.03,gravel);}}
+   for(let i=0;i<2;i++){const t=t0+10+r()*60,o=(r()-.5)*6;if(nearCross(t))continue;seg('Parche de asfalto57',t,o,(r()-.5)*.06,2.4+r()*3.2,1.1+r()*.9,patch,.03);}
+   for(let i=0;i<7;i++){const t=t0+r()*78,o=(r()>.5?1:-1)*(4.9+r()*.7);if(nearCross(t))continue;seg('Polvo de borde57',t,o,(r()-.5)*.2,1.5+r()*3,.5+r()*.5,dust,.028);}
   });
   registerDetail31(root,...xz(t0+40,0),70);stage42.roadWear54.groups++;
  }
@@ -463,4 +472,110 @@ function installPuertoSandino55(){
  registerDetail31(posts,-272,-90,300);
  // Destino en el mapa: la ruta completa queda marcada y transitable.
  data.places.push(['Camino del Puerto · Sandino al lago',-272,-110]);
+}
+
+// Etapa 57: vegetación viva sin esferas ni low-poly feo. Arbustos hechos de
+// tarjetas de hoja irregulares con color por vértice, macollas de zacate y
+// juncos de orilla; todo fusionado por material en grupos con culling por
+// distancia (registerDetail31), así no suma llamadas de dibujo por planta.
+function bushGeometry57(seed){
+ let s=seed>>>0;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};
+ const pos=[],idx=[],col=[],uv=[];
+ const leaf=(cx,cy,cz,size,tilt,yaw,tone)=>{
+  const o=pos.length/3,dx=Math.cos(yaw),dz=Math.sin(yaw),px=-dz,pz=dx;
+  const tip=[cx+dx*size*.9,cy+size*(.55+tilt),cz+dz*size*.9];
+  pos.push(cx-px*size*.32,cy,cz-pz*size*.32, cx+px*size*.32,cy,cz+pz*size*.32,
+   cx+dx*size*.45-px*size*.2,cy+size*.42,cz+dz*size*.45-pz*size*.2,
+   cx+dx*size*.45+px*size*.2,cy+size*.42,cz+dz*size*.45+pz*size*.2,
+   tip[0],tip[1],tip[2]);
+  idx.push(o,o+1,o+3, o,o+3,o+2, o+2,o+3,o+4);
+  for(let i=0;i<5;i++){const t=i/4;col.push(.13+tone*.08+t*.09,.30+tone*.12+t*.13,.09+t*.04);uv.push(i%2,t);}
+ };
+ // Copa irregular: capas de hojas con huecos, radios distintos por ángulo.
+ for(let i=0;i<230;i++){
+  const a=r()*6.283,h=Math.pow(r(),.7),rad=(.28+.62*Math.sin(Math.PI*Math.min(1,h*1.15)))*(.75+r()*.45);
+  leaf(Math.cos(a)*rad,.14+h*.85,Math.sin(a)*rad,.10+r()*.09,(r()-.5)*.7,a+(r()-.5)*.9,r());
+ }
+ // Ramas bajas visibles entre las hojas.
+ for(let i=0;i<10;i++){const a=i/10*6.283+r()*.4;leaf(Math.cos(a)*.16,.05,Math.sin(a)*.16,.3,.9,a,.2);}
+ const nor=[];B.VertexData.ComputeNormals(pos,idx,nor);
+ return {pos,idx,col,uv,nor};
+}
+function installVegetation57(){
+ if(stage42.vegetation57)return;const st=stage42.vegetation57={bushes:0,tufts:0,trees:0,reeds:0,groups:0};
+ const leafMat=pbr('Hoja de monte57','#ffffff',.94);leafMat.backFaceCulling=false;leafMat.twoSidedLighting=true;
+ const variants=[bushGeometry57(5711),bushGeometry57(5723),bushGeometry57(5741)];
+ const spots=[];
+ for(const h of stage34.architecture){const {x31:x,z31:z}=h.metadata;
+  spots.push([x-5.6,z-4.6],[x+5.7,z-4.4],[x-5.9,z+3.4],[x+6.0,z+3.8]);}
+ // Montes en aceras de las avenidas principales.
+ for(const c of [-185,-111,-37,37,111,185])for(let t=-196;t<200;t+=16){
+  spots.push([c+7.6,t+((t*7)%5)],[c-7.6,t+8+((t*3)%5)],[t+((t*5)%5),c+7.6],[t+8+((t*11)%5),c-7.6]);}
+ const cells=new Map();
+ for(const [x,z] of spots){
+  if(Math.abs(x)>430||z<-262||z>262)continue;
+  if(blocked(x,z,.55,null,true))continue;
+  const key=Math.floor(x/64)+','+Math.floor(z/64);
+  if(!cells.has(key))cells.set(key,[]);
+  cells.get(key).push([x,z]);
+ }
+ let gi=0;
+ for(const list of cells.values()){
+  const root=new B.TransformNode('Montes y aceras57 '+(gi++),scene);
+  const byVariant=[[],[],[]];
+  list.forEach(([x,z],i)=>byVariant[i%3].push([x,z,i]));
+  for(let v=0;v<3;v++){
+   if(!byVariant[v].length)continue;
+   const g=variants[v],pos=[],idx=[],col=[],uv=[];
+   for(const [x,z,i] of byVariant[v]){
+    const y=groundAt(x,z),sc=.75+((i*37)%10)*.07,yaw=i*2.399,cos=Math.cos(yaw),sin=Math.sin(yaw),o=pos.length/3;
+    for(let k=0;k<g.pos.length;k+=3){
+     const lx=g.pos[k]*sc,lz=g.pos[k+2]*sc;
+     pos.push(x+lx*cos-lz*sin,y+g.pos[k+1]*sc,z+lx*sin+lz*cos);}
+    for(const id of g.idx)idx.push(id+o);
+    col.push(...g.col);uv.push(...g.uv);st.bushes++;
+   }
+   const nor=[];B.VertexData.ComputeNormals(pos,idx,nor);
+   const m=meshData('Monte57 v'+v,pos,nor,uv,idx,col,leafMat,root);
+   m.isPickable=false;m.receiveShadows=true;
+  }
+  const cx=list.reduce((a,p)=>a+p[0],0)/list.length,cz=list.reduce((a,p)=>a+p[1],0)/list.length;
+  registerDetail31(root,cx,cz,105);st.groups++;
+ }
+ // Árboles Sapling extra en esquinas y aceras anchas (instancias compartidas).
+ if(stage38.treeSources?.length){
+  let ti=0;
+  for(const c of [-148,-74,0,74,148])for(let t=-180;t<190;t+=74){
+   for(const [x,z] of [[c+8.2,t],[t,c-8.2]]){
+    if(blocked(x,z,.7,null,true))continue;
+    const root=new B.TransformNode('Árbol de acera57 '+ti,scene);
+    for(const src of stage38.treeSources[ti%2].getChildMeshes()){
+     const m=src.createInstance('Árbol compartido57 '+ti);m.parent=root;m.isPickable=false;m.receiveShadows=true;m.setEnabled(true);}
+    root.position.set(x,groundAt(x,z),z);root.rotation.y=ti*2.399;root.scaling.setAll(.85+(ti%4)*.09);
+    root.metadata={x31:x,z31:z,r31:120};district31.roots.push(root);st.trees++;ti++;
+   }
+  }
+ }
+ // Juncos y piedras de orilla del lago: macollas altas fusionadas por tramo.
+ const reedMat=pbr('Junco de orilla57','#ffffff',.96);reedMat.backFaceCulling=false;reedMat.twoSidedLighting=true;
+ let seed=5791;const rr=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(let x0=-640;x0<540;x0+=90){
+  const pos=[],idx=[],col=[],uv=[];
+  for(let x=x0;x<x0+90;x+=2.2){
+   if(Math.abs(x+222)<7)continue; // no tapar el muelle
+   const edge=x<108?-297.2:x<360?-299:-292.5,z=edge+1.2+rr()*2.4;
+   for(let b=0;b<7;b++){
+    const bx=x+(rr()-.5)*1.6,bz=z+(rr()-.5)*1.2,h=.7+rr()*.9,bend=(rr()-.5)*.5,o=pos.length/3;
+    pos.push(bx-.035,-.25,bz, bx+.035,-.25,bz, bx+bend*.4,h*.55,bz, bx+bend,h,bz);
+    idx.push(o,o+1,o+2, o+1,o+3,o+2);
+    const dry=rr()>.72;for(let i=0;i<4;i++){col.push(dry?.55:.22,dry?.5:.42,dry?.28:.16);uv.push(i%2,i/3);}
+    st.reeds++;
+   }
+  }
+  if(!pos.length)continue;
+  const nor=[];B.VertexData.ComputeNormals(pos,idx,nor);
+  const root=new B.TransformNode('Juncos del lago57 '+x0,scene);
+  const m=meshData('Junco57',pos,nor,uv,idx,col,reedMat,root);m.isPickable=false;
+  registerDetail31(root,x0+45,-296,150);st.groups++;
+ }
 }

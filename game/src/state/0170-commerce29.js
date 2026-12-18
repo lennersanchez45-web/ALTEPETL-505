@@ -13,7 +13,7 @@ var Commerce29=(()=>{
    if(typeof repairVehicle32==='function')repairVehicle32(v);
    else{v.condition32=100;v.wrecked31=null;}
   }else return null;
-  s.cash-=item.price;s.purchases++;return true;
+  s.cash-=item.price;s.purchases++;if(item.type==='weapon')s.owned[item.weapon]=true;return true;
  }
  return {purchase};
 })();

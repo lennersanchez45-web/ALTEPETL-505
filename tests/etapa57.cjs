@@ -1,0 +1,17 @@
+const fs=require('fs'),assert=require('assert');
+const read=p=>fs.readFileSync(p,'utf8');
+const plan=read('docs/PLAN_ESTUDIO.md');
+assert(plan.includes('Modo Historia')&&plan.includes('Modo Normal'),'modos anotados para después');
+const surf=read('game/src/characters/0393-finish-surfaces42.js');
+assert(surf.includes("'#a9aeb4'")&&surf.includes('asphalt_02\',1.7'),'calle clara y grano fino');
+const sand=read('game/src/world/0412i-sandino54.js');
+for(const s of ['Bache57','Parche de asfalto57','Gravilla de calle57','installVegetation57','Monte57','Junco57','Árbol de acera57'])assert(sand.includes(s),s);
+const beach=read('game/src/world/0412b-beach53.js');
+assert(beach.includes('salto de delfín')&&beach.includes('trepa a la pasarela'),'nado 57');
+const commerce=read('game/src/state/0170-commerce29.js');
+assert(commerce.includes('s.owned[item.weapon]=true'),'compra de arma entrega');
+const district=read('game/src/world/0209-install-world31.js');
+assert(district.includes('checks57')&&district.includes('dx*dx+dz*dz'),'culling diferido');
+const cand=read('game/src/engine/0455-install-active-candidates12.js');
+assert(cand.includes('culled57'),'candidatos lejanos fuera');
+console.log('ETAPA57_OK');

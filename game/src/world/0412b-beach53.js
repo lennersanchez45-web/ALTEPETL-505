@@ -106,7 +106,25 @@ function installBeach53(){
   else if(!rider&&player.root.rotation.x!==0&&Math.abs(player.root.rotation.x)<2.2){player.root.rotation.x=0;}
   state.wade+=(depth-state.wade)*(1-Math.exp(-dt*6));
   state.glide=Math.max(0,state.glide-dt*1.3);
-  const f=1-state.wade*.42+state.swim*.5+state.glide*1.1+(state.dive&&state.dive.phase==='air'?.7:0);GAIT.walkSpeed=walk0*f;GAIT.runSpeed=run0*f;
+  // Etapa 57: nado más rápido y con salida digna.
+  // - Correr nadando = crol rápido; caminar = nado tranquilo.
+  // - Saltar en agua profunda = salto de delfín con impulso hacia adelante.
+  // - Junto al muelle, empujar hacia él trepa a la pasarela sin quedarse pegado.
+  if(p&&state.swim>.55&&vertical>2.2&&!state.dive){
+   state.dive={t:0,phase:'air'};state.glide=1.4;
+   const yaw57=player.root.rotation.y;
+   player.moveX+=-Math.sin(yaw57)*2.6;player.moveZ+=-Math.cos(yaw57)*2.6;
+   splash(p.x,p.z,.7);
+  }
+  if(p&&state.wade>.3&&Math.abs(p.x+222)<5.6&&p.z<-276&&p.z>-312){
+   const toward=(player.moveX||0)*( -222-p.x);
+   if(Math.abs(p.x+222)>2.4&&toward>0){
+    p.x+=(-222-p.x)*Math.min(1,dt*2.2);
+    p.y+=(.36-p.y)*Math.min(1,dt*3.2);
+    if(Math.abs(p.x+222)<=3.4){p.x=-222;p.y=.36;vertical=0;state.swim=0;state.wade=0;player.root.rotation.x=0;}
+   }
+  }
+  const f=1-state.wade*.42+state.swim*.72+state.glide*1.25+(state.dive&&state.dive.phase==='air'?.7:0);GAIT.walkSpeed=walk0*f;GAIT.runSpeed=run0*f;
   const mv=frameMoveSpeed||0;strokeSpeed+=((state.swim>.3&&mv>.25?6.2:2.0)-strokeSpeed)*(1-Math.exp(-dt*4));state.stroke+=dt*strokeSpeed;
   // anillos y estela
   drop-=dt;

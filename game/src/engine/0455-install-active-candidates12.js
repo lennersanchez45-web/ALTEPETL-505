@@ -6,6 +6,13 @@ function installActiveCandidates12(scene){
    const mesh=source.data[i];
    // Do not suppress readiness work for explicitly delayed-loading resources.
    if(mesh.isBlocked||!mesh.isEnabled()&&!mesh.delayLoadState)continue;
+   // Etapa 57: mallas estáticas congeladas muy lejos de la cámara no entran
+   // ni a la evaluación de frustum. Las móviles nunca se filtran aquí.
+   if(mesh.isWorldMatrixFrozen&&scene.activeCamera){
+    const c=mesh.getBoundingInfo().boundingSphere,cp=scene.activeCamera.position;
+    const dx=c.centerWorld.x-cp.x,dz=c.centerWorld.z-cp.z,lim=270+c.radiusWorld;
+    if(dx*dx+dz*dz>lim*lim){stats.culled57=(stats.culled57||0)+1;continue;}
+   }
    data[count++]=mesh;
   }
   data.length=count;candidates.length=count;stats.returned+=count;return candidates;

@@ -32,9 +32,9 @@ function water36(){
  vec3 sky=mix(horizon36*.96,vec3(.15,.31,.46),pow(up,.42));
  sky=mix(sky,horizon36*.66,(1.-smoothstep(.012,.05,up))*step(r.z,0.));
  float offshore=smoothstep(-296.,-352.,p.z);
- vec3 body=mix(vec3(.20,.27,.11),vec3(.03,.20,.24),offshore)*(.86+.30*gust);
+ vec3 body=mix(vec3(.24,.34,.16),vec3(.05,.26,.30),offshore)*(.88+.32*gust);
  vec3 color=mix(body,sky,fres*.78);
- vec3 halfv=normalize(v+sunDirection);float glint=pow(max(dot(n,halfv),0.),180.);color+=sunColor*glint*.85;
+ vec3 halfv=normalize(v+sunDirection);float glint=pow(max(dot(n,halfv),0.),180.);color+=sunColor*glint*1.15;
  float beach=step(-263.,p.x)*step(p.x,-181.);float edge=mix(-297.,-293.,beach);float away=edge-p.z;
  float lap=texture2D(ripple,vec2(q.x/23.,time*.035)).b;float broken=texture2D(ripple,q/5.2+vec2(time*.02,time*.055)).b;
  float foam=(1.-smoothstep(0.,.5+lap*1.3,away))*smoothstep(.52,.74,broken);

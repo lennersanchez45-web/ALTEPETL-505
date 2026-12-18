@@ -49,3 +49,18 @@ Aceptación: iniciar misión, completar objetivo, cobrar; subir búsqueda, perse
 - Muerte y arresto comparten consecuencia; radio suena en motos y no obedece mute general.
 - Entrega de almuerzo (16 m, C$90) es granja de dinero dominante.
 - Mapa no cubre aeropuerto/playa; ruta de destino es línea recta.
+
+## Etapa futura — Modo Historia / Modo Normal (pedido de Lenner, para después)
+Pantalla principal con dos botones: **Modo Historia** carga las misiones de
+«Cuando vuelve la luz» y **Modo Normal** es solo exploración y conducir, sin
+historia. No implementar hasta que Lenner lo pida; ahora prioridad es
+rendimiento, calle, vegetación, nado y lago (etapa 57).
+
+## Etapa 57 — Rendimiento, calle clara, vegetación, nado/lago y compras ✅
+Culling diferido, candidatos lejanos fuera, calle clara granulizada con
+baches/parches/gravilla, 622 montes en aceras y patios, 50 árboles Sapling
+extra, juncos de orilla, nado más rápido con salto de delfín y trepada al
+muelle, agua más clara con brillo. Compras que no roben: el arma comprada
+queda poseída (segunda compra bloqueada) y la ropa tiñe camisa/pantalón.
+Draw calls antes→después: calle 638→603, puerto 564→515, Sandino 461→456,
+lago 466→394, aeropuerto 219→217. Siguiente: primeros 10 minutos guiados.
