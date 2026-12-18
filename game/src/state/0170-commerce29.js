@@ -1,5 +1,5 @@
 var Commerce29=(()=>{
- const weapons=['shovel','pistol','rifle'];
+ const weapons=['shovel','pistol','rifle','shotgun','knife','bazooka','backpack'];
  function purchase(s,item,nearVehicle=false,target=null){
   if(!item||!Number.isFinite(item.price)||item.price<0||s.cash<item.price)return false;
   if(item.type==='weapon'){
