@@ -112,7 +112,7 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
         'fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})'
         '.then(function(v){if(v.build&&v.build!==b){var d=document.getElementById("nagua-version");'
         'd.textContent="⟳ Actualizar a "+v.version;d.style.pointerEvents="auto";d.style.cursor="pointer";'
-        'd.onclick=function(){purge(v.build)}}).catch(function(){})'
+        'd.onclick=function(){purge(v.build)}}}).catch(function(){});'
         'var d0=document.getElementById("nagua-version");'
         'function purge(build){var done=function(){location.replace("./Managua.html?v="+build+"&t="+Date.now())};'
         'var jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}'
