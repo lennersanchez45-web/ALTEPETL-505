@@ -62,11 +62,20 @@ const originalV4=(()=>{
    if(tag.dataset.format!=="glb-gzip")throw Error("Formato V4 desconocido: "+id);
    const url=new URL(tag.dataset.src,document.baseURI);
    if(url.origin!==location.origin)throw Error("Origen V4 no permitido: "+id);
-   let response;
-   try{response=await fetch(url.href,{cache:"force-cache"});}
-   catch(error){throw Error("No se pudo descargar modelo V4 "+id+": "+(error?.message||error));}
-   if(!response.ok)throw Error("No se pudo descargar modelo V4 "+id+" (HTTP "+response.status+")");
-   const gzip=await response.arrayBuffer();
+   // Etapa 63: en 4G una descarga puede cortarse; reintentar antes de rendirse.
+   let gzip=null,lastError=null;
+   for(let attempt=0;attempt<4&&!gzip;attempt++){
+    try{
+     const ctl=typeof AbortController!=="undefined"?new AbortController():null;
+     const timer=ctl?setTimeout(()=>ctl.abort(),45000):null;
+     const response=await fetch(url.href+(attempt?"?r="+attempt:""),
+      {cache:attempt?"reload":"force-cache",signal:ctl?.signal});
+     if(timer)clearTimeout(timer);
+     if(!response.ok)throw Error("HTTP "+response.status);
+     gzip=await response.arrayBuffer();
+    }catch(error){lastError=error;await new Promise(r=>setTimeout(r,600*(attempt+1)));}
+   }
+   if(!gzip)throw Error("No se pudo descargar modelo V4 "+id+": "+(lastError?.message||lastError));
    const raw=await new Response(new Blob([gzip]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
    value=new Uint8Array(raw);
   }else{
@@ -84,9 +93,17 @@ const originalV4=(()=>{
   const targets=kind==="people"?people:cars,items=kind==="people"?spec().characters:spec().vehicles;
   const done=kind==="people"?loadedPeople:loadedCars;
   if(done)return true;
+  const skipped=[];
   try{
    for(const v of items){
-    const data=await bytesFor(v.id);
+    let data;
+    try{data=await bytesFor(v.id);}
+    catch(error){
+     // Un personaje/vehículo secundario no debe bloquear todo el juego.
+     if(kind==="people"&&v.id===CAST[0])throw error;
+     console.warn("Modelo omitido, el juego sigue sin él:",v.id,error);
+     skipped.push(v.id);continue;
+    }
     const container=await B.SceneLoader.LoadAssetContainerAsync("",data,scene,null,".glb");
     const names=new Set(container.animationGroups.map(g=>g.name));
     const required=kind==="people"?["Idle","Walk","Run","Punch_L","Punch_R"]:["Direccion_Izquierda","Direccion_Derecha",...v.wheels.map(w=>"Rodar_"+w)];
@@ -98,6 +115,8 @@ const originalV4=(()=>{
     targets.set(v.id,{container,info:v});
     await loadYield25();
    }
+   if(!targets.size)throw Error("No cargó ningún modelo V4 de "+kind);
+   if(skipped.length)console.warn("Modelos V4 omitidos:",skipped.join(", "));
    if(kind==="people")loadedPeople=true;else loadedCars=true;
    return true;
   }catch(error){
@@ -352,7 +371,8 @@ const originalV4=(()=>{
  }
  function makePerson(index,hero=false){
   const id=hero?CAST[0]:CAST[1+((Math.max(1,index)-1)%9)];
-  const pack=people.get(id);if(!pack)throw Error("Personajes V4 sin preparar");
+  const pack=people.get(id)||people.values().next().value;
+  if(!pack)throw Error("Personajes V4 sin preparar");
   const {instance,groups}=instantiate(pack.container,index);
   const root=new B.TransformNode("persona_v4_"+index,scene),visual=new B.TransformNode("personaje_original_v4",scene);
   visual.parent=root;
@@ -392,7 +412,10 @@ const originalV4=(()=>{
  function makeCar(requested,x,z,heading=0,id=0){
   const name=requested;
   if(!FLEET.includes(name))throw Error('Modelo antiguo no permitido: '+name);
-  const pack=cars.get(name);if(!pack)throw Error("Vehículo V4 no autorizado o sin preparar: "+requested);
+  let pack=cars.get(name);
+  if(!pack){const type=SIZES[name]&&name.includes("mototaxi")||name.includes("canonera")?"caponera":name==="pulsar"||name==="taypan"?"moto":"carro";
+   pack=[...cars.values()].find(c=>(c.info.type||"carro")===type)||cars.values().next().value;}
+  if(!pack)throw Error("Vehículo V4 no autorizado o sin preparar: "+requested);
   const {instance,groups}=instantiate(pack.container,id+1000),info=pack.info;
   const root=new B.TransformNode("vehiculo_v4_"+name+"_"+id,scene);
   const visual=new B.TransformNode("carroceria_v4",scene);visual.parent=root;
