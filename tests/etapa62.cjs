@@ -1,0 +1,13 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert");
+const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const id=read("game/src/world/0412k-identidad60.js");
+assert(id.includes("trucos62-style")&&id.includes("orientation:portrait"),"píldoras centradas en vertical");
+assert(id.includes("old.hidden=show"),"sin botón redondo duplicado");
+const ctl=read("game/src/interface/0221-controls32.js");
+assert(!ctl.includes("#hud.riding #dashboard{bottom:calc(var(--u)"),"dashboard sin var(--u) inválida en #hud");
+assert(ctl.includes("#hud #cityStatus{top:calc"),"salud reubicada en vertical");
+assert(read("game/src/vehicles/0140-install-riders26.js").includes("playerHeld"),"NPC oculto si jugador tiene la moto");
+assert(read("game/src/world/0412i-sandino54.js").includes("trafficRider26.root.setEnabled(false)"),"NPC fuera al montar");
+assert(read("scripts/build_pwa.py").includes('version = "v62"'),"versión v62");
+console.log("ETAPA62_OK");

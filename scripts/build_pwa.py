@@ -95,7 +95,7 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
     for name in ["index.html", "style.css", "app.js", "sw.js"]:
         digest.update((WEB / name).read_bytes())
     build_id = digest.hexdigest()[:12]
-    version = "v61"
+    version = "v62"
     for name in ["index.html", "style.css", "app.js", "sw.js",
                  "manifest.webmanifest", "offline.html"]:
         shutil.copyfile(WEB / name, output / name)
@@ -105,14 +105,20 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
     (output / "version.json").write_text(json.dumps({"version": version, "build": build_id}))
     # Insignia de versión + aviso de actualización dentro del juego (solo copia web).
     badge = (
-        '<div id="nagua-version" style="position:fixed;right:8px;bottom:8px;z-index:99999;'
+        '<div id="nagua-version" title="Tocá para actualizar el juego" style="position:fixed;right:8px;bottom:8px;z-index:99999;'
         'background:rgba(10,20,28,.72);color:#fff;font:600 12px system-ui;padding:4px 8px;'
-        'border-radius:999px;pointer-events:none">' + version + '</div>'
+        'border-radius:999px;pointer-events:auto;cursor:pointer">⟳ ' + version + '</div>'
         '<script>(function(){var b="' + build_id + '";'
         'fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})'
         '.then(function(v){if(v.build&&v.build!==b){var d=document.getElementById("nagua-version");'
         'd.textContent="⟳ Actualizar a "+v.version;d.style.pointerEvents="auto";d.style.cursor="pointer";'
-        'd.onclick=function(){location.replace("./Managua.html?v="+v.build)}}}).catch(function(){})})();</script>'
+        'd.onclick=function(){purge(v.build)}}).catch(function(){})'
+        'var d0=document.getElementById("nagua-version");'
+        'function purge(build){var done=function(){location.replace("./Managua.html?v="+build+"&t="+Date.now())};'
+        'var jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}'
+        'try{if(window.caches)jobs.push(caches.keys().then(function(ns){return Promise.all(ns.filter(function(n){return n.indexOf("nagua-city-")===0}).map(function(n){return caches.delete(n)}))}))}catch(e){}'
+        'Promise.all(jobs).then(done,done)}'
+        'if(d0)d0.onclick=function(){purge(b)};})();</script>'
     )
     html = target.read_bytes()
     if b"</body>" in html:

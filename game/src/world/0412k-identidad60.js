@@ -7,7 +7,47 @@ function installIdentidad60(){
  const avenues=[-185,-111,-37,37,111,185];
  const signalized=new Set(['-111,37','-37,37','37,37','111,37','37,-111','37,-37','37,111']);
  // ---- Atlas único de señales (una sola textura nueva) ----
- const atlas=new B.DynamicTexture('Atlas señales60',{width:1024,height:512},scene,true);
+ st.phase='trucos';
+ // ---- Trucos de moto VISIBLES: botones grandes siempre al montar ----
+ try{
+  const bar=document.createElement('div');bar.id='trucos60';
+  bar.innerHTML='<button type="button" id="caballito60">🏍 Caballito</button>'+
+   '<button type="button" id="stoppie60">Stoppie</button>';
+  bar.style.cssText='position:absolute;right:calc(env(safe-area-inset-right,0px) + 150px);'+
+   'bottom:calc(env(safe-area-inset-bottom,0px) + 175px);z-index:60;display:none;gap:8px;pointer-events:none';
+  // Etapa 62: en vertical la barra iba pegada a la derecha y quedaba fuera/
+  // tapada; centrada sobre los pedales siempre se ve completa.
+  const tstyle=document.createElement('style');tstyle.id='trucos62-style';
+  tstyle.textContent='@media(orientation:portrait){#trucos60{left:50%!important;right:auto!important;'+
+   'transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 212px)!important;'+
+   'max-width:96vw}#trucos60 button{padding:13px 15px!important;font-size:14px!important}}'+
+   '@media(orientation:landscape) and (max-height:540px){#trucos60{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}}';
+  document.head.append(tstyle);
+  for(const b of bar.children)b.style.cssText='pointer-events:auto;touch-action:none;'+
+   'padding:14px 16px;border-radius:999px;border:2px solid #f0c987;background:#10202ce6;'+
+   'color:#fff3d8;font:700 15px system-ui,Arial,sans-serif;box-shadow:0 3px 10px #0007';
+  $('hud').append(bar);
+  const hold=(el,on,off)=>{let id=null;
+   el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;
+    el.setPointerCapture(id);el.style.background='#7a5a2ae6';on();});
+   const end=e=>{if(e.pointerId!==id)return;id=null;el.style.background='#10202ce6';off();};
+   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);};
+  hold(bar.children[0],()=>{buttons.stunt=1;buttons.accelerate=1;},()=>{buttons.stunt=0;buttons.accelerate=0;}); // caballito acelera solo: un dedo basta
+  hold(bar.children[1],()=>{buttons.stunt=1;buttons.brake=1;},
+   ()=>{buttons.stunt=0;buttons.brake=0;});
+  st.trucosBar=bar;
+  // Visibilidad propia: no depende de que el resto de la etapa termine.
+  scene.onBeforeRenderObservable.add(()=>{
+   const show=!!(driving&&current&&(current.bike||current.caponera)&&!current.bicycle);
+   bar.style.display=show?'flex':'none';
+   const old=document.getElementById('stunt');if(old)old.hidden=show;
+  });
+ }catch(e){st.trucosErr=String(e&&e.stack||e);}
+ st.phase='deferido';
+ setTimeout(()=>{
+ st.phase='atlas';
+ const atlas=new B.DynamicTexture('Atlas señales60',{width:1024,height:512},scene,false);
+ st.phase='atlas-creado';
  const c=atlas.getContext();
  const cell=(i,draw)=>{c.save();c.translate((i%4)*256,Math.floor(i/4)*256);draw();c.restore();};
  const oct=(x,y,r)=>{c.beginPath();for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;k?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();};
@@ -36,20 +76,25 @@ function installIdentidad60(){
  cell(7,()=>{c.fillStyle='#14509e';c.fillRect(8,38,240,180);c.strokeStyle='#fff';c.lineWidth=7;c.strokeRect(16,46,224,164);
   c.fillStyle='#fff';c.font='bold 44px Arial';c.textAlign='center';c.fillText('PARADA',128,104);
   c.font='bold 30px Arial';c.fillText('RUTA 110',128,160);});
- atlas.update(true);atlas.anisotropicFilteringLevel=8;
+ st.phase='atlas-dibujado';
+ atlas.update(false);
+ st.phase='atlas-subido';
  const signMat=new B.StandardMaterial('Señales60',scene);
  signMat.diffuseTexture=atlas;signMat.backFaceCulling=true;signMat.specularColor=new B.Color3(.05,.05,.05);
+ st.phase='signmat';
  const pole=pbr('Poste señal60','#8a8f94',.55,.5);
+ st.phase='pole';
  const signPlane=(add,idx,x,y,z,ry,size=1.15)=>{
   const m=B.MeshBuilder.CreatePlane('Señal60 '+idx,{width:size,height:size},scene);
   const uv=m.getVerticesData(B.VertexBuffer.UVKind),u0=(idx%4)/4,v0=1-Math.floor(idx/4)/2;
-  for(let i=0;i<uv.length;i+=2){uv[i]=u0+(1-uv[i])/4; // sistema diestro: sin espejouv[i+1]=v0-.5+uv[i+1]/2;}
+  for(let i=0;i<uv.length;i+=2){uv[i]=u0+(1-uv[i])/4;uv[i+1]=v0-.5+uv[i+1]/2;} // sistema diestro: sin espejo
   m.setVerticesData(B.VertexBuffer.UVKind,uv);
   m.position.set(x,y,z);m.rotation.y=ry;add(m,signMat);
   const back=m.clone('Señal60 dorso');back.position.set(x-Math.sin(ry)*.03,y,z-Math.cos(ry)*.03);
   back.rotation.y=ry+Math.PI;add(back,signMat);return m;};
  const post=(box,x,z,h=2.6)=>box('Poste60',x,groundAt(x,z)+h/2,z,.09,h,.09,pole);
  // ---- Señales en cruces de la retícula (fuera de calzada, mirando al conductor) ----
+ st.phase='centro';
  const rootCentro=makeDetailGroup('Señalización centro60',({box,add})=>{
   for(const ax of avenues)for(const az of avenues){
    if(Math.abs(ax)>190||Math.abs(az)>190)continue;
@@ -75,6 +120,7 @@ function installIdentidad60(){
  });
  registerDetail31(rootCentro,0,0,320);
  // ---- Sandino y Camino del Puerto: curva y bache en tierra ----
+ st.phase='tierra';
  const rootTierra=makeDetailGroup('Señalización tierra60',({box,add})=>{
   const spots=[[4,-392,30.4,0],[3,-318,30.4,0],[4,-272,57.4,0],[3,-240,30.4,Math.PI],
    [4,-196,43.6,-Math.PI/2],[3,-150,30.4,0],[4,-352,94.4,0],[3,-300,108,Math.PI]];
@@ -86,6 +132,7 @@ function installIdentidad60(){
  const wood=pbr('Madera identidad60','#7a5230',.9),zinc=pbr('Zinc identidad60','#c9cdca',.6,.4),
   bench=pbr('Banca identidad60','#2e6b8a',.8),grill=pbr('Comal60','#333333',.7,.4),
   tarp=pbr('Toldo fritanga60','#c0392b',.9),plastic=pbr('Silla plástica60','#e8e8e8',.6);
+ st.phase='identidad';
  const rootId=makeDetailGroup('Identidad Managua60',({box,cylinder,add})=>{
   const paradas=[[-30.4,20,Math.PI],[43.6,-20,Math.PI],[-117.6,80,0],[117.6,-80,Math.PI],[-330,30.4,0]];
   for(const [x,z,ry] of paradas){
@@ -122,6 +169,7 @@ function installIdentidad60(){
  const trunkM=pbr('Tronco color60','#5a5a5a',.6,.5);
  const branchCols=['#e84393','#f39c12','#16a085','#8e44ad','#e74c3c','#27ae60'].map((col,i)=>{
   const m=pbr('Rama color60 '+i,col,.7);m.emissiveColor=B.Color3.FromHexString(col).scale(.25);return m;});
+ st.phase='color';
  const rootColor=makeDetailGroup('Árboles de colores60',({box,cylinder,tube})=>{
   let seed=6060;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const spots=[];
@@ -157,27 +205,9 @@ function installIdentidad60(){
   const cement=scene.getMaterialByName('Cemento del centro59');
   if(cement){cement.bumpTexture=ntex;cement.bumpTexture.level=.5;st.cementoRelieve=true;}
  }catch(e){st.relieveErr=String(e&&e.stack||e);}
- // ---- Trucos de moto VISIBLES: botones grandes siempre al montar ----
- try{
-  const bar=document.createElement('div');bar.id='trucos60';
-  bar.innerHTML='<button type="button" id="caballito60">🏍 Caballito</button>'+
-   '<button type="button" id="stoppie60">Stoppie</button>';
-  bar.style.cssText='position:absolute;right:calc(env(safe-area-inset-right,0px) + 150px);'+
-   'bottom:calc(env(safe-area-inset-bottom,0px) + 175px);z-index:40;display:none;gap:8px;pointer-events:none';
-  for(const b of bar.children)b.style.cssText='pointer-events:auto;touch-action:none;'+
-   'padding:14px 16px;border-radius:999px;border:2px solid #f0c987;background:#10202ce6;'+
-   'color:#fff3d8;font:700 15px system-ui,Arial,sans-serif;box-shadow:0 3px 10px #0007';
-  $('hud').append(bar);
-  const hold=(el,on,off)=>{let id=null;
-   el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;
-    el.setPointerCapture(id);el.style.background='#7a5a2ae6';on();});
-   const end=e=>{if(e.pointerId!==id)return;id=null;el.style.background='#10202ce6';off();};
-   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);};
-  hold(bar.children[0],()=>{buttons.stunt=1;buttons.accelerate=1;},()=>{buttons.stunt=0;buttons.accelerate=0;}); // caballito acelera solo: un dedo basta
-  hold(bar.children[1],()=>{buttons.stunt=1;buttons.brake=1;},
-   ()=>{buttons.stunt=0;buttons.brake=0;});
-  st.trucosBar=bar;
- }catch(e){st.trucosErr=String(e&&e.stack||e);}
+
+ st.phase='identidad-lista';},600);
+ st.phase='listo';
  // ---- Animación subir/bajar suavizada + visibilidad de trucos ----
  let last60=performance.now(),prevPos=null;
  scene.onBeforeRenderObservable.add(()=>{
@@ -185,7 +215,7 @@ function installIdentidad60(){
   if(st.trucosBar){
    const show=!!(driving&&current&&(current.bike||current.caponera)&&!current.bicycle);
    st.trucosBar.style.display=show?'flex':'none';
-   const old=$('stunt');if(old&&show)old.hidden=false;
+   const old=$('stunt');if(old)old.hidden=show; // píldoras reemplazan al redondo, sin duplicar
   }
   if(driving&&current&&current.caponera){ // truco suave también en caponera
    const want=buttons.stunt&&state.speed>4 ? .2 : 0;
@@ -213,5 +243,4 @@ function installIdentidad60(){
    prevPos=p.clone();
   }else prevPos=null;
  });
-}
 }

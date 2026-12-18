@@ -116,6 +116,51 @@
 
   // Actualización automática: version.json nunca se cachea; si cambió, recarga una sola vez.
   const embeddedBuild = "__BUILD_ID__";
+  // Etapa 62: purgar service workers y cachés de versiones viejas del origen.
+  // No toca localStorage: el progreso del jugador se conserva.
+  const purgeOld = async (keepBuild) => {
+    try {
+      if ("serviceWorker" in navigator) {
+        for (const reg of await navigator.serviceWorker.getRegistrations()) {
+          const url = (reg.active || reg.waiting || reg.installing)?.scriptURL || "";
+          if (!url.includes(keepBuild)) await reg.unregister();
+        }
+      }
+      if ("caches" in window) {
+        for (const name of await caches.keys()) {
+          if (name.startsWith("nagua-city-") && !name.includes(keepBuild)) await caches.delete(name);
+        }
+      }
+    } catch {}
+  };
+  const forceUpdate = async (build) => {
+    try {
+      if ("serviceWorker" in navigator) {
+        for (const reg of await navigator.serviceWorker.getRegistrations()) await reg.unregister();
+      }
+      if ("caches" in window) {
+        for (const name of await caches.keys()) {
+          if (name.startsWith("nagua-city-")) await caches.delete(name);
+        }
+      }
+    } catch {}
+    location.replace("./Managua.html?v=" + (build || embeddedBuild) + "&t=" + Date.now());
+  };
+  const updateBtn = document.getElementById("update-game");
+  if (updateBtn) { updateBtn.hidden = false; updateBtn.onclick = () => forceUpdate(); }
+  // Si el SW que controla la página es de una build vieja, purgar y recargar una vez.
+  (async () => {
+    try {
+      const ctrl = navigator.serviceWorker?.controller;
+      if (ctrl && embeddedBuild !== "__BUILD" + "_ID__" && !ctrl.scriptURL.includes(embeddedBuild)) {
+        const key = "nagua-purge-" + embeddedBuild;
+        await purgeOld(embeddedBuild);
+        if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, "1"); location.reload(); }
+      } else if (embeddedBuild !== "__BUILD" + "_ID__") {
+        purgeOld(embeddedBuild);
+      }
+    } catch {}
+  })();
   const checkVersion = async () => {
     try {
       const r = await fetch("./version.json?t=" + Date.now(), {cache: "no-store"});
@@ -126,7 +171,7 @@
       if (v.build && embeddedBuild !== "__BUILD" + "_ID__" && v.build !== embeddedBuild) {
         const key = "nagua-update-" + v.build;
         const btn = document.getElementById("update-game");
-        if (btn) { btn.hidden = false; btn.onclick = () => location.replace("./?v=" + v.build); }
+        if (btn) { btn.hidden = false; btn.onclick = () => forceUpdate(v.build); }
         if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, "1"); location.replace("./?v=" + v.build); }
       }
     } catch {}

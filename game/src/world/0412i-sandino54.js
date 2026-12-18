@@ -699,7 +699,7 @@ function installStage58(){
                  v.root.position.y, v.root.position.z+rz*side*doorOff+fz*(bike?-.15:-.25));
   const seatPt=V(v.root.position.x+rx*side*(bike?0:.36)+fx*(bike?-.1:.3),
                  v.root.position.y+(bike?.85:.5), v.root.position.z+rz*side*(bike?0:.36)+fz*(bike?-.1:.3));
-  v.traffic=false;v.trafficSpeed=0;v.playerHeld=true;
+  v.traffic=false;v.trafficSpeed=0;v.playerHeld=true;if(v.trafficRider26)v.trafficRider26.root.setEnabled(false); // un solo conductor: fuera el NPC al montar
   st.anim={v,entering,bike,side,t:0,dur:bike?1.15:1.7,door:doorSetup58(v),doorPhase:0,
            from:player.root.position.clone(),doorPt,seatPt,exitPt:doorPt.clone()};
   if(!entering){player.root.parent=null;player.root.position.copyFrom(seatPt);player.root.setEnabled(true);resetPose(player);}
