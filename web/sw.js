@@ -45,7 +45,7 @@ self.addEventListener("fetch", event => {
     return;
   }
   // Assets de streaming con hash: cache-first para siempre (inmutables).
-  if (url.pathname.startsWith(scope.pathname + "assets/stream/") || url.pathname.startsWith(scope.pathname + "assets/armas68/")) {
+  if (url.pathname.startsWith(scope.pathname + "assets/stream/") || url.pathname.startsWith(scope.pathname + "assets/armas68/") || url.pathname.startsWith(scope.pathname + "assets/barrio69/")) {
     event.respondWith((async () => {
       const cache = await caches.open(ASSET_CACHE);
       const hit = await cache.match(request);

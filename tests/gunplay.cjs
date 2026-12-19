@@ -10,8 +10,8 @@ const read=p=>fs.readFileSync(path.join(__dirname,"../game/src",p),"utf8");
  const state={cash:1000,purchases:0,owned:{}};
  assert.equal(commerce.purchase(state,{price:600,type:"weapon",weapon:"rifle"}),true);
  assert.equal(commerce.purchase(state,{price:600,type:"weapon",weapon:"rifle"}),false);
- assert.equal(commerce.purchase(state,{price:1,type:"weapon",weapon:"bazooka"}),false);
- assert.equal(state.cash,400);
+ assert.equal(commerce.purchase(state,{price:1,type:"weapon",weapon:"bazooka"}),true); // etapa68: bazooka comprable
+ assert.equal(state.cash,399);
 }
 
 class V{
