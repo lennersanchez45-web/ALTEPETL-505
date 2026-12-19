@@ -23,3 +23,11 @@ assert(barrio.includes("poner69('casa-rustica'"),"respaldo casa69 si falla GLB")
 assert(barrio.includes("if(distCalle(x,z)<.25){st.enCalle++"),"nada en la calle");
 assert(barrio.includes("instantiateModelsToScene"),"instancias compartidas");
 console.log("ETAPA72_OK variantes=4 totalKB="+Math.round(total/1024));
+// Sin letrero grande de misiones y sin paredes invisibles en el barrio
+const guia=read("game/src/world/0412q-guia71.js");
+assert(!guia.includes("max-width:min(92vw,430px)"),"sin letrero grande");
+assert(guia.includes("max-width:46vw")&&guia.includes("border-radius:999px"),"píldora discreta");
+assert(!barrio.includes("addWorldBox(-398.6"),"sin pared invisible oeste");
+assert(barrio.includes("salida calle central sur libre"),"hueco calle central");
+assert(barrio.includes("salidas este libres"),"huecos calles este");
+assert(barrio.includes("st.salidasLibres72=true"),"salidas libres marcadas");

@@ -84,10 +84,12 @@ function installGuia71(){
  // HUD de guía: un solo div, sin mallas 3D, no bloquea toques.
  const hud=document.createElement('div');
  hud.id='guia71';hud.hidden=true;
- hud.style.cssText='position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:14;'+
-  'max-width:min(92vw,430px);background:rgba(10,26,22,.88);color:#f2f5e4;border:1px solid #d7b56d;'+
-  'border-radius:12px;padding:10px 14px;font:14px/1.45 system-ui,sans-serif;pointer-events:none;'+
-  'box-shadow:0 4px 18px rgba(0,0,0,.35)';
+ // Etapa72: sin letrero grande; píldora discreta arriba a la izquierda,
+ // solo título y distancia (el detalle va en el marcador del minimapa).
+ hud.style.cssText='position:fixed;top:58px;left:8px;z-index:14;'+
+  'max-width:46vw;background:rgba(10,26,22,.72);color:#f2f5e4;border:1px solid rgba(215,181,109,.6);'+
+  'border-radius:999px;padding:4px 10px;font:11px/1.3 system-ui,sans-serif;pointer-events:none;'+
+  'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
  document.body.append(hud);
  let ultimoTexto='',ultimaEval=-1,avisada=false;
 
@@ -133,11 +135,8 @@ function installGuia71(){
   const dist=Math.round(Math.hypot(pos.x-obj.x,pos.z-obj.z));
   // Marcador: solo si no hay destino del jugador o ya es de la guía.
   if(!waypoint||waypoint.guia71)waypoint={x:obj.x,z:obj.z,label:obj.titulo,guia71:true};
-  const texto=obj.titulo+' · '+dist+' m\n'+obj.texto;
-  if(texto!==ultimoTexto){ultimoTexto=texto;hud.textContent=''; 
-   const b=document.createElement('b');b.textContent=obj.titulo+' · '+dist+' m';
-   const p=document.createElement('div');p.textContent=obj.texto;
-   hud.replaceChildren(b,p);}
+  const texto='◆ '+obj.titulo+' · '+dist+' m';
+  if(texto!==ultimoTexto){ultimoTexto=texto;hud.textContent=texto;}
   if(hud.hidden)hud.hidden=false;
   if(!avisada){avisada=true;toast('Guía de inicio: seguí el marcador dorado del minimapa');}
  };

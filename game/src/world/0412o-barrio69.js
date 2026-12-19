@@ -238,13 +238,22 @@ function installBarrio69(){
  citySign('Barrio La Quebrada',entrada,V(-398,h69(-398,114)+2.75,114.1),6.4);
  data.places.push(['Barrio La Quebrada',-338,148]);
  // Cierre perimetral sur/este con cerca y monte (sin pared invisible sola)
+ // Cierre SOLO donde hay cerca visible y con huecos en cada calle:
+ // nada de paredes invisibles tapando salidas (etapa72).
  const cierre=makeDetailGroup('Cierre barrio69',({box,cylinder})=>{
-  for(let x=-396;x<=-276;x+=4)box('Cerca perimetral69',x,h69(x,186)+.65,186,4,1.3,.14,madera);
-  for(let z=118;z<=186;z+=4)box('Cerca perimetral69',-273.5,h69(-273.5,z)+.65,z,.14,1.3,4,madera);
-  for(let x=-396;x<=-276;x+=12)cylinder('Poste cierre69',x,h69(x,186)+.8,186,.09,1.6,madera);
+  for(let x=-396;x<=-276;x+=4){
+   if(Math.abs(x+338)<5)continue; // salida calle central sur libre
+   box('Cerca perimetral69',x,h69(x,186)+.65,186,4,1.3,.14,madera);}
+  for(let z=118;z<=186;z+=4){
+   if(Math.abs(z-128)<5||Math.abs(z-158)<5)continue; // salidas este libres
+   box('Cerca perimetral69',-273.5,h69(-273.5,z)+.65,z,.14,1.3,4,madera);}
+  for(let x=-396;x<=-276;x+=12){if(Math.abs(x+338)<5)continue;
+   cylinder('Poste cierre69',x,h69(x,186)+.8,186,.09,1.6,madera);}
  });
  registerDetail31(cierre,-335,186,150);
- addWorldBox(-336,186.4,124,.5);addWorldBox(-273.1,152,.5,72);
- addWorldBox(-398.6,150,.5,76);
+ // Colisión pegada a la cerca visible, en segmentos con los mismos huecos.
+ for(const[a,b]of[[-398,-343],[-333,-274]])addWorldBox((a+b)/2,186,b-a,.4);
+ for(const[a,b]of[[114,123],[133,153],[163,188]])addWorldBox(-273.5,(a+b)/2,.4,b-a);
+ st.salidasLibres72=true;
  st.nombre='Barrio La Quebrada';
 }
