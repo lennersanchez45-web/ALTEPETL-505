@@ -3285,8 +3285,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2058,
-      "sha256": "66e48a15a5ad7e77d284e848159d71c4f927cff16e2457266b65e40f139bceba"
+      "utf8Bytes": 3262,
+      "sha256": "cf854332c4e10d3480c91fb84c9136404318624e43ea9adc2f3ef18f6844edc4"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3471,6 +3471,14 @@
       "type": "FunctionDeclaration",
       "utf8Bytes": 6979,
       "sha256": "f3fcafd98a76fd15a2673394cd09e48e38d203a9a2b7b2666fb5baf3aea7fdc6"
+    },
+    {
+      "path": "game/src/world/0412r-animales73.js",
+      "group": "world",
+      "symbol": "installAnimales73",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 9590,
+      "sha256": "371bc3b2b9387af7252e46cf0100a4bc87779bdd7f041231e1a2342340cba718"
     },
     {
       "path": "game/src/engine/0413-install-story42.js",

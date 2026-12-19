@@ -9,5 +9,5 @@ assert(!ctl.includes("#hud.riding #dashboard{bottom:calc(var(--u)"),"dashboard s
 assert(ctl.includes("#hud #cityStatus{top:calc"),"salud reubicada en vertical");
 assert(read("game/src/vehicles/0140-install-riders26.js").includes("playerHeld"),"NPC oculto si jugador tiene la moto");
 assert(read("game/src/world/0412i-sandino54.js").includes("trafficRider26.root.setEnabled(false)"),"NPC fuera al montar");
-assert(read("scripts/build_pwa.py").includes('version = "v72"'),"versión v72 (actualizada en etapa 67)");
+assert(read("scripts/build_pwa.py").includes('version = "v73"'),"versión v73 (actualizada en etapa 67)");
 console.log("ETAPA62_OK");
