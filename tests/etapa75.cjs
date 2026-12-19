@@ -2,7 +2,7 @@
 // Etapa 75: hacienda al lado del barrio (sur, tierra) + optimización.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert");
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
-assert(read("scripts/build_pwa.py").includes('version = "v75"'),"versión v75");
+assert(read("scripts/build_pwa.py").includes('version = "v76"'),"versión v76");
 const hac=read("game/src/world/0412s-hacienda74.js");
 assert(hac.includes("const CX=-338,CZ=228"),"hacienda al sur del barrio, no en la avenida");
 assert(!hac.includes("CX=-234"),"sin centro viejo en la ciudad");

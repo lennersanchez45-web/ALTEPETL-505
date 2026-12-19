@@ -13,7 +13,7 @@ function installWorld31(){installDistrict31();installPort31();installWardrobe31(
    if(root.isEnabled()!==on)root.setEnabled(on);if(on)active++;
    // Etapa 75: celdas de detalle lejanas apagadas aunque la raíz esté activa
    if(on)for(const cm of root.getChildMeshes()){const md=cm.metadata;
-    if(md&&md.cx75!==undefined){const ddx=p.x-md.cx75,ddz=p.z-md.cz75,con=ddx*ddx+ddz*ddz<215*215;
+    if(md&&md.cx75!==undefined){const ddx=p.x-md.cx75,ddz=p.z-md.cz75,con=ddx*ddx+ddz*ddz<190*190;
      if(cm.isEnabled()!==con)cm.setEnabled(con);}}}
   district31.active=active;district31.checks57=(district31.checks57||0)+1;});}
 

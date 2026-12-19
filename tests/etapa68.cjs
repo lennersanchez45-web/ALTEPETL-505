@@ -6,7 +6,7 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const armas=read("game/src/world/0412n-armas68.js");
 
-assert(read("scripts/build_pwa.py").includes('version = "v75"'),"versión v75");
+assert(read("scripts/build_pwa.py").includes('version = "v76"'),"versión v76");
 assert(read("scripts/build_pwa.py").includes('"armas68"'),"build copia assets de armas");
 assert(read("web/sw.js").includes("assets/armas68/"),"SW cachea armas");
 assert(read("game/src/engine/0404-install42.js").includes("installArmas68()"),"instalado en boot");

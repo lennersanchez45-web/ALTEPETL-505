@@ -14,7 +14,7 @@ assert(paths.some(p=>p.endsWith("0412m-negocios66.js")),"módulo en el manifiest
 assert(paths.indexOf("game/src/world/0412m-negocios66.js")>
  paths.indexOf("game/src/world/0412l-afinado65.js"),"después del afinado65");
 assert(read("game/src/engine/0404-install42.js").includes("installNegocios66()"),"instalado en la cadena");
-assert(read("scripts/build_pwa.py").includes('version = "v75"'),"versión v75");
+assert(read("scripts/build_pwa.py").includes('version = "v76"'),"versión v76");
 
 // --- Rubros investigados, nombres propios, sin marcas ---
 for(const kind of["pulperia","fritanga","ferreteria","farmacia","panaderia","barberia",

@@ -6,7 +6,7 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const barrio=read("game/src/world/0412o-barrio69.js");
 
-assert(read("scripts/build_pwa.py").includes('version = "v75"'),"versión v75");
+assert(read("scripts/build_pwa.py").includes('version = "v76"'),"versión v76");
 assert(read("scripts/build_pwa.py").includes('"barrio69"'),"build copia assets barrio69");
 assert(read("web/sw.js").includes("assets/barrio69/"),"SW cachea barrio69");
 assert(read("game/src/engine/0404-install42.js").includes("installBarrio69()"),"instalado en boot");
