@@ -3457,6 +3457,14 @@
       "sha256": "ef019dd7d16d562a337ea2ba790c5e37c4128c19126e6f9025c5e8e8820e47bd"
     },
     {
+      "path": "game/src/world/0412p-casas70.js",
+      "group": "world",
+      "symbol": "installCasas70",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 5922,
+      "sha256": "f8f044af06249a4a668c4b742e98cb7563d0fb07e1948ea5fff5c862bb4889f7"
+    },
+    {
       "path": "game/src/engine/0413-install-story42.js",
       "group": "engine",
       "symbol": "installStory42",
