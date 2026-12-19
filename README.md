@@ -2,6 +2,13 @@
 
 Repositorio oficial del juego de conducción y exploración de Managua.
 
+> **¿Sos un agente de IA o llegás nuevo al proyecto?** Leé primero
+> [AGENTS.md](AGENTS.md) y la [guía completa para agentes](docs/GUIA_AGENTES.md):
+> cómo clonar con Git LFS (sin eso el HTML base es solo un puntero de
+> 134 bytes), cómo reconstruir y ejecutar el juego, estado actual (v77)
+> y las reglas del dueño. Juego publicado:
+> https://lennersanchez45-web.github.io/ALTEPETL-505/
+
 ## Dirección del juego
 
 - Explorar la ciudad, conducir carros y motos y realizar piruetas.
