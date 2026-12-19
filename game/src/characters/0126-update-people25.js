@@ -13,14 +13,18 @@ const pedestrianTurnOptions25Even=[pedestrianTurnValues25[0],pedestrianTurnValue
 // Un grupo limitado de peatones V4 acompaña al jugador: los mismos GLB
 // se reubican en aceras de barrios cercanos, lejos del campo de visión.
 let peopleStreamClockV4=0;
+const peopleStreamRoadsV4=[-111,-37,37,111];
+const peopleStreamLanesV4=peopleStreamRoadsV4.map(center=>({axis:'z',center,near:0}))
+ .concat(peopleStreamRoadsV4.map(center=>({axis:'x',center,near:0})));
 function streamPeopleV4(dt){
  if(typeof inWorld!=="function"||typeof groundAt!=="function")return;
  peopleStreamClockV4+=dt;
  if(peopleStreamClockV4<1.1)return;
  peopleStreamClockV4=0;
  const hero=driving?current.root.position:player.root.position;
- const roads=[-111,-37,37,111];
  const cap=quality==='low'?12:18;
+ for(const lane of peopleStreamLanesV4)lane.near=Math.abs(lane.axis==='z'?hero.x-lane.center:hero.z-lane.center);
+ peopleStreamLanesV4.sort((a,b)=>a.near-b.near);
  for(let i=0;i<pedestrians.length;i++){
   const p=pedestrians[i];
   if(p.trafficRider26)continue;
@@ -29,26 +33,29 @@ function streamPeopleV4(dt){
    continue;
   }
   if(typeof followerStream25==="function"&&followerStream25(p,hero))continue;
-  const distance=Math.hypot(p.root.position.x-hero.x,p.root.position.z-hero.z);
-  if(distance<115&&!p.lifeV4NeedsPlace){
+  const dxHero=p.root.position.x-hero.x,dzHero=p.root.position.z-hero.z,distance2=dxHero*dxHero+dzHero*dzHero;
+  if(distance2<115*115&&!p.lifeV4NeedsPlace){
    p.lifeV4Active=true;continue;
   }
-  if(distance<120&&!p.lifeV4NeedsPlace)continue;
+  if(distance2<120*120&&!p.lifeV4NeedsPlace)continue;
   if(p.downUntil>gameplayTime)continue;
   let placed=false;
-  const lanes=roads.map(x=>({axis:'z',center:x,near:Math.abs(hero.x-x)}))
-   .concat(roads.map(z=>({axis:'x',center:z,near:Math.abs(hero.z-z)})))
-   .sort((a,b)=>a.near-b.near);
-  for(let j=0;j<lanes.length&&!placed;j++){
-   const lane=lanes[(i+j)%lanes.length];
+  for(let j=0;j<peopleStreamLanesV4.length&&!placed;j++){
+   const lane=peopleStreamLanesV4[(i+j)%peopleStreamLanesV4.length];
    if(lane.near>95)continue;
    const side=(i+j)%2?1:-1;
    const pavement=lane.center+side*(7.8+(i%3)*.9);
    const along=(lane.axis==='z'?hero.z:hero.x)+((i+j)%2?1:-1)*(25+(i%7)*9+j*3);
    const x=lane.axis==='z'?pavement:along,z=lane.axis==='z'?along:pavement;
    if(!inWorld(x,z)||blocked(x,z,.31,null,true))continue;
-   if(Math.hypot(x-hero.x,z-hero.z)<22)continue;
-   if(pedestrians.some(o=>o!==p&&o.lifeV4Active&&Math.hypot(o.root.position.x-x,o.root.position.z-z)<2.1))continue;
+   const heroDx=x-hero.x,heroDz=z-hero.z;if(heroDx*heroDx+heroDz*heroDz<22*22)continue;
+   let occupied=false;
+   for(let k=0;k<pedestrians.length;k++){
+    const other=pedestrians[k];if(other===p||!other.lifeV4Active)continue;
+    const ox=other.root.position.x-x,oz=other.root.position.z-z;
+    if(ox*ox+oz*oz<2.1*2.1){occupied=true;break;}
+   }
+   if(occupied)continue;
    p.root.position.set(x,groundAt(x,z),z);
    p.root.rotation.y=lane.axis==='z'?side>0?0:Math.PI:side*Math.PI/2;
    p.direction=(i+j)%2?1:-1;p.speed=0;
