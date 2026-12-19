@@ -6,5 +6,5 @@ assert(merge.includes('thinInstanceSetBuffer'),'thin instances por zona');
 assert(merge.includes('st.datos.push'),'datos compactos por colocación');
 assert(merge.includes('district31.roots.push(root)'),'culling por zona');
 assert(read('game/src/engine/0404-install42.js').includes('optim80()'),'optim80 instalada');
-assert(read('scripts/build_pwa.py').includes('version = "v80"'),'versión v80');
+assert(read('scripts/build_pwa.py').includes('version = "v81"'),'versión v81');
 console.log('ETAPA80_OK corn-island thin-zonas datos-compactos v80');

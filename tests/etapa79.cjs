@@ -10,5 +10,5 @@ for(const f of ['game/src/world/0442-gardens46.js']){
  assert(!s.includes('createInstance'),'sin instancias por planta '+f);
 }
 assert(read('game/src/engine/0404-install42.js').includes('optim79()'),'optim79 instalada');
-assert(read('scripts/build_pwa.py').includes('version = "v80"'),'versión v80');
-console.log('ETAPA79_OK thin-gardens optim79 v80');
+assert(read('scripts/build_pwa.py').includes('version = "v81"'),'versión v81');
+console.log('ETAPA79_OK thin-gardens optim79 v81');

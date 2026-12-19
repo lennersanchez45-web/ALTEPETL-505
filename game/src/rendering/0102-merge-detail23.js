@@ -341,3 +341,86 @@ function optim80(){
  st.datosBytes=st.datos.length*5*4; // 5 números por colocación, como Corn Island
  return st;
 }
+// Etapa 81 (optimización brutal, teléfono): el juego seguía trabado en el
+// ZTE con ~1.400 llamadas de dibujo. Tres frentes sin bajar calidad visible:
+// 1) Superceldas de 148 m: las fusiones 76/79 (celda 74 m) y estáticos
+//    congelados restantes se refusionan por material en supercelda 2x2,
+//    mitad de llamadas por zona visible, misma geometría/materiales.
+// 2) Congelado total estático: matrices y materiales solo-estáticos se
+//    congelan y se bloquea el mecanismo de materiales sucios de Babylon.
+// 3) Sombras con criterio: piezas estáticas diminutas (<0,6 m) dejan de
+//    proyectar sombra (invisible a esa escala) y salen del pase de sombra.
+function optim81(){
+ const st=stage42.optim81=stage42.optim81||{pasadas:0,fusionadas:0,nuevas:0,matricesCongeladas:0,materialesCongelados:0,sombrasQuitadas:0};
+ const excluir=/puerta|door|arma|weapon|jugador|player|vehiculo|vehicle|carro|moto|bus|peaton|pedestrian|animal|gallo|gallina|perro|vaca|cerdo|agua|water|cielo|sky|sol |sun|neon|pantalla|screen|freno|brake|semaforo|item|recog|pieza80|zona80/i;
+ const esEstatica=m=>{
+  if(!m||m.isDisposed()||!m.getTotalVertices||!m.getTotalVertices())return false;
+  if(m.skeleton||m.morphTargetManager||m.billboardMode||m.thinInstanceCount>0)return false;
+  if(m.subMeshes&&m.subMeshes.length>1)return false;
+  const mat=m.material;
+  if(!mat||(B.MultiMaterial&&mat instanceof B.MultiMaterial))return false;
+  if(mat.alpha!==undefined&&mat.alpha<1)return false;
+  if(mat.needAlphaBlending&&mat.needAlphaBlending())return false;
+  if(excluir.test(m.name||'')||excluir.test(mat.name||''))return false;
+  let a=m,distrito=false;
+  while(a){if(a.animations&&a.animations.length)return false;
+   if(excluir.test(a.name||''))return false;
+   if(a.metadata&&a.metadata.r31!==undefined)distrito=true;a=a.parent;}
+  return m.isWorldMatrixFrozen||distrito||/^Fusion7[69]/.test(m.name||'');
+ };
+ // 1) Refusión en superceldas de 148 m por material.
+ const grupos=new Map();let candidatas=0;
+ for(const m of scene.meshes.slice()){
+  if(!esEstatica(m))continue;
+  m.computeWorldMatrix(true);
+  const c=m.getBoundingInfo().boundingSphere.centerWorld;
+  if(Math.abs(c.x)>900||Math.abs(c.z)>900)continue;
+  const cx=Math.floor(c.x/148),cz=Math.floor(c.z/148);
+  const kinds=m.getVerticesDataKinds?m.getVerticesDataKinds().join():'inst';
+  const key=cx+','+cz+':'+m.material.uniqueId+':'+m.overrideMaterialSideOrientation+':'+(m.castShadow?1:0)+':'+kinds;
+  const g=grupos.get(key)||{cx,cz,mat:m.material,list:[],cast:!!m.castShadow,recv:false};
+  g.recv=g.recv||!!m.receiveShadows;g.list.push(m);grupos.set(key,g);candidatas++;
+ }
+ let fusionadas=0,nuevas=0;
+ for(const g of grupos.values()){
+  if(g.list.length<2)continue;
+  let joined=null;
+  try{joined=B.Mesh.MergeMeshes(g.list,true,true,undefined,false,false);}catch(e){joined=null;}
+  if(!joined)continue;
+  const root=new B.TransformNode('Fusion81 '+g.cx+','+g.cz,scene);
+  joined.name='Fusion81 '+(g.mat.name||'');
+  joined.parent=root;joined.material=g.mat;joined.isPickable=false;
+  joined.castShadow=g.cast;joined.receiveShadows=g.recv;
+  joined.doNotSyncBoundingInfo=true;joined.freezeWorldMatrix();
+  root.metadata={x31:g.cx*148+74,z31:g.cz*148+74,r31:185};
+  district31.roots.push(root);
+  fusionadas+=g.list.length;nuevas++;
+ }
+ // 2) Congelar matrices estáticas y materiales solo-estáticos.
+ const usoDinamico=new Set(),usoEstatico=new Set();let matrices=0;
+ for(const m of scene.meshes){
+  if(!m.material||(B.MultiMaterial&&m.material instanceof B.MultiMaterial))continue;
+  if(esEstatica(m)||/^Fusion81/.test(m.name||'')){
+   usoEstatico.add(m.material);
+   if(!m.isWorldMatrixFrozen){try{m.freezeWorldMatrix();matrices++;}catch(e){}}
+  }else usoDinamico.add(m.material);
+ }
+ let congelados=0;
+ for(const mat of usoEstatico){
+  if(usoDinamico.has(mat)||mat.isFrozen)continue;
+  try{mat.freeze();congelados++;}catch(e){}
+ }
+ try{scene.blockMaterialDirtyMechanism=true;}catch(e){}
+ // 3) Sombras: piezas estáticas diminutas no proyectan.
+ let sombras=0;
+ for(const m of scene.meshes){
+  if(!m.castShadow||!esEstatica(m))continue;
+  const s=m.getBoundingInfo().boundingSphere.radiusWorld;
+  if(s<0.6){m.castShadow=false;sombras++;}
+ }
+ st.pasadas++;st.fusionadas+=fusionadas;st.nuevas+=nuevas;
+ st.matricesCongeladas+=matrices;st.materialesCongelados+=congelados;
+ st.sombrasQuitadas+=sombras;st.candidatas=candidatas;
+ st.mallas=scene.meshes.length;st.materiales=scene.materials.length;
+ return st;
+}
