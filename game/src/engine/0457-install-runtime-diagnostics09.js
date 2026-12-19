@@ -3,7 +3,7 @@ function installRuntimeDiagnostics09(B,scene,engine,getContext,instrumentArg,gpu
  function inventory(){
   const activeRaw=scene.getActiveMeshes?.(),activeData=activeRaw?.data||[],activeCount=activeRaw?.length??activeData.length,active=new Set(activeData.slice(0,activeCount));
   const countMesh=m=>{const indices=m.getTotalIndices?.()??m.geometry?.getTotalIndices?.()??0;return Math.max(0,indices/3)*(m.thinInstanceCount>0?m.thinInstanceCount:1);};
-  const summarize=meshes=>{const materials=new Set();let triangles=0,activeTriangles=0,activeMeshes=0;for(const m of meshes){triangles+=countMesh(m);if(active.has(m)){activeMeshes++;activeTriangles+=countMesh(m);}if(m.material)materials.add(m.material.uniqueId??m.material);}return {meshes:meshes.length,activeMeshes,triangles,activeTriangles,materials:materials.size};};
+  const summarize=meshes=>{const materials=new Set(),activeMaterials=new Set();let triangles=0,activeTriangles=0,activeMeshes=0;for(const m of meshes){triangles+=countMesh(m);if(m.material)materials.add(m.material.uniqueId??m.material);if(active.has(m)){activeMeshes++;activeTriangles+=countMesh(m);if(m.material)activeMaterials.add(m.material.uniqueId??m.material);}}return {meshes:meshes.length,activeMeshes,triangles,activeTriangles,materials:materials.size,activeMaterials:activeMaterials.size};};
   const all=summarize(scene.meshes),byZone=[];
   if(typeof zones!=='undefined'&&zones?.values)for(const [id,zone] of zones){const stat=summarize(zone.meshes||[]);byZone.push({id,...stat});}
   return {...all,sceneMaterials:scene.materials.length,zones:byZone};
