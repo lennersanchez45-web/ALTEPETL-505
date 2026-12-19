@@ -3465,6 +3465,14 @@
       "sha256": "f8f044af06249a4a668c4b742e98cb7563d0fb07e1948ea5fff5c862bb4889f7"
     },
     {
+      "path": "game/src/world/0412q-guia71.js",
+      "group": "world",
+      "symbol": "installGuia71",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 6979,
+      "sha256": "f3fcafd98a76fd15a2673394cd09e48e38d203a9a2b7b2666fb5baf3aea7fdc6"
+    },
+    {
       "path": "game/src/engine/0413-install-story42.js",
       "group": "engine",
       "symbol": "installStory42",

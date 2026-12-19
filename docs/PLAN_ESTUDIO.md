@@ -73,3 +73,14 @@ managua, fritanga callejera en Sandino (ver docs/IDENTIDAD_MANAGUA.md).
 Cemento con relieve y juntas de losa. Botones grandes Caballito/Stoppie
 siempre visibles al montar moto; animación subir/bajar con caminata y
 orientación al movimiento, arco reducido.
+
+## Etapa 71 — Primeros 10 minutos guiados + rotación anti-farmeo ✅
+Jugador nuevo (jobsDone=0): HUD paso a paso con marcador y distancia —
+Taller de Motos → aceptar repuesto → entregar en puesto de cacao →
+segunda comisión distinta (medicina, Farmacia Sandino) → entregar y la
+guía se cierra. Progreso en `guia71` dentro del guardado esquema 1
+(campo aditivo); partidas viejas con jobsDone>0 nacen con guía cerrada.
+Rotación: la última comisión cobrada (`ultimaComision71`, persistente)
+no se repite de inmediato — la tienda la muestra deshabilitada como
+«disponible tras otra comisión»; mata la granja almuerzo 16 m/C$90 sin
+tocar precios ni recompensas. Guía evaluada a 5 Hz, sin mallas nuevas.
