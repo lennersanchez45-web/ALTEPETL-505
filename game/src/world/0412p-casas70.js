@@ -108,6 +108,10 @@ function installCasas70(){
     await poner70('arbusto-flores70',neg.x-6.1,neg.z+3.4,rnd()*6.28,.95,{r:.55,veg:true});
    }
    st.modelos=Object.values(contenedores).filter(Boolean).length;
+   // Etapa 75: fusionar los props sueltos por celda/material (menos
+   // llamadas de dibujo, misma apariencia); el culling pasa a district31.
+   try{st.fusion75=fusionarInstancias75(colocados,74,'Casas70 fusion75');colocados.length=0;}
+   catch(e){st.fusionErr75=String(e&&e.stack||e);console.error('C70F75',e);}
   }catch(e){st.err=String(e&&e.stack||e);console.error('C70',e);}
  })();
 }

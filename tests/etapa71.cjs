@@ -6,7 +6,7 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const src=read("game/src/world/0412q-guia71.js");
 
-assert(read("scripts/build_pwa.py").includes('version = "v74"'),"versión v74");
+assert(read("scripts/build_pwa.py").includes('version = "v75"'),"versión v75");
 assert(read("game/src/engine/0404-install42.js").includes("installGuia71()"),"instalado en boot");
 const manifest=JSON.parse(read("game/manifest.json"));
 assert(manifest.segments.some(s=>s.path==="game/src/world/0412q-guia71.js"),"módulo en manifiesto");

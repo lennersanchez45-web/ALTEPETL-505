@@ -5,7 +5,7 @@ function installImage35(){
  $('adaptive35').value=stage35.settings.mode;$('target35').value=String(stage35.settings.target);$('sharp35').value=String(stage35.settings.sharp);
  const change=()=>{stage35.settings.mode=$('adaptive35').value;stage35.settings.target=+$('target35').value;stage35.settings.sharp=+$('sharp35').value;savePrefs35();engine.setHardwareScalingLevel(stage35.baseScale);resetBudget35();sharpenSettings35();};for(const id of ['adaptive35','target35','sharp35'])$(id).addEventListener('change',change);
  const before=settings;settings=function(){before();resetBudget35();sharpenSettings35();};
- const oldShadow=updateShadowList;updateShadowList=function(){oldShadow();if(quality!=='low'&&shadow?.getShadowMap()){const moving=driving&&Math.abs(state.speed)>10;shadow.getShadowMap().refreshRate=stage35.controller.ratio<.78&&!moving?2:1;}};
+ const oldShadow=updateShadowList;updateShadowList=function(){oldShadow();if(quality!=='low'&&shadow?.getShadowMap()){const moving=driving&&Math.abs(state.speed)>10;shadow.getShadowMap().refreshRate=moving?1:2;}}; // etapa75: mitad de pases de sombra
  resetBudget35();sharpenSettings35();scene.onBeforeRenderObservable.add(budgetTick35);
  document.addEventListener('visibilitychange',()=>{stage35.lastFrame=0;stage35.warmUntil=performance.now()+3500;stage35.controller.reset(performance.now());});
 }

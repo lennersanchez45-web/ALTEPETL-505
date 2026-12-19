@@ -125,6 +125,7 @@ function installBarrio69(){
   return contenedores[nombre];
  }
  const raiz69=new B.TransformNode('Barrio69 modelos',scene);
+ const raices69=[]; // etapa75: para fusionar instancias sueltas por celda
  async function poner69(nombre,x,z,ry=0,s=1,boxW=0,boxD=0){
   if(distCalle(x,z)<.25){st.enCalle++;return null;} // nada dentro de la calle
   const cont=await modelo69(nombre);
@@ -136,6 +137,7 @@ function installBarrio69(){
   for(const nodo of inst.rootNodes)nodo.parent=root;
   for(const m of root.getChildMeshes()){m.isPickable=false;m.receiveShadows=true;m.freezeWorldMatrix();}
   if(boxW)addWorldBox(x,z,boxW,boxD||boxW);
+  raices69.push({root,x,z});
   st.props++;return root;
  }
  // Respaldo procedural si un GLB no descarga: casa sencilla detallada
@@ -213,6 +215,8 @@ function installBarrio69(){
     if(!blocked(x+5,93.4,.8,null,true))await poner69('arbusto',x+5,93.4,rnd()*6.28,.85,.6);
    }
    st.modelos=Object.values(contenedores).filter(Boolean).length;
+   try{st.fusion75=fusionarInstancias75(raices69,74,'Barrio69 fusion75');raices69.length=0;}
+   catch(e){st.fusionErr75=String(e&&e.stack||e);console.error('B69F75',e);}
   }catch(e){st.err=String(e&&e.stack||e);console.error('B69',e);}
  })();
  // Pulpería del barrio (nombre propio) + rótulo de entrada + mapa
