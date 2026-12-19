@@ -3481,6 +3481,14 @@
       "sha256": "371bc3b2b9387af7252e46cf0100a4bc87779bdd7f041231e1a2342340cba718"
     },
     {
+      "path": "game/src/world/0412s-hacienda74.js",
+      "group": "world",
+      "symbol": "installHacienda74",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 5150,
+      "sha256": "c70b83ec34a5b255b38744fe67ac1c9306b779eb97132511bc0b2c712795f9e1"
+    },
+    {
       "path": "game/src/engine/0413-install-story42.js",
       "group": "engine",
       "symbol": "installStory42",

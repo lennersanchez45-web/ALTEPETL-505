@@ -95,7 +95,7 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
     for name in ["index.html", "style.css", "app.js", "sw.js"]:
         digest.update((WEB / name).read_bytes())
     build_id = digest.hexdigest()[:12]
-    version = "v73"
+    version = "v74"
     for name in ["index.html", "style.css", "app.js", "sw.js",
                  "manifest.webmanifest", "offline.html"]:
         shutil.copyfile(WEB / name, output / name)
@@ -127,7 +127,7 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
     assets.mkdir(exist_ok=True)
     shutil.copyfile(ART, assets / "managua-menu-reference.jpg")
     # Etapa 68: modelos Blender y sonidos de armas, descarga al equipar.
-    for _nombre in ("armas68", "barrio69", "casas70", "animales73"):
+    for _nombre in ("armas68", "barrio69", "casas70", "animales73", "hacienda74"):
         _src = ROOT / "game" / _nombre
         if _src.is_dir():
             _dst = assets / _nombre

@@ -1,0 +1,20 @@
+"use strict";
+// Etapa 74: Hacienda La Quebrada junto al Barrio La Quebrada.
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert");
+const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
+assert(read("scripts/build_pwa.py").includes('version = "v74"'),"versión v74");
+assert(read("scripts/build_pwa.py").includes('"hacienda74"'),"assets hacienda74 en build");
+const src=read("game/src/world/0412s-hacienda74.js");
+const manifest=JSON.parse(read("game/manifest.json"));
+assert(manifest.segments.some(s=>s.path==="game/src/world/0412s-hacienda74.js"),"módulo en manifiesto");
+assert(read("game/src/engine/0404-install42.js").includes("installHacienda74()"),"instalado al arrancar");
+const f=path.join(root,"game/hacienda74/hacienda74-opt.glb.b64");
+assert(fs.existsSync(f),"GLB hacienda");
+const buf=Buffer.from(fs.readFileSync(f,"utf8"),"base64");
+assert(buf.subarray(0,4).toString()==="glTF","GLB válido");
+assert(buf.length<2200000,"optimizado teléfono "+buf.length);
+assert(fs.existsSync(path.join(root,"game/hacienda74/LICENCIAS.md")),"licencias/herramienta");
+assert(fs.existsSync(path.join(root,"scripts/blender_hacienda74.py")),"script Blender reproducible");
+assert(src.includes("Hacienda La Quebrada")&&src.includes("ganado74"),"hacienda con ganado");
+assert(src.includes("cerca74")&&src.includes("cajaLocal74"),"colisiones de corrales");
+console.log("ETAPA74_OK glbKB="+Math.round(buf.length/1024));
