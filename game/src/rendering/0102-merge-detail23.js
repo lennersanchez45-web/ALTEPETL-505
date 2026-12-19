@@ -130,3 +130,88 @@ function optim76(){
  st.candidatas=candidatas;st.mallas=scene.meshes.length;st.materiales=scene.materials.length;
  return st;
 }
+// Etapa 79: segunda pasada sobre el cuello real. Fusiona estáticos que
+// optim76 dejó fuera por ser pickables (casas/señales/detalle fijo),
+// deduplica materiales idénticos usados solo por geometría estática y
+// congela materiales estáticos. Misma geometría y apariencia.
+function optim79(){
+ const st=stage42.optim79=stage42.optim79||{pasadas:0,fusionadas:0,nuevas:0,materialesDedup:0,materialesCongelados:0};
+ const excluir=/puerta|door|arma|weapon|jugador|player|vehiculo|vehicle|carro|moto|bus|peaton|pedestrian|animal|gallo|gallina|perro|vaca|cerdo|agua|water|cielo|sky|sol |sun|neon|pantalla|screen|freno|brake|item|recog|planta79|jardín46|jardin46/i;
+ const esEstatica=m=>{
+  if(!m||m.isDisposed()||!m.getTotalVertices||!m.getTotalVertices())return false;
+  if(m.skeleton||m.morphTargetManager||m.billboardMode||m.thinInstanceCount>0)return false;
+  if(m.subMeshes&&m.subMeshes.length>1)return false;
+  const mat=m.material;
+  if(!mat||(B.MultiMaterial&&mat instanceof B.MultiMaterial))return false;
+  if(mat.alpha!==undefined&&mat.alpha<1)return false;
+  if(mat.needAlphaBlending&&mat.needAlphaBlending())return false;
+  if(excluir.test(m.name||'')||excluir.test(mat.name||''))return false;
+  let a=m,distrito=false;
+  while(a){if(a.animations&&a.animations.length)return false;
+   if(excluir.test(a.name||''))return false;
+   if(a.metadata&&a.metadata.r31!==undefined)distrito=true;a=a.parent;}
+  return m.isWorldMatrixFrozen||distrito;
+ };
+ // 1) Fusionar por celda/material, incluyendo pickables fijos.
+ const grupos=new Map();let candidatas=0;
+ for(const m of scene.meshes.slice()){
+  if(!esEstatica(m))continue;
+  if(m.metadata&&m.metadata.cx75!==undefined)continue;
+  if(/^Fusion7[569]/.test(m.name||''))continue;
+  m.computeWorldMatrix(true);
+  const c=m.getBoundingInfo().boundingSphere.centerWorld;
+  if(Math.abs(c.x)>900||Math.abs(c.z)>900)continue;
+  const cx=Math.floor(c.x/74),cz=Math.floor(c.z/74);
+  const kinds=m.getVerticesDataKinds?m.getVerticesDataKinds().join():'inst';
+  const key=cx+','+cz+':'+m.material.uniqueId+':'+m.overrideMaterialSideOrientation+':'+(m.castShadow?1:0)+':'+kinds;
+  const g=grupos.get(key)||{cx,cz,mat:m.material,list:[],cast:!!m.castShadow,recv:false};
+  g.recv=g.recv||!!m.receiveShadows;g.list.push(m);grupos.set(key,g);candidatas++;
+ }
+ let fusionadas=0,nuevas=0;
+ for(const g of grupos.values()){
+  if(g.list.length<2)continue;
+  let joined=null;
+  try{joined=B.Mesh.MergeMeshes(g.list,true,true,undefined,false,false);}catch(e){joined=null;}
+  if(!joined)continue;
+  const root=new B.TransformNode('Fusion79 '+g.cx+','+g.cz,scene);
+  joined.name='Fusion79 '+(g.mat.name||'');
+  joined.parent=root;joined.material=g.mat;joined.isPickable=false;
+  joined.castShadow=g.cast;joined.receiveShadows=g.recv;
+  joined.doNotSyncBoundingInfo=true;joined.freezeWorldMatrix();
+  registerDetail31(root,g.cx*74+37,g.cz*74+37,140);
+  fusionadas+=g.list.length;nuevas++;
+ }
+ // 2) Deduplicar materiales idénticos solo-estáticos y congelar estáticos.
+ const usoDinamico=new Set(),usoEstatico=new Map();
+ for(const m of scene.meshes){
+  if(!m.material||(B.MultiMaterial&&m.material instanceof B.MultiMaterial))continue;
+  if(esEstatica(m)||/^Fusion7[569]/.test(m.name||'')){
+   const l=usoEstatico.get(m.material)||[];l.push(m);usoEstatico.set(m.material,l);
+  }else usoDinamico.add(m.material);
+ }
+ const texKey=t=>t?(t.uniqueId+':'+(t.uScale??1)+':'+(t.vScale??1)+':'+(t.uOffset??0)+':'+(t.vOffset??0)+':'+(t.level??1)):'-';
+ const colKey=c=>c?[c.r,c.g,c.b].map(v=>Math.round(v*1000)).join(','):'-';
+ const canon=new Map();let dedup=0;
+ for(const [mat,meshes] of usoEstatico){
+  if(usoDinamico.has(mat))continue;
+  if(mat.getClassName&&!/^(PBRMaterial|StandardMaterial)$/.test(mat.getClassName()))continue;
+  if(mat.pluginManager&&mat.pluginManager._plugins&&mat.pluginManager._plugins.length)continue;
+  const key=[mat.getClassName?mat.getClassName():'',colKey(mat.albedoColor||mat.diffuseColor),colKey(mat.emissiveColor),
+   mat.roughness??'',mat.metallic??'',mat.alpha??1,mat.backFaceCulling,mat.transparencyMode??'',
+   texKey(mat.albedoTexture||mat.diffuseTexture),texKey(mat.bumpTexture),texKey(mat.emissiveTexture),
+   texKey(mat.metallicTexture),texKey(mat.roughnessTexture)].join('|');
+  const first=canon.get(key);
+  if(!first){canon.set(key,mat);continue;}
+  for(const m of meshes)m.material=first;
+  try{mat.dispose();dedup++;}catch(e){}
+ }
+ let congelados=0;
+ for(const mat of canon.values()){
+  if(mat.isFrozen||usoDinamico.has(mat))continue;
+  try{mat.freeze();congelados++;}catch(e){}
+ }
+ st.pasadas++;st.fusionadas+=fusionadas;st.nuevas+=nuevas;
+ st.materialesDedup+=dedup;st.materialesCongelados+=congelados;
+ st.candidatas=candidatas;st.mallas=scene.meshes.length;st.materiales=scene.materials.length;
+ return st;
+}

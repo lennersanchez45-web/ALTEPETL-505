@@ -33,22 +33,45 @@ function gardens46(){
  const placements=positions.slice(0,1100).map((o,i)=>({...o,id:i,type:gardenSpecies46(o,i,!!palmSource)}));
  // Register collision once, even for gardens whose render instances are not needed yet.
  for(const o of placements)addWorldBox(o.x,o.z,o.type===2||o.type===3?.38:.28,o.type===2||o.type===3?.38:.28);
- const residents=spatialResidents06(placements,o=>{
-  const i=o.id,source=prototypes[o.type],root=new B.TransformNode('Jardín46 '+i,scene);
-  for(const m of source.getChildMeshes()){const v=m.createInstance('Planta46 '+i);v.parent=root;v.isPickable=false;v.receiveShadows=true;}
-  root.position.set(o.x,groundAt(o.x,o.z),o.z);root.rotation.y=i*2.399;root.scaling.setAll(.78+(i%5)*.065);root.setEnabled(false);art46.gardenRoots.push(root);return root;
- },root=>{const i=art46.gardenRoots.indexOf(root);if(i>=0)art46.gardenRoots.splice(i,1);root.dispose(false,false);},(root,on)=>root.setEnabled(on));
- art46.vegetation=placements.length;art46.gardenStreaming06=residents.stats;
+ // Etapa 79: thin instances por prototipo. Misma geometría/materiales y
+ // mismas posiciones/escala/rotación; una llamada por parte de prototipo en
+ // vez de una instancia (una llamada) por planta visible.
+ const hosts79=prototypes.map((source,type)=>{
+  source.computeWorldMatrix(true);const inv=B.Matrix.Invert(source.getWorldMatrix());
+  return source.getChildMeshes().filter(m=>m.getTotalVertices&&m.getTotalVertices()>0).map(m=>{
+   m.computeWorldMatrix(true);const rel=m.getWorldMatrix().multiply(inv);
+   const host=m.clone('Planta79 tipo '+type+' '+(m.material?m.material.name:''),null,true);
+   host.parent=null;host.position.set(0,0,0);host.rotation.set(0,0,0);host.scaling.setAll(1);
+   host.isPickable=false;host.receiveShadows=true;host.alwaysSelectAsActiveMesh=true;host.doNotSyncBoundingInfo=true;
+   const max=Math.max(1,placements.filter(o=>o.type===type).length),buffer=new Float32Array(max*16);
+   host.thinInstanceSetBuffer('matrix',buffer,16,false);host.thinInstanceCount=0;
+   art46.gardenRoots.push(host);return{host,rel,buffer};
+  });
+ });
+ const update79=(p,r,enabled)=>{
+  const counts=prototypes.map(()=>0);let visible=0;
+  if(enabled)for(const o of placements){
+   const dx=o.x-p.x,dz=o.z-p.z;if(dx*dx+dz*dz>=r*r)continue;
+   const i=o.id,s=.78+(i%5)*.065;
+   const place=B.Matrix.Compose(V(s,s,s),B.Quaternion.FromEulerAngles(0,i*2.399,0),V(o.x,groundAt(o.x,o.z),o.z));
+   const slot=counts[o.type]++;
+   for(const e of hosts79[o.type])e.rel.multiply(place).copyToArray(e.buffer,slot*16);
+   visible++;
+  }
+  hosts79.forEach((list,type)=>{for(const e of list){e.host.thinInstanceCount=counts[type];e.host.thinInstanceBufferUpdated('matrix');}});
+  art46.gardenStreaming06.visible=visible;return visible;
+ };
+ art46.vegetation=placements.length;
+ art46.gardenStreaming06={placements:placements.length,hosts:hosts79.reduce((n,l)=>n+l.length,0),visible:0,thinInstances:true};
  const position=()=>homeMode&&!homeGarage?V(-18,0,94):homeMode?current.root.position:driving?current.root.position:player.root.position;
  const range=()=>quality==='high'?125:quality==='low'?65:100;
  let last=-1,previous=position().clone(),lastRange=range(),lastEnabled=stage42.settings.vegetation;
- residents.plan(previous,lastRange,lastEnabled,true);
+ update79(previous,lastRange,lastEnabled);
  scene.onBeforeRenderObservable.add(()=>{
   const p=position(),r=range(),enabled=stage42.settings.vegetation;
   if(time-last>=.7||B.Vector3.DistanceSquared(previous,p)>30*30||r!==lastRange||enabled!==lastEnabled){
-   residents.plan(p,r,enabled);last=time;previous.copyFrom(p);lastRange=r;lastEnabled=enabled;
+   update79(p,r,enabled);last=time;previous.copyFrom(p);lastRange=r;lastEnabled=enabled;
   }
-  residents.warm();
  });
 }
 
