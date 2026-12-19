@@ -9,6 +9,7 @@ function tickCity(dt){
   if(a.role!=='police'||a.downUntil)continue;
   const q=a.root.position,dx=pos.x-q.x,dy=pos.y-q.y,dz=pos.z-q.z,d2=dx*dx+dy*dy+dz*dz;
   if(d2>=35*35)continue;
+  if(d2===0){seen=true;break;}
   const distance=Math.sqrt(d2);
   if(!blockedShot(q,V(dx/distance,dy/distance,dz/distance),distance)){seen=true;break;}
  }
