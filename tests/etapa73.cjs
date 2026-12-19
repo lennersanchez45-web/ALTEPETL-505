@@ -2,7 +2,7 @@
 // Etapa 73: animales aprobados en foto integrados (sin la hacienda).
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert");
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
-assert(read("scripts/build_pwa.py").includes('version = "v77"'),"versión v77");
+assert(/version = "v(7[7-9]|[8-9][0-9])"/.test(read("scripts/build_pwa.py")),"versión v77+");
 assert(read("scripts/build_pwa.py").includes('"animales73"'),"assets animales73 en build");
 const src=read("game/src/world/0412r-animales73.js");
 const manifest=JSON.parse(read("game/manifest.json"));

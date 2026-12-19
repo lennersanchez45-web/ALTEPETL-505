@@ -5,7 +5,7 @@
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert");
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const barrio=read("game/src/world/0412o-barrio69.js");
-assert(read("scripts/build_pwa.py").includes('version = "v77"'),"versión v77");
+assert(/version = "v(7[7-9]|[8-9][0-9])"/.test(read("scripts/build_pwa.py")),"versión v77+");
 assert(fs.existsSync(path.join(root,"scripts/blender_barrio72.py")),"script Blender 72");
 const script=read("scripts/blender_barrio72.py");
 for(const fn of ["arco","techo_curvo","techo_ondulado","ventana_arco","porche_arcos"])

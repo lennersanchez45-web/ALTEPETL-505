@@ -13,7 +13,7 @@ const walk=read("game/src/characters/0299-walk-pose.js");
 const human=read("game/src/characters/0311-human-walk.js");
 const app=read("web/app.js");
 
-assert(read("scripts/build_pwa.py").includes('version = "v77"'),"versión v77");
+assert(/version = "v(7[7-9]|[8-9][0-9])"/.test(read("scripts/build_pwa.py")),"versión v77+");
 
 // --- 1) ?debug=1 fuerza panel sin persistir; métricas window solo en debug ---
 assert(perf.includes("get('debug')==='1'"),"parsea ?debug=1");

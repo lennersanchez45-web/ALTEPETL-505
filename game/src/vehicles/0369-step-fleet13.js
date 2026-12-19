@@ -40,34 +40,35 @@ function clearPedestriansV4(v){
 // Tráfico V4: un número fijo de GLB sigue al jugador por las calles reales.
 // Reutilizar las 18 instancias conserva texturas, animaciones y RAM en Android.
 let trafficStreamClockV4=0;
+const trafficRoadsV4=[-111,-37,37,111];
+const trafficLaneCandidatesV4=trafficRoadsV4.map(center=>({axis:'z',center,metric:0}))
+ .concat(trafficRoadsV4.map(center=>({axis:'x',center,metric:0})));
 function streamTrafficV4(dt){
  trafficStreamClockV4+=dt;
  if(trafficStreamClockV4<1)return;
  trafficStreamClockV4=0;
  const hero=driving?current.root.position:player.root.position;
- const roads=[-111,-37,37,111];
- const pool=fleet.filter(v=>v.streamV4);
+ const roads=trafficRoadsV4,pool=fleet.filter(v=>v.streamV4);
+ for(const route of trafficLaneCandidatesV4)route.metric=Math.abs(route.axis==='z'?hero.x-route.center:hero.z-route.center);
+ trafficLaneCandidatesV4.sort((a,b)=>a.metric-b.metric);
  for(let i=0;i<pool.length;i++){
   const v=pool[i];
   // Nunca teletransportar el vehículo conducido ni uno a la vista.
   if(v===current&&driving)continue;
-  const distance=Math.hypot(v.root.position.x-hero.x,v.root.position.z-hero.z);
+  const dxHero=v.root.position.x-hero.x,dzHero=v.root.position.z-hero.z,distance2=dxHero*dxHero+dzHero*dzHero;
   // El vehículo que dejó el jugador se queda donde lo estacionó mientras
   // siga cerca; solo al alejarse vuelve al tráfico.
   if(v.playerHeld){
-   if(distance<130)continue;
+   if(distance2<130*130)continue;
    v.playerHeld=false;v.streamV4NeedsPlace=true;
   }
-  if(!v.streamV4NeedsPlace&&distance<130&&inWorld(v.root.position.x,v.root.position.z)){
+  if(!v.streamV4NeedsPlace&&distance2<130*130&&inWorld(v.root.position.x,v.root.position.z)){
    v.traffic=true;v.retired28=false;continue;
   }
-  if(distance<125&&!v.streamV4NeedsPlace)continue;
+  if(distance2<125*125&&!v.streamV4NeedsPlace)continue;
   let found=false;
-  const candidates=roads.map(center=>({axis:'z',center,metric:Math.abs(hero.x-center)}))
-   .concat(roads.map(center=>({axis:'x',center,metric:Math.abs(hero.z-center)})))
-   .sort((a,b)=>a.metric-b.metric);
-  for(let j=0;j<candidates.length&&!found;j++){
-   const route=candidates[(j+i)%candidates.length];
+  for(let j=0;j<trafficLaneCandidatesV4.length&&!found;j++){
+   const route=trafficLaneCandidatesV4[(j+i)%trafficLaneCandidatesV4.length];
    if(route.metric>90)continue;
    const dir=(i+j)%3===0?-1:1;
    const lane=trafficLaneV4(route.axis,route.center,dir);
@@ -79,13 +80,22 @@ function streamTrafficV4(dt){
    const angle=route.axis==='x'?(dir>0?-Math.PI/2:Math.PI/2):(dir>0?Math.PI:0);
    // Dentro del tramo de la calle y fuera de los cruces.
    const range=roadRangeV4(route.axis,route.center);
-   if(along<range[0]+12||along>range[1]-12||roads.some(c=>Math.abs(along-c)<15))continue;
+   if(along<range[0]+12||along>range[1]-12)continue;
+   let nearIntersection=false;
+   for(let k=0;k<roads.length;k++)if(Math.abs(along-roads[k])<15){nearIntersection=true;break;}
+   if(nearIntersection)continue;
    if(!inWorld(x,z)||blocked(x,z,v.width*.53,v,true))continue;
    // No aparecer con un obstáculo justo delante.
    if(blocked(x-Math.sin(angle)*8,z-Math.cos(angle)*8,v.width*.5,v,true))continue;
-   const localDistance=Math.hypot(x-hero.x,z-hero.z);
-   if(localDistance<56||localDistance>118)continue;
-   if(pool.some(other=>other!==v&&Math.hypot(other.root.position.x-x,other.root.position.z-z)<8))continue;
+   const localX=x-hero.x,localZ=z-hero.z,localDistance2=localX*localX+localZ*localZ;
+   if(localDistance2<56*56||localDistance2>118*118)continue;
+   let occupied=false;
+   for(let k=0;k<pool.length;k++){
+    const other=pool[k];if(other===v)continue;
+    const ox=other.root.position.x-x,oz=other.root.position.z-z;
+    if(ox*ox+oz*oz<8*8){occupied=true;break;}
+   }
+   if(occupied)continue;
    v.root.position.set(x,roadSurface50(x,z,false),z);
    v.root.rotation.set(0,angle,0);
    v.heading=angle;v.trafficSpeed=0;resetDriverV4(v);v.route={axis:route.axis,lane,min:range[0],max:range[1],target:dir};
