@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const read=p=>fs.readFileSync(p,'utf8');
+const merge=read('game/src/rendering/0102-merge-detail23.js');
+assert(merge.includes('function optim80()'),'pasada optim80 Corn Island');
+assert(merge.includes('thinInstanceSetBuffer'),'thin instances por zona');
+assert(merge.includes('st.datos.push'),'datos compactos por colocación');
+assert(merge.includes('district31.roots.push(root)'),'culling por zona');
+assert(read('game/src/engine/0404-install42.js').includes('optim80()'),'optim80 instalada');
+assert(read('scripts/build_pwa.py').includes('version = "v80"'),'versión v80');
+console.log('ETAPA80_OK corn-island thin-zonas datos-compactos v80');

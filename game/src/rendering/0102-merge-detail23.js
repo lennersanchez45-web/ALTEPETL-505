@@ -215,3 +215,129 @@ function optim79(){
  st.candidatas=candidatas;st.mallas=scene.meshes.length;st.materiales=scene.materials.length;
  return st;
 }
+// Etapa 80 (técnica Corn Island): la ciudad como datos compactos y piezas
+// reutilizadas. Cada colocación repetida se guarda como tupla corta
+// [x,z,rotY,escala,tipo] (como los homes [x,z,w,d,rot] de Corn Island) y
+// se dibuja con thin instances: un host por pieza+material+celda de zona,
+// en vez de una llamada por instancia/malla clonada. Detalle fino cerca:
+// hosts con culling por distancia (district31, 150 m), misma geometría,
+// mismos materiales y mismas matrices: sin bajar calidad donde se mira.
+function optim80(){
+ const st=stage42.optim80=stage42.optim80||{pasadas:0,antes:0,hosts:0,datos:[],celdas:0};
+ const excluir=/puerta|door|arma|weapon|jugador|player|vehiculo|vehicle|carro|moto|bus|peaton|pedestrian|animal|gallo|gallina|perro|vaca|cerdo|agua|water|cielo|sky|sol |sun|neon|pantalla|screen|freno|brake|semaforo|item|recog|planta79|jardín46|jardin46|fusion7|fusion8/i;
+ const grupos=new Map();let candidatas=0;
+ for(const m of scene.meshes.slice()){
+  if(!m||m.isDisposed()||!m.getTotalVertices||!m.getTotalVertices())continue;
+  if(m.skeleton||m.morphTargetManager||m.billboardMode||m.thinInstanceCount>0)continue;
+  if(m.subMeshes&&m.subMeshes.length>1)continue;
+  const mat=m.material;
+  if(!mat||(B.MultiMaterial&&mat instanceof B.MultiMaterial))continue;
+  if(mat.alpha!==undefined&&mat.alpha<1)continue;
+  if(mat.needAlphaBlending&&mat.needAlphaBlending())continue;
+  if(excluir.test(m.name||'')||excluir.test(mat.name||''))continue;
+  // Pieza reutilizada: instancia de una fuente, o clon que comparte geometría.
+  const geo=m.isAnInstance?(m.sourceMesh&&m.sourceMesh.geometry):m.geometry;
+  if(!geo)continue;
+  let a=m,distrito=false,ok=true;
+  while(a){if(a.animations&&a.animations.length){ok=false;break;}
+   if(excluir.test(a.name||'')){ok=false;break;}
+   if(a.metadata&&a.metadata.r31!==undefined)distrito=true;a=a.parent;}
+  if(!ok)continue;
+  if(!m.isWorldMatrixFrozen&&!distrito&&!m.isAnInstance)continue;
+  m.computeWorldMatrix(true);
+  const c=m.getBoundingInfo().boundingSphere.centerWorld;
+  if(Math.abs(c.x)>900||Math.abs(c.z)>900)continue;
+  const cx=Math.floor(c.x/74),cz=Math.floor(c.z/74);
+  const key=cx+','+cz+':g'+geo.uniqueId+':m'+mat.uniqueId+':'+m.overrideMaterialSideOrientation+':'+(m.castShadow?1:0);
+  const g=grupos.get(key)||{cx,cz,mat,geo,list:[],cast:!!m.castShadow,recv:false};
+  g.recv=g.recv||!!m.receiveShadows;g.list.push(m);grupos.set(key,g);candidatas++;
+ }
+ let antes=0,hosts=0;const celdas=new Set();let tipo=0;
+ for(const g of grupos.values()){
+  if(g.list.length<3)continue; // solo donde reutilizar ahorra llamadas de verdad
+  const first=g.list[0];
+  let host=null;
+  try{
+   host=new B.Mesh('Pieza80 t'+tipo+' '+(g.mat.name||''),scene);
+   host.geometry=g.geo;host.material=g.mat;
+  }catch(e){host=null;}
+  if(!host)continue;
+  const buffer=new Float32Array(g.list.length*16);
+  g.list.forEach((m,i)=>{
+   m.computeWorldMatrix(true);
+   m.getWorldMatrix().copyToArray(buffer,i*16);
+   const p=m.getAbsolutePosition();
+   st.datos.push([Math.round(p.x*10)/10,Math.round(p.z*10)/10,Math.round((m.rotation?m.rotation.y:0)*1000)/1000,Math.round((m.scaling?m.scaling.x:1)*1000)/1000,tipo]);
+  });
+  host.thinInstanceSetBuffer('matrix',buffer,16,false);
+  host.thinInstanceCount=g.list.length;
+  host.isPickable=false;host.castShadow=g.cast;host.receiveShadows=g.recv;
+  host.alwaysSelectAsActiveMesh=true;host.doNotSyncBoundingInfo=true;
+  const root=new B.TransformNode('Zona80 '+g.cx+','+g.cz,scene);
+  host.parent=root;
+  root.metadata={x31:g.cx*74+37,z31:g.cz*74+37,r31:140};
+  district31.roots.push(root);
+  for(const m of g.list){try{m.dispose();}catch(e){try{m.setEnabled(false);}catch(_){}}}
+  antes+=g.list.length;hosts++;celdas.add(g.cx+','+g.cz);tipo++;
+ }
+ // Fase 2 Corn Island: piezas primitivas repetidas (cajas/cilindros de
+ // casas y detalle) con la misma firma y material en la zona pasan a un
+ // host thin-instance; el tamaño de cada una viaja en su matriz (escala
+ // local), como las tuplas [x,z,w,d,rot] de las casas de Corn Island.
+ const grupos2=new Map();
+ for(const m of scene.meshes.slice()){
+  if(!m||m.isDisposed()||m.isAnInstance||!m.getTotalVertices)continue;
+  const verts=m.getTotalVertices();
+  if(!verts||verts>64||m.skeleton||m.morphTargetManager||m.billboardMode||m.thinInstanceCount>0||m.isPickable)continue;
+  if(m.subMeshes&&m.subMeshes.length>1)continue;
+  const mat=m.material;
+  if(!mat||(B.MultiMaterial&&mat instanceof B.MultiMaterial))continue;
+  if(mat.alpha!==undefined&&mat.alpha<1)continue;
+  if(mat.needAlphaBlending&&mat.needAlphaBlending())continue;
+  if(excluir.test(m.name||'')||excluir.test(mat.name||''))continue;
+  const kinds=m.getVerticesDataKinds?m.getVerticesDataKinds():[];
+  if(kinds.includes('color'))continue;
+  let a=m,distrito=false,ok=true;
+  while(a){if(a.animations&&a.animations.length){ok=false;break;}
+   if(excluir.test(a.name||'')){ok=false;break;}
+   if(a.metadata&&a.metadata.r31!==undefined)distrito=true;a=a.parent;}
+  if(!ok||(!m.isWorldMatrixFrozen&&!distrito))continue;
+  m.computeWorldMatrix(true);
+  const c=m.getBoundingInfo().boundingSphere.centerWorld;
+  if(Math.abs(c.x)>900||Math.abs(c.z)>900)continue;
+  const cx=Math.floor(c.x/74),cz=Math.floor(c.z/74);
+  const key=cx+','+cz+':v'+verts+'i'+m.getTotalIndices()+':'+kinds.join()+':m'+mat.uniqueId+':'+m.overrideMaterialSideOrientation+':'+(m.castShadow?1:0);
+  const g=grupos2.get(key)||{cx,cz,mat,list:[],cast:!!m.castShadow,recv:false};
+  g.recv=g.recv||!!m.receiveShadows;g.list.push(m);grupos2.set(key,g);
+ }
+ for(const g of grupos2.values()){
+  if(g.list.length<4)continue;
+  const first=g.list[0],hostExt=first.getBoundingInfo().boundingBox.extendSize;
+  if(!hostExt.x||!hostExt.y||!hostExt.z)continue;
+  let host=null;
+  try{host=new B.Mesh('Pieza80 primitiva t'+tipo+' '+(g.mat.name||''),scene);host.geometry=first.geometry;host.material=g.mat;}catch(e){host=null;}
+  if(!host)continue;
+  const buffer=new Float32Array(g.list.length*16);
+  g.list.forEach((m,i)=>{
+   m.computeWorldMatrix(true);
+   const ext=m.getBoundingInfo().boundingBox.extendSize;
+   const ratio=B.Matrix.Scaling(ext.x/hostExt.x,ext.y/hostExt.y,ext.z/hostExt.z);
+   ratio.multiply(m.getWorldMatrix()).copyToArray(buffer,i*16);
+   const p=m.getAbsolutePosition();
+   st.datos.push([Math.round(p.x*10)/10,Math.round(p.z*10)/10,Math.round((m.rotation?m.rotation.y:0)*1000)/1000,Math.round(ext.x*200)/100,tipo]);
+  });
+  host.thinInstanceSetBuffer('matrix',buffer,16,false);
+  host.thinInstanceCount=g.list.length;
+  host.isPickable=false;host.castShadow=g.cast;host.receiveShadows=g.recv;
+  host.alwaysSelectAsActiveMesh=true;host.doNotSyncBoundingInfo=true;
+  const root=new B.TransformNode('Zona80 primitiva '+g.cx+','+g.cz,scene);
+  host.parent=root;root.metadata={x31:g.cx*74+37,z31:g.cz*74+37,r31:140};
+  district31.roots.push(root);
+  for(const m of g.list){try{m.dispose();}catch(e){try{m.setEnabled(false);}catch(_){}}}
+  antes+=g.list.length;hosts++;celdas.add(g.cx+','+g.cz);tipo++;
+ }
+ st.pasadas++;st.antes+=antes;st.hosts+=hosts;st.celdas=(st.celdas||0)+celdas.size;
+ st.candidatas=candidatas;st.mallas=scene.meshes.length;st.materiales=scene.materials.length;
+ st.datosBytes=st.datos.length*5*4; // 5 números por colocación, como Corn Island
+ return st;
+}
