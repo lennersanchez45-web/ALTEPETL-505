@@ -7,7 +7,7 @@ const fs=require("node:fs"),path=require("node:path"),assert=require("node:asser
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const casas=read("game/src/world/0412p-casas70.js");
 
-assert(read("scripts/build_pwa.py").includes('version = "v71"'),"versión v71");
+assert(read("scripts/build_pwa.py").includes('version = "v72"'),"versión v72");
 assert(read("scripts/build_pwa.py").includes('"casas70"'),"build copia assets casas70");
 assert(read("web/sw.js").includes("assets/casas70/"),"SW cachea casas70");
 assert(read("game/src/engine/0404-install42.js").includes("installCasas70()"),"instalado en boot");

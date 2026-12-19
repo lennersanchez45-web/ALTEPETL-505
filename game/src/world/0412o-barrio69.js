@@ -156,9 +156,14 @@ function installBarrio69(){
  }
  (async()=>{
   try{
-   // Casas
+   // Casas etapa72: 4 arquitecturas de pueblo con curvas, rotando
+   const variantes72=['casa-adobe-arco','casa-tablon-zinc','casa-taquezal','casa-bloque-color'];
+   let idx72=0;
    for(const sol of solares){
-    const root=await poner69('casa-rustica',sol.x,sol.z,sol.ry,sol.s,7.3*sol.s,6.7*sol.s);
+    const variante72=variantes72[idx72++%variantes72.length];
+    let root=await poner69(variante72,sol.x,sol.z,sol.ry,sol.s,7.3*sol.s,6.7*sol.s);
+    if(!root)root=await poner69('casa-rustica',sol.x,sol.z,sol.ry,sol.s,7.3*sol.s,6.7*sol.s);
+    st.variantes72=(st.variantes72||0)+(root?1:0);
     if(!root)casaRespaldo(sol.x,sol.z,sol.ry,sol.s);
     st.casas++;
     data.buildings.push({x:sol.x,y:sol.z,w:7.3*sol.s,d:6.7*sol.s,h:4.3,type:'Casa rústica69'});
