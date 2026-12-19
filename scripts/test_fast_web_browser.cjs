@@ -92,7 +92,9 @@ const server=http.createServer((req,res)=>{
   await page.waitForTimeout(1800);
   const life = await page.evaluate(()=>{
     const n=Nicaragua,vehicles=n.fleet.filter(v=>v.streamV4);
-    const riders=vehicles.filter(v=>v.bike||v.caponera);
+    // Conductores NPC: motos/caponeras V4 (la delivery 77 entra después).
+    const riders=vehicles.filter(v=>(v.bike||v.caponera)&&
+      ["pulsar","taypan","mototaxi-roja","canonera-abierta"].includes(v.name));
     const active=n.pedestrians.filter(p=>p.lifeV4Active&&p.root.isEnabled());
     const hero=n.player.root.position;
     return {
@@ -107,8 +109,10 @@ const server=http.createServer((req,res)=>{
     };
   });
   assert(Math.abs(life.heroVisualYaw-Math.PI)<.0001,"Mateo mira de espaldas al avanzar");
-  assert.equal(life.pool,18,"Tráfico debe reutilizar 18 modelos");
-  assert.deepEqual([...life.models].sort(),[...vehicleIds].sort(),"No circulan las seis clases V4");
+  // Etapa 77: 18 del pool V4 + 6 vehículos nuevos en tráfico.
+  assert.equal(life.pool,24,"Tráfico debe reutilizar 18 modelos V4 y 6 de la etapa 77");
+  for(const id of vehicleIds)
+    assert(life.models.includes(id),"No circulan las seis clases V4: "+id);
   assert(life.activeTraffic>=3,"El tráfico no aparece en la zona del jugador");
   assert(life.activePedestrians>=3&&life.nearPedestrians>=3,"No aparecen peatones cercanos");
   assert.equal(life.riderCount,life.riderTotal,"Faltan conductores sobre las motos y caponeras");
