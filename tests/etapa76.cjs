@@ -2,7 +2,7 @@
 // Etapa 76: optimización (fusión tardía + materiales congelados) y cámara suavecita.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert");
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
-assert(read("scripts/build_pwa.py").includes('version = "v76"'),"versión v76");
+assert(read("scripts/build_pwa.py").includes('version = "v77"'),"versión v77");
 const merge=read("game/src/rendering/0102-merge-detail23.js");
 assert(merge.includes("function optim76()"),"pasada de optimización 76");
 assert(merge.includes("mat.freeze()"),"materiales estáticos congelados");

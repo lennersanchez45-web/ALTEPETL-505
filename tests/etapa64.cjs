@@ -9,5 +9,5 @@ assert(!app.includes('name.startsWith("nagua-city-")'),"purga no borra assets");
 assert(v4.includes("nextDownload"),"descargas V4 en paralelo");
 assert(v4.includes("maxAttempts=critical?4:2"),"reintentos secundarios cortos");
 assert(read("game/src/interface/0020-status.js").includes("statusMax64"),"progreso sin reiniciarse");
-assert(read("scripts/build_pwa.py").includes('version = "v76"'),"versión v73 (actualizada en etapa 67)");
+assert(read("scripts/build_pwa.py").includes('version = "v77"'),"versión v73 (actualizada en etapa 67)");
 console.log("ETAPA64_OK");

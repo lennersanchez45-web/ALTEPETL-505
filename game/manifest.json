@@ -3489,6 +3489,14 @@
       "sha256": "c70b83ec34a5b255b38744fe67ac1c9306b779eb97132511bc0b2c712795f9e1"
     },
     {
+      "path": "game/src/world/0412t-vehiculos77.js",
+      "group": "world",
+      "symbol": "installVehiculos77",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 8798,
+      "sha256": "ee059d987139826eabcc168ee848fca45d8472a3e043c0c4a190c9776c7ebdce"
+    },
+    {
       "path": "game/src/engine/0413-install-story42.js",
       "group": "engine",
       "symbol": "installStory42",

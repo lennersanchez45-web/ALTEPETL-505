@@ -2,7 +2,7 @@
 // Etapa 74: Hacienda La Quebrada junto al Barrio La Quebrada.
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert");
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
-assert(read("scripts/build_pwa.py").includes('version = "v76"'),"versión v76");
+assert(read("scripts/build_pwa.py").includes('version = "v77"'),"versión v77");
 assert(read("scripts/build_pwa.py").includes('"hacienda74"'),"assets hacienda74 en build");
 const src=read("game/src/world/0412s-hacienda74.js");
 const manifest=JSON.parse(read("game/manifest.json"));
