@@ -95,7 +95,7 @@ def build(game: Path, output: Path, *, stream_web: bool = True) -> dict:
     for name in ["index.html", "style.css", "app.js", "sw.js"]:
         digest.update((WEB / name).read_bytes())
     build_id = digest.hexdigest()[:12]
-    version = "v83"
+    version = "v84"
     for name in ["index.html", "style.css", "app.js", "sw.js",
                  "manifest.webmanifest", "offline.html"]:
         shutil.copyfile(WEB / name, output / name)

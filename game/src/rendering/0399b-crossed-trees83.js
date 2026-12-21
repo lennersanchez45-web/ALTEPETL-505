@@ -12,8 +12,7 @@ function crossedTree83(parent,variant,w,h){
   tex.hasAlpha=true;tex.gammaSpace=true;
   mat.albedoTexture=tex;mat.backFaceCulling=false;mat.twoSidedLighting=true;
   mat.transparencyMode=B.PBRMaterial.PBRMATERIAL_ALPHATEST;mat.alphaCutOff=.42;
-  mat.subSurface.isTranslucencyEnabled=true;mat.subSurface.translucencyIntensity=.14;
-  mat.subSurface.tintColor=B.Color3.FromHexString('#7da653');
+  // etapa84: sin translucidez subSurface (shader PBR caro en cada pixel alfa)
   tree83Mats[variant]=mat;
  }
  const a=w/2,verts=[-a,0,0, a,0,0, a,h,0, -a,h,0, 0,0,-a, 0,0,a, 0,h,a, 0,h,-a];
@@ -21,6 +20,6 @@ function crossedTree83(parent,variant,w,h){
  const uv=[0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1];
  const idx=[0,1,2,0,2,3,4,5,6,4,6,7];
  const mesh=meshData('Arbol PNG cruzado83',verts,normals,uv,idx,null,mat,parent);
- mesh.receiveShadows=true;
+ mesh.receiveShadows=false; // etapa84: el suelo ya recibe la sombra
  return mesh;
 }
