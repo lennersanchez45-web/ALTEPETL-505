@@ -1,7 +1,5 @@
 function shadowList42(){
  if(!shadow)return;const p=homeMode?(current?.root.position||spawn):driving?current.root.position:player.root.position,list=[],detail=[];
- // etapa84: no escanear ~10k mallas cada 0.65 s; reusar si casi no se movio
- const now84=performance.now();if(stage42._shadowAt84&&now84-stage42._shadowAt84<2200&&Math.hypot(p.x-stage42._shadowX84,p.z-stage42._shadowZ84)<10)return;stage42._shadowAt84=now84;stage42._shadowX84=p.x;stage42._shadowZ84=p.z;
  const distance=quality==='low'?34:quality==='high'?64:48;
  for(const m of scene.meshes){
   if(!m.isEnabled()||!m.isVisible||m.visibility<.4||m.isDisposed())continue;
