@@ -2222,8 +2222,8 @@
       "group": "rendering",
       "symbol": "installQuality38",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 781,
-      "sha256": "6be27099329739e50dcdf3805969f0f0efc8a43f22d82754625b0bda9f6c88f7"
+      "utf8Bytes": 885,
+      "sha256": "01be75f8baae80cab9b0804ba8671492cb96dd062f469fdbd82335bf33e42e4b"
     },
     {
       "path": "game/src/core/0273-crash32.js",
@@ -2757,8 +2757,8 @@
       "group": "interface",
       "symbol": "settings",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 374,
-      "sha256": "1cfeef5d3761049228e4cc2df52d67b2f7ed98348ae16f60d41964b30489fc6a"
+      "utf8Bytes": 486,
+      "sha256": "e8a0421f9e5543cb729ecdee74dbf6c649503dca5ba8f5ca35baff034a58b277"
     },
     {
       "path": "game/src/rendering/0339-update-shadow-list.js",
@@ -3213,16 +3213,16 @@
       "group": "rendering",
       "symbol": "shadowSettings42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 851,
-      "sha256": "390006eb0c10bf3c7b7595241ebefbfdcd294419df3ec652346c758a87e89e4b"
+      "utf8Bytes": 975,
+      "sha256": "cac5d0d0411b2a224c6216d5adeafac5d230d4ce6076cf04bdf65f8da13440fe"
     },
     {
       "path": "game/src/rendering/0396-shadow-list42.js",
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2691,
-      "sha256": "244f0d7ec4d3e5d22ef873ddaf4b747b8b2e5d602a1731420e7ecd104b64e326"
+      "utf8Bytes": 2711,
+      "sha256": "2a3c715623098e3f8b8e30495a1b143d911088a2d75819b1bc059fa9eb8be6a2"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",

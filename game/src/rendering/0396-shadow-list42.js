@@ -1,5 +1,5 @@
 function shadowList42(){
- if(!shadow)return;const p=homeMode?(current?.root.position||spawn):driving?current.root.position:player.root.position,list=[],detail=[];
+ if(!shadow||!sun.shadowEnabled)return;const p=homeMode?(current?.root.position||spawn):driving?current.root.position:player.root.position,list=[],detail=[];
  const distance=quality==='low'?22:quality==='high'?56:30,ligero=quality!=='high';
  for(const m of scene.meshes){
   if(!m.isEnabled()||!m.isVisible||m.visibility<.4||m.isDisposed())continue;
