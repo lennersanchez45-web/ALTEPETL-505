@@ -21,7 +21,7 @@ function installBarrio53(){
    const m=Math.round((z0.w>10?z0.w/9:z0.d/7));
    for(let i=0;i<m;i++){const horizontal=z0.w>10,t=(i+.5)/m-.5,x=horizontal?z0.x+t*z0.w:z0.x+(i%2?1:-1)*(z0.w/2+.9),z=horizontal?z0.z+(i%2?1:-1)*(z0.d/2+.9):z0.z+t*z0.d,y=groundAt(x,z);
     if(blocked(x,z,.5,null,true))continue;
-    const r=.45+rnd()*.35,bush=add(B.MeshBuilder.CreateSphere('Arbusto53',{diameter:r*2,segments:6},scene),leaves[Math.floor(rnd()*3)]);bush.position.set(x,y+r*.7,z);bush.scaling.y=.8;
+    const r=.45+rnd()*.35,bush=crossedTree83(null,Math.floor(rnd()*2)?2:0,r*2.4,r*2.6);add(bush,bush.material);bush.position.set(x,y,z);
     const fl=flowers[Math.floor(rnd()*flowers.length)];for(let f=0;f<7;f++){const a=rnd()*6.283,e=.3+rnd()*.6,fm=add(B.MeshBuilder.CreateSphere('Flor53',{diameter:.13,segments:3},scene),fl);fm.position.set(x+Math.cos(a)*r*.85,y+r*(.7+e*.6),z+Math.sin(a)*r*.85);}
     if(i%3===0)cylinder('Maceta53',x+r+.3,y+.2,z,.2,.4,pot);}
   });

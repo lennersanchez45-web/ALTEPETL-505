@@ -159,7 +159,7 @@ function beautifyOverpass51(){
  }
  if(patches.length){
   const soil=assetMats.houseBase,curb=assetMats.monument,green=pbrSharedGrass31();
-  const root=makeDetailGroup('Isletas verdes despejadas del paso a desnivel51',({box})=>{
+  const root=makeDetailGroup('Isletas verdes despejadas del paso a desnivel51',({box,add})=>{
    for(const p of patches){
     box('Base de bordillo en isleta51',p.x,p.y+.055,p.z,p.w+.24,.11,p.d+.24,curb);
     box('Tierra de jardinera51',p.x,p.y+.122,p.z,p.w,.035,p.d,soil);
@@ -168,9 +168,7 @@ function beautifyOverpass51(){
     // respetar visibilidad, calzada, pasos de peatones y postes existentes.
     for(const side of [-1,1]){
      const bx=p.x+side*.76,bz=p.z+side*.63;
-     box('Tronco compacto de arbusto55',bx,p.y+.39,bz,.13,.46,.13,soil);
-     box('Follaje tropical bajo de isleta55',bx,p.y+.69,bz,.75,.57,.80,green);
-     box('Franja de hojas tropicales55',bx,p.y+.93,bz,.40,.13,.50,green);
+     const bush83=crossedTree83(null,side<0?0:2,1.05,1.15);add(bush83,bush83.material);bush83.position.set(bx,p.y+.14,bz);
     }
    }
   });

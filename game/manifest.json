@@ -1854,8 +1854,8 @@
       "group": "world",
       "symbol": "installRoad33",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 13917,
-      "sha256": "5e02d90e1767034769fd7bf34a5be8920f999738dddfd7b78330129e2aa73898"
+      "utf8Bytes": 13818,
+      "sha256": "dfa64fa28bafa0a57f0fc3b52acbd41ef2b787d2765e8a3fca65c32f254bbbf8"
     },
     {
       "path": "game/src/vehicles/0227-install-vehicle33.js",
@@ -1878,8 +1878,8 @@
       "group": "core",
       "symbol": "canopy33",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2028,
-      "sha256": "3c19a7be79b230d23b053c1dfacb4b330aae568b861ad7183719465ce7d9a064"
+      "utf8Bytes": 410,
+      "sha256": "826988ed938298dc75ce017c7ff0ff8908a3fa3e3c7dbfe4e02ce1f916cea908"
     },
     {
       "path": "game/src/rendering/0230-install-visual33.js",
@@ -3249,20 +3249,28 @@
       "sha256": "83b3172b74bd7a8402982abf17c512c489af62312ed7572d4b82d79c3b6e8579"
     },
     {
+      "path": "game/src/rendering/0399b-crossed-trees83.js",
+      "group": "rendering",
+      "symbol": "crossedTree83",
+      "type": "FunctionDeclaration",
+      "utf8Bytes": 126762,
+      "sha256": "d9dc308b2ca658045a062ec34e05533a8139885506b6f5d72b1d49757e6c6c66"
+    },
+    {
       "path": "game/src/world/0400-tree-source42.js",
       "group": "world",
       "symbol": "treeSource42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2072,
-      "sha256": "d686fa6a210459ebab751102a1927fedfca38f8d2e043c1dfc275d13af4b2d3b"
+      "utf8Bytes": 355,
+      "sha256": "4fe758e5defdf90e1a85bad2dbc8e90d837444838537812110ff2a6d057bfd3d"
     },
     {
       "path": "game/src/core/0401-vegetation42.js",
       "group": "core",
       "symbol": "vegetation42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2678,
-      "sha256": "ba0f52efd510094e01a1d973be69157260437c272c1ce810d6d3242fc88afa4e"
+      "utf8Bytes": 2304,
+      "sha256": "a127201e4aeaadae635171e637f7d95d13a04c95b605dba0ee19adf8751d200f"
     },
     {
       "path": "game/src/vehicles/0402-vehicle-finish42.js",
@@ -3373,8 +3381,8 @@
       "group": "world",
       "symbol": "installBarrio53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2417,
-      "sha256": "416ab093ad2ed39553b2e5eaab77aef85fc5ca7e91d7548a41050cb22acb1155"
+      "utf8Bytes": 2567,
+      "sha256": "3d6a9a903cc4f756885278005c7825bcb7da6b4c488bb8ee74cd0a189881e7fb"
     },
     {
       "path": "game/src/world/0412e-poles53.js",
@@ -3733,8 +3741,8 @@
       "group": "world",
       "symbol": "gardens46",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 6743,
-      "sha256": "11b4135fa428f2064587a5a58b1629fba829da3c8a8fd38b26c746335ef42f93"
+      "utf8Bytes": 6440,
+      "sha256": "ffb6be2f085aa2ced935dc7251c31c78e8416885437d504cf18516bec16d183f"
     },
     {
       "path": "game/src/rendering/0443-compact-geometry46.js",

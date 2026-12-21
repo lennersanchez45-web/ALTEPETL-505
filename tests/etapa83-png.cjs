@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const m=fs.readFileSync('game/src/rendering/0399b-crossed-trees83.js','utf8');
+assert(m.includes('function crossedTree83'),'crossedTree83 existe');
+assert((m.match(/data:image\/webp;base64/g)||[]).length===3,'3 imagenes arbol/palma');
+assert(m.includes('PBRMATERIAL_ALPHATEST'),'recorte alfa');
+assert(!m.includes('invertY=false'),'arboles derechos, no al reves');
+assert(fs.readFileSync('game/src/world/0400-tree-source42.js','utf8').includes('crossedTree83'),'fuente arbol usa PNG cruzados');
+assert(fs.readFileSync('game/src/world/0442-gardens46.js','utf8').includes('crossedTree83'),'jardines usa PNG cruzados');
+assert(fs.readFileSync('game/src/core/0401-vegetation42.js','utf8').includes('crossedTree83(palm,1'),'palma cruzada');
+assert(fs.readFileSync('scripts/build_pwa.py','utf8').includes('version = "v83"'),'version v83');
+const man=JSON.parse(fs.readFileSync('game/manifest.json','utf8'));
+assert(man.segments.some(s=>s.path.endsWith('0399b-crossed-trees83.js')),'modulo en manifiesto');
+console.log('ETAPA83_PNG_OK planos-cruzados alfa derechos v83');
+assert(fs.readFileSync('game/src/core/0229-canopy33.js','utf8').includes('crossedTree83'),'copas ciudad PNG');
+assert(!fs.readFileSync('game/src/world/0412d-barrio53.js','utf8').includes("CreateSphere('Arbusto53'"),'arbustos sin esferas');
+console.log('ETAPA83_TODO_OK copas arbustos macetas isletas PNG cruzados');
