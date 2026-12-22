@@ -5,7 +5,7 @@ function updateHouses44(){
  if(time<nextHouseUpdate)return;
  nextHouseUpdate=time+2;
  const p=homeMode?current.root.position:driving?current.root.position:player.root.position;
- const low=quality==='low',radius=low?60:95,radius2=radius*radius,limit=low?8:16;
+ const low=quality==='low',tel=quality!=='high'&&matchMedia('(pointer:coarse)').matches,radius=low?60:tel?70:95,radius2=radius*radius,limit=low?8:tel?10:16;
  // Mantener solo los N candidatos más cercanos durante el recorrido. Evita
  // materializar un registro por edificio, filtrar y ordenar toda la ciudad
  // cada dos segundos, algo especialmente costoso en móviles modestos.

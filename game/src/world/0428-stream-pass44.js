@@ -6,7 +6,7 @@ async function streamPass44(force){
  technical44.streamPasses++;streamBusy=true;
  try{
   if(!streamDefinitions25)streamDefinitions25=[...catalog.zones.map(z=>({...z,extra:false})),...extensions.zones.map(z=>({...z,extra:true}))];
-  const initial48=!boot45.inspect().done;const lim=initial48?{r:100,max:3}:quality==='low'?{r:135,max:13}:quality==='high'?{r:220,max:28}:{r:178,max:20} // etapa 65: distancia carga antes;
+  const initial48=!boot45.inspect().done;const lim=initial48?{r:100,max:3}:quality==='low'?{r:135,max:13}:quality==='high'?{r:220,max:28}:matchMedia('(pointer:coarse)').matches?{r:165,max:16}:{r:178,max:20} // etapa 65: distancia carga antes;
   // Construct records only for zones inside the existing quality radius.
   const near=[],permanent=[];
   for(const z of streamDefinitions25){if(z.permanent){permanent.push(z);continue;}const d=Math.hypot(z.x-p.x,z.z-p.z);if(d<lim.r)near.push({z,d});}

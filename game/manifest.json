@@ -3629,8 +3629,8 @@
       "group": "world",
       "symbol": "streamPass44",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2407,
-      "sha256": "85fdf754858f94e4d9220c084258c6de0dd206b0f45c9d735858d89217f508c3"
+      "utf8Bytes": 2528,
+      "sha256": "58807bb121cbad281c968780db89c618d1c70fed0127435cb3b59b4f01b03591"
     },
     {
       "path": "game/src/world/0429-house-bytes44.js",
@@ -3645,8 +3645,8 @@
       "group": "world",
       "symbol": "updateHouses44",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1708,
-      "sha256": "4c81e4b485a23a26ace92e6df1083f2ab4015199b015a24268e2802dcb53c13a"
+      "utf8Bytes": 2538,
+      "sha256": "9ede15bdcbe2f031b762feeec4b188c378baba783a940de774353560bf714c6a"
     },
     {
       "path": "game/src/engine/0431-install-technical44.js",
