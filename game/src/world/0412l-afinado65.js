@@ -127,8 +127,12 @@ function installAfinado65(){
    for(const root of district31.roots||[])for(const m of root.getChildMeshes?root.getChildMeshes():[]){
     m.doNotSyncBoundingInfo=true;m.isPickable=false;frozen++;}
    st.frozen65=frozen;
-   if(scene.performancePriority!==undefined&&B.ScenePerformancePriority)
-    scene.performancePriority=B.ScenePerformancePriority.Intermediate;
+   /* Lo demás que hacía ese modo y sí conviene: sin selección por toque de mallas. */
+   for(const m of scene.meshes)m.isPickable=false;
+   scene.onNewMeshAddedObservable.add(m=>{m.isPickable=false;});
+   scene.skipPointerMovePicking=true;
+   /* etapa94: sin ScenePerformancePriority.Intermediate. Marcaba cada malla como
+      "dibujar siempre" y se dibujaba también lo que está detrás de la cámara. */
   }catch(e){st.perfErr=String(e&&e.stack||e);}
  },2500);
 }

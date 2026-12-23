@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 14448,
-      "sha256": "91b264b9db167a531fcf4b146f6f0077cde79b82a4f66e710ada8d558341c17c"
+      "utf8Bytes": 21265,
+      "sha256": "79db6af4829f47ba0bffb49d649615eeb096dd064e6869796b1fd3d82610db43"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",
@@ -3293,8 +3293,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 3911,
-      "sha256": "c0e9a17fc9ef982c3b4bcd937d3838003f5a7bf92d1bd9f21c672865d8836de8"
+      "utf8Bytes": 3950,
+      "sha256": "2f7ff8a5bf73f66b0e6e768d91c8875b5900adc7e25c603629ecda82a1652ca6"
     },
     {
       "path": "game/src/state/0405-story42.js",
@@ -3437,8 +3437,8 @@
       "group": "world",
       "symbol": "installAfinado65",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 7342,
-      "sha256": "14284cf5e57b7a37795706ee38d6f5bfd0ad5179fa8a666ed9040bbdb256408c"
+      "utf8Bytes": 7970,
+      "sha256": "6fb7052d970583610d116693093e2c201340c9ddd0fa8d582d8e22a385b31d88"
     },
     {
       "path": "game/src/world/0412m-negocios66.js",
