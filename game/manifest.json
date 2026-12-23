@@ -694,8 +694,8 @@
       "group": "world",
       "symbol": "tickCity",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2074,
-      "sha256": "40b84a56904647be7434ca442f2d3457f1119f297e0f7bf64b2b407b1bbb43f3"
+      "utf8Bytes": 2931,
+      "sha256": "fbc8384af8894125ce7fe671e84b162a6a535837cb09df2e5555abd79efa8717"
     },
     {
       "path": "game/src/world/0086-install-neighborhoods22.js",
@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 21265,
-      "sha256": "79db6af4829f47ba0bffb49d649615eeb096dd064e6869796b1fd3d82610db43"
+      "utf8Bytes": 23534,
+      "sha256": "258a1f7f3f43781ab673aee1294a4a3b1d9191833d1dda3da9680741c32e6ff2"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",

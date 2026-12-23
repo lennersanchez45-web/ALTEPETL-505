@@ -57,7 +57,7 @@ setInterval(()=>{if(playing&&!document.hidden)cullLejos85();},4000);
 
 // Etapa 89: prueba de rendimiento en el propio teléfono. Apaga una cosa a la vez,
 // mide los FPS de cada caso y restaura todo; con eso se sabe qué pesa de verdad.
-let probando89=false;
+let probando89=false,simple95=null,cambiados95=[];
 async function prueba89(){
  if(probando89||!playing)return;probando89=true;
  const caja=document.createElement('div');caja.style.cssText='position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:99999;font:600 12px system-ui;color:#fff;background:#000d;border-radius:10px;padding:8px 14px;white-space:pre;text-align:left';document.body.appendChild(caja);
@@ -67,8 +67,11 @@ async function prueba89(){
   ['Juego tal cual',()=>{},()=>{}],
   ['Media resolución',()=>engine.setHardwareScalingLevel(escala*2),()=>engine.setHardwareScalingLevel(escala)],
   ['Solo lo cercano (70 m)',()=>{camera.maxZ=70;},()=>{camera.maxZ=lejos;}],
-  ['Sin animaciones',()=>{scene.skeletonsEnabled=false;scene.animationsEnabled=false;},()=>{scene.skeletonsEnabled=true;scene.animationsEnabled=true;}],
-  ['Lista de objetos fija',()=>scene.freezeActiveMeshes(),()=>scene.unfreezeActiveMeshes()],
+  ['Pintado simple',()=>{simple95=simple95||new B.StandardMaterial('prueba simple95',scene);simple95.disableLighting=true;simple95.emissiveColor=new B.Color3(.55,.55,.55);simple95.backFaceCulling=false;
+    cambiados95=scene.meshes.filter(m=>{if(!m.material||!m.isEnabled()||m.infiniteDistance)return false;if(m.name==='Bloque93'||/_unida/.test(m.name))return true;let q=m;while(q.parent)q=q.parent;return q.metadata?.r31!==undefined;}).map(m=>[m,m.material]);/* solo lo fijo: otro código usa el material de luces y semáforos */for(const[m]of cambiados95)m.material=simple95;},
+   ()=>{for(const[m,mat]of cambiados95)if(!m.isDisposed())m.material=mat;cambiados95=[];}],
+  ['Sin carros',()=>{cambiados95=scene.meshes.filter(m=>{let q=m;while(q.parent)q=q.parent;return /^vehiculo/.test(q.name)&&m.isVisible;});for(const m of cambiados95)m.isVisible=false;},
+   ()=>{for(const m of cambiados95)m.isVisible=true;cambiados95=[];}],
   ['Sin dibujar la ciudad',()=>{camera.layerMask=0;},()=>{camera.layerMask=mascara;}]
  ];
  const lineas=[];
@@ -283,3 +286,32 @@ async function bloques93(){
  };
  paso();
 }
+
+// Etapa 95: pintar más barato sin que se note. Sin capa de barniz, sin relieve en lo
+// que no es suelo, y primero lo cercano para no pintar dos veces lo tapado.
+const suaves95=new WeakSet();
+function suavizar95(){
+ if(!ligero88()||!scene)return;
+ const bloqueado=scene.blockMaterialDirtyMechanism;scene.blockMaterialDirtyMechanism=false;
+ for(const mat of scene.materials){
+  if(suaves95.has(mat)||mat.getClassName?.()!=='PBRMaterial')continue;suaves95.add(mat);
+  const barniz=mat.clearCoat?.isEnabled,relieve=mat.bumpTexture&&!/asfalto|tierra|calle|road|acera|suelo|adoqu|pista|arena|agua|water/i.test(mat.name||'');
+  if(!barniz&&!relieve)continue;
+  const congelado=mat.isFrozen;if(congelado)mat.unfreeze();
+  if(barniz)mat.clearCoat.isEnabled=false;
+  if(relieve)mat.bumpTexture=null;
+  mat.markAsDirty?.(B.Constants.MATERIAL_AllDirtyFlag);
+  if(congelado)mat.freeze();
+ }
+ scene.blockMaterialDirtyMechanism=bloqueado;
+}
+// Las piezas muy grandes (suelo, calles) van al final; el cielo sigue primero.
+function orden95(a,b){return clave95(a)-clave95(b);}
+function clave95(sub){
+ const m=sub.getMesh(),c=scene.activeCamera;if(m.infiniteDistance)return -1e9;
+ const e=sub.getBoundingInfo().boundingSphere,d=B.Vector3.Distance(e.centerWorld,c.globalPosition);
+ return e.radiusWorld>90?1e6+d:d;
+}
+let orden95puesto=false;
+setInterval(()=>{if(!playing||!scene||probando89||!ligero88())return;
+ try{suavizar95();if(!orden95puesto){scene.setRenderingOrder(0,orden95,orden95,null);orden95puesto=true;}}catch(e){stage42.errors.push('suave95: '+e);}},3000);

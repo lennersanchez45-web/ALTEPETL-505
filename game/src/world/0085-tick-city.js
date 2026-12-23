@@ -18,7 +18,7 @@ function tickCity(dt){
  for(const a of city.actors)cityActorTick25(a,dt);
  const wanted=city.state.wanted,blink=Math.floor(gameplayTime*4);
  for(const v of city.patrols)for(let n=0;n<v.beacons.length;n++){
-  const material=v.beacons[n].material,color=material.albedoColor;
+  const material=v.beacons[n].material,color=material.albedoColor;if(!color)continue;
   color.scaleToRef(wanted&&blink%2===n?2:.12,material.emissiveColor);
  }
  let nearestShop=null,nearestShopDistance=3.2*3.2;
