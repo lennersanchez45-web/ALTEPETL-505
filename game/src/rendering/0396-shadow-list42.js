@@ -85,7 +85,7 @@ async function prueba89(){
 
 // Etapa 90: el motor revisaba las ~8000 mallas en cada cuadro (incluso las apagadas).
 // Aquí solo se le entregan las encendidas y, en modo ligero, las que no quedan demasiado lejos.
-const cand90={lista:{data:[],length:0},n:0,fijas:new WeakMap()};
+const cand90={lista:{data:[],length:0},n:0,fijas:new WeakMap(),raices:new WeakMap()};
 function candidatas90(){
  const todas=scene.meshes,sale=cand90.lista.data,cam=scene.activeCamera,lig=ligero88();let n=0;
  const cx=cam?cam.globalPosition.x:0,cz=cam?cam.globalPosition.z:0;
@@ -101,12 +101,15 @@ function candidatas90(){
   }
   else if(lig&&!m.isWorldMatrixFrozen){ // etapa91: piezas pequeñas de carros lejanos, halos y adornos lejanos
    const veh=!m.skeleton&&m.name.startsWith('originalV4_'),halo=!veh&&m.name.startsWith('Halo');
-   if(veh&&/Manija|Insignia|asiento|Protector_inferior|Canal_aro|Reflector|optica|(Delantera|Trasera)_(Der|Izq)_(cromo|metal)/i.test(m.name)){
-    let t=cand90.fijas.get(m);if(t===undefined){t=m;while(t.parent)t=t.parent;cand90.fijas.set(m,t);}
-    if(!current||t!==current.root)continue;}
-   if(veh||halo){const b=m.getBoundingInfo().boundingSphere,c=b.centerWorld,dx=c.x-cx,dz=c.z-cz,d2=dx*dx+dz*dz;
+   if(veh||halo){
+    // etapa92: la distancia se mide desde la raíz del objeto. Una malla descartada no
+    // actualiza su caja, así que medir con la caja la dejaba escondida para siempre.
+    let t=cand90.raices.get(m);if(t===undefined){t=m;while(t.parent)t=t.parent;cand90.raices.set(m,t);}
+    if(veh&&/Manija|Insignia|asiento|Protector_inferior|Canal_aro|Reflector|optica|(Delantera|Trasera)_(Der|Izq)_(cromo|metal)/i.test(m.name)&&(!current||t!==current.root)&&!/moto|taypan|pulsar|scooter/i.test(t.name))continue;
+    const b=m.getBoundingInfo().boundingSphere,q=t.position,suelto=t===m&&!q.x&&!q.z,c=suelto?b.centerWorld:q,dx=c.x-cx,dz=c.z-cz,d2=dx*dx+dz*dz;
     if(halo){if(d2>1600)continue;}
-    else if(d2>324&&!/wheel|rueda|llanta|rubber|tire/i.test(m.name+' '+(m.material?.name||''))){const r=b.radiusWorld;if(r<.45||(r<.8&&d2>2025))continue;}}
+    else if(!/moto|taypan|pulsar|scooter/i.test(t.name)&&d2>324&&!/wheel|rueda|llanta|rubber|tire/i.test(m.name+' '+(m.material?.name||''))){const r=b.radiusWorld;if(r<.45||(r<.8&&d2>2025))continue;}
+   }
   }
   sale[n++]=m;
  }
