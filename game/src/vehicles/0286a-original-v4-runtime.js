@@ -225,18 +225,21 @@ const originalV4=(()=>{
    let anchor=mesh.parent;
    while(anchor?.parent&&!moving.has(anchor))anchor=anchor.parent;
    if(!anchor)continue;
-   const key=[anchor.uniqueId,mesh.material.uniqueId,mesh.sideOrientation,mesh.overrideMaterialSideOrientation,
-     mesh.getVerticesDataKinds().sort().join()].join("|");
-   let batch=batches.get(key);if(!batch)batches.set(key,batch={anchor,meshes:[]});
+   // Etapa 93: en modo ligero el color liso va en los vértices y se une aunque cambie de color.
+   const liso=ligero88()&&liso93(mesh.material)&&mesh.isVerticesDataPresent("normal");
+   const key=[anchor.uniqueId,liso?grupo93(mesh.material):mesh.material.uniqueId,mesh.sideOrientation,mesh.overrideMaterialSideOrientation,
+     liso?"liso":mesh.getVerticesDataKinds().sort().join()].join("|");
+   let batch=batches.get(key);if(!batch)batches.set(key,batch={anchor,meshes:[],liso});
    batch.meshes.push(mesh);
   }
-  for(const {anchor,meshes} of batches.values()){
+  for(const {anchor,meshes,liso} of batches.values()){
    if(meshes.length<2)continue;
    const toAnchor=world(anchor).clone().invert();
-   const parts=meshes.map(mesh=>B.VertexData.ExtractFromMesh(mesh,true,true).transform(world(mesh).multiply(toAnchor)));
+   const parts=meshes.map(mesh=>{const d=B.VertexData.ExtractFromMesh(mesh,true,true).transform(world(mesh).multiply(toAnchor));return liso?vertices93(d,mesh.material.albedoColor):d;});
    const first=meshes[0],joined=new B.Mesh(anchor.name+"_"+first.material.name+"_unida",scene);
    parts[0].merge(parts.slice(1),true).applyToMesh(joined);
-   joined.material=first.material;
+   joined.material=liso?matComun93(first.material):first.material;
+   if(liso)joined.name=anchor.name+"_color_unida";
    joined.sideOrientation=first.sideOrientation;
    joined.overrideMaterialSideOrientation=first.overrideMaterialSideOrientation;
    scene.removeMesh(joined);joined.parent=anchor;container.meshes.push(joined);

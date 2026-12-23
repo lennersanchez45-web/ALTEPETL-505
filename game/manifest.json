@@ -2342,7 +2342,7 @@
       "group": "vehicles",
       "symbol": "originalV4",
       "type": "VariableDeclaration",
-      "utf8Bytes": 25017
+      "utf8Bytes": 28070
     },
     {
       "path": "game/src/vehicles/0287-create-vehicle.js",
@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 9657,
-      "sha256": "da0c4e11c546ef5c065716fc32136fdcb4256f395ab9ea1fb36c16e9139b8c6f"
+      "utf8Bytes": 14448,
+      "sha256": "91b264b9db167a531fcf4b146f6f0077cde79b82a4f66e710ada8d558341c17c"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",
@@ -3293,8 +3293,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 3262,
-      "sha256": "cf854332c4e10d3480c91fb84c9136404318624e43ea9adc2f3ef18f6844edc4"
+      "utf8Bytes": 3911,
+      "sha256": "c0e9a17fc9ef982c3b4bcd937d3838003f5a7bf92d1bd9f21c672865d8836de8"
     },
     {
       "path": "game/src/state/0405-story42.js",
