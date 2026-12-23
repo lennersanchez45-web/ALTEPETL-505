@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 4411,
-      "sha256": "d980919733d1578fd4d6173441a512d8e0a7ad51dc72bb64c2ecdb05eeb1d11c"
+      "utf8Bytes": 7081,
+      "sha256": "e399a83c862edcc533758c63c16dd01d3dfcd5017fa52436081a9be7a97420e8"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",
