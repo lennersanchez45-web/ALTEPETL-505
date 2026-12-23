@@ -82,3 +82,26 @@ async function prueba89(){
  }catch(e){caja.textContent='La prueba falló: '+e.message;caja.onclick=()=>caja.remove();}
  finally{stage35.settings.mode=modo;probando89=false;}
 }
+
+// Etapa 90: el motor revisaba las ~8000 mallas en cada cuadro (incluso las apagadas).
+// Aquí solo se le entregan las encendidas y, en modo ligero, las que no quedan demasiado lejos.
+const cand90={lista:{data:[],length:0},n:0,fijas:new WeakMap()};
+function candidatas90(){
+ const todas=scene.meshes,sale=cand90.lista.data,cam=scene.activeCamera,lig=ligero88();let n=0;
+ const cx=cam?cam.globalPosition.x:0,cz=cam?cam.globalPosition.z:0;
+ for(let i=0;i<todas.length;i++){
+  const m=todas[i];
+  if(!m.isEnabled()||!m.isVisible||m.visibility<=0||!m.subMeshes||!m.subMeshes.length)continue;
+  if(lig&&m.isWorldMatrixFrozen&&!m.skeleton&&!m.infiniteDistance&&!m.alwaysSelectAsActiveMesh&&!m.thinInstanceCount){
+   let d=cand90.fijas.get(m);
+   if(d===undefined){const b=m.getBoundingInfo().boundingSphere,r=b.radiusWorld,c=b.centerWorld;
+    d=r>110||/calle|road|asfalto|acera|piso|suelo|terreno|tierra|pista|avenida|anden|muelle|arena|puente|monta|volc|lago|loma|cerro|horizonte|sky|cielo/i.test(m.name+' '+(m.material?.name||''))?null:{x:c.x,z:c.z,max:r+(r<2?50:r<8?95:170)};
+    cand90.fijas.set(m,d);}
+   if(d&&Math.abs(d.x-cx)+Math.abs(d.z-cz)>d.max&&(d.x-cx)*(d.x-cx)+(d.z-cz)*(d.z-cz)>d.max*d.max)continue;
+  }
+  sale[n++]=m;
+ }
+ cand90.lista.length=n;cand90.n=n;return cand90.lista;
+}
+let puesto90=false;
+setInterval(()=>{if(!puesto90&&playing&&scene){scene.getActiveMeshCandidates=candidatas90;puesto90=true;}},1000);

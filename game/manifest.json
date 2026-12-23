@@ -1998,8 +1998,8 @@
       "group": "core",
       "symbol": "applyScale35",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 189,
-      "sha256": "f673c48352203f62f353a97e4869375b60c248ec7eb7854c3a10c928cc6d3eca"
+      "utf8Bytes": 306,
+      "sha256": "6abd051b924524fe38e91eeb1cd52d412093c5856a15ff5cbeef4638bc5c5ef7"
     },
     {
       "path": "game/src/interface/0245-sharpen-settings35.js",
@@ -2757,8 +2757,8 @@
       "group": "interface",
       "symbol": "settings",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 775,
-      "sha256": "2795b533cfa5efbcf232c138a8e9332b0dd135af8380fbbab4baa288c68e269f"
+      "utf8Bytes": 742,
+      "sha256": "b89392c63c2b4313417a839ec5cd1945ffb5d508294c791fb8141a10efb8e8f2"
     },
     {
       "path": "game/src/rendering/0339-update-shadow-list.js",
@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 7081,
-      "sha256": "e399a83c862edcc533758c63c16dd01d3dfcd5017fa52436081a9be7a97420e8"
+      "utf8Bytes": 8506,
+      "sha256": "0f04164b12d6b01124b6446254026a231b476cd01fe9830b8be4fd13c888469e"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",
