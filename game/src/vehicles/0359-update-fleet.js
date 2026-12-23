@@ -5,7 +5,7 @@ function updateFleet(dt){
  const p=homeMode&&!homeGarage?V(-18,0,94):homeMode?current.root.position:driving?current.root.position:player.root.position;
  for(const v of fleet){
   const distance=B.Vector3.DistanceSquared(v.root.position,p);
-  const visible=visibleVehicle28(v,distance)&&!(homeMode&&v.garage&&(!homeGarage||v!==current));
+  const visible=visibleVehicle28(v,distance)&&(v===current||distance<8100||!ligero88())&&!(homeMode&&v.garage&&(!homeGarage||v!==current));
   if(v.visibleRender49!==visible){v.root.setEnabled(visible);v.visibleRender49=visible;}
   // presentVehiclePoses13 coloca después, con la pose interpolada, la sombra de
   // los vehículos que se mueven; aquí solo van los demás.

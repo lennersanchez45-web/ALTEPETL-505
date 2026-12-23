@@ -23,9 +23,32 @@ function cullLejos85(){
    if(/originalV4|sky|cielo|Xolotlan|Halo|Espuma|Disparo|flash|distant_|Suelo|Terreno/i.test(m.name)||(m.hasLODLevels))continue;
    const r=m.getBoundingInfo().boundingSphere.radiusWorld;if(!(r>0))continue;
    const grava=/Gravilla|Bache|Polvo de borde|Desgaste de asfalto/i.test(m.name);
-   if(!grava&&r>6)continue;
+   if(ligero88()&&!grava&&r<=22){
+    if(r>6&&/calle|road|asfalto|acera|piso|tierra|pista|avenida|anden|muelle|arena|puente/i.test(m.name))continue;
+    lejos85.hechos.add(m);m.addLODLevel(r<=6?30+r*9:120+r*3,null);lejos85.n++;continue;
+   }
+   if(!grava&&r>6){
+    // Bloques grandes (casas unidas): en modo ligero se cortan lejos; calles, suelo y paisaje no.
+    if(ligero88()&&r>22&&r<=110&&!/calle|road|asfalto|acera|piso|tierra|pista|avenida|anden|muelle|arena|puente|monta|volc|lago|loma|cerro|horizonte/i.test(m.name+' '+(m.material?.name||''))){lejos85.hechos.add(m);m.addLODLevel(r+125,null);lejos85.n++;}
+    continue;}
    lejos85.hechos.add(m);m.addLODLevel(grava?r+24*k:(32+r*14)*k,null);lejos85.n++;
   }
  }catch(e){}
 }
 setInterval(()=>{if(playing&&!document.hidden)cullLejos85();},4000);
+
+// Etapa 88: contador visible en el teléfono (FPS y el peor cuadro del último segundo).
+(function hud88(){
+ let caja=null,cuadros=0,peor=0,antes=performance.now(),desde=antes;
+ const paso=t=>{const ms=t-antes;antes=t;cuadros++;if(ms>peor)peor=ms;
+  if(t-desde>=1000){
+   if(!caja){caja=document.createElement('button');caja.type='button';caja.id='hud88';
+    caja.style.cssText='position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:99999;font:600 11px system-ui;color:#fff;background:#000a;border:0;border-radius:999px;padding:3px 10px';
+    caja.onclick=()=>{const on=ligero88();if(!confirm(on?'¿Quitar el modo ligero? El juego se reinicia.':'¿Activar el modo ligero? El juego se reinicia.'))return;try{localStorage.setItem('nagua_ligero88',on?'0':'1');}catch(e){}location.reload();};
+    document.body.appendChild(caja);}
+   caja.hidden=!playing;caja.textContent=Math.round(cuadros*1000/(t-desde))+' FPS · pegón '+Math.round(peor)+' ms · '+(ligero88()?'Ligero':'Normal');
+   cuadros=0;peor=0;desde=t;
+  }
+  requestAnimationFrame(paso);};
+ requestAnimationFrame(paso);
+})();

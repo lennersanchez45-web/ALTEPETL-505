@@ -2757,8 +2757,8 @@
       "group": "interface",
       "symbol": "settings",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 486,
-      "sha256": "e8a0421f9e5543cb729ecdee74dbf6c649503dca5ba8f5ca35baff034a58b277"
+      "utf8Bytes": 775,
+      "sha256": "2795b533cfa5efbcf232c138a8e9332b0dd135af8380fbbab4baa288c68e269f"
     },
     {
       "path": "game/src/rendering/0339-update-shadow-list.js",
@@ -2925,8 +2925,8 @@
       "group": "vehicles",
       "symbol": "updateFleet",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 686,
-      "sha256": "79b72d8afa56dae957d0096b83817b68bc469a8ea1d40768be028d41aed9adef"
+      "utf8Bytes": 1710,
+      "sha256": "0cec3690880fb802a19b026d829cf28c1f91df19ba70194d476e8a68b1ef6d64"
     },
     {
       "path": "game/src/vehicles/0360-wheel-angles13.js",
@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2711,
-      "sha256": "2a3c715623098e3f8b8e30495a1b143d911088a2d75819b1bc059fa9eb8be6a2"
+      "utf8Bytes": 4411,
+      "sha256": "d980919733d1578fd4d6173441a512d8e0a7ad51dc72bb64c2ecdb05eeb1d11c"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",
