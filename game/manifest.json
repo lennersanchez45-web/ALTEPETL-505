@@ -238,8 +238,8 @@
       "group": "rendering",
       "symbol": "loadTexture",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 665,
-      "sha256": "cc2affc1c7bc7d9978d3b81e031960c563ea6a227bfcf6f120f51809787951ed"
+      "utf8Bytes": 1353,
+      "sha256": "bfeb7f461c525b9ea115fb975110de069ce02619eb86a1a5caa1bd4e6b94b60e"
     },
     {
       "path": "game/src/rendering/0029-materials.js",
