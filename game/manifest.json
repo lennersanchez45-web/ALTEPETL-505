@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 23534,
-      "sha256": "258a1f7f3f43781ab673aee1294a4a3b1d9191833d1dda3da9680741c32e6ff2"
+      "utf8Bytes": 22595,
+      "sha256": "39fb138860b89e2e4960312ff6cca0a7ad84ca23c6ad652bf4148ffa67ad55dd"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",
@@ -3293,8 +3293,8 @@
       "group": "engine",
       "symbol": "install42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 3950,
-      "sha256": "2f7ff8a5bf73f66b0e6e768d91c8875b5900adc7e25c603629ecda82a1652ca6"
+      "utf8Bytes": 4052,
+      "sha256": "5c71403c993ae68eee22b78d78939fb8d94797e236c2c7e8b659c026b8f6ce25"
     },
     {
       "path": "game/src/state/0405-story42.js",

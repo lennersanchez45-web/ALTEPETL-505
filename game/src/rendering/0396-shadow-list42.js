@@ -55,35 +55,53 @@ setInterval(()=>{if(playing&&!document.hidden)cullLejos85();},4000);
  requestAnimationFrame(paso);
 })();
 
-// Etapa 89: prueba de rendimiento en el propio teléfono. Apaga una cosa a la vez,
-// mide los FPS de cada caso y restaura todo; con eso se sabe qué pesa de verdad.
-let probando89=false,simple95=null,cambiados95=[];
+// Etapa 96: probar el juego pieza por pieza en el propio teléfono y anotar qué lo traba.
+let probando89=false;
+const trabas96=[];let marca96=null,inicio96=0;
+function aviso96(texto){
+ let c=document.getElementById('traba96');
+ if(!c){c=document.createElement('div');c.id='traba96';c.style.cssText='position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:99998;font:600 11px system-ui;color:#fff;background:#8b1e1ecc;border-radius:8px;padding:3px 10px;max-width:92vw;pointer-events:none';document.body.appendChild(c);}
+ c.textContent=texto;
+}
+function traba96(desde,ms){
+ if(!inicio96)return;
+ const m=marca96&&marca96.a<desde+ms&&marca96.b>desde?marca96.n:'el juego';
+ const t='seg '+Math.round((desde-inicio96)/1000)+': '+(ms/1000).toFixed(1)+' s ('+m+')';
+ trabas96.push(t);if(trabas96.length>6)trabas96.shift();aviso96('Trabón '+t);
+}
+setInterval(()=>{if(!inicio96&&playing)inicio96=performance.now();},500);
+try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.duration>1200)traba96(e.startTime,e.duration);}).observe({type:'longtask'});}catch(e){}
+window.addEventListener('error',e=>aviso96('ERROR: '+String(e.message).slice(0,150)));
+window.addEventListener('unhandledrejection',e=>aviso96('ERROR: '+String(e.reason?.message||e.reason).slice(0,150)));
+const NOMBRES96={optim76:'juntar piezas 1',optim79:'juntar piezas 2',optim80:'juntar piezas 3',optim81:'juntar piezas 4'};
+function pieza96(m){
+ let q=m;while(q.parent)q=q.parent;
+ if(m.infiniteDistance||/sky|cielo|sombra/i.test(m.name))return -1;
+ if(m.skeleton||/^persona/.test(q.name))return 4;
+ if(/^vehiculo/.test(q.name))return 3;
+ const n=m.name+' '+(m.material?.name||'')+' '+q.name;
+ if(/asfalto|acera|calle|road|suelo|terreno|tierra|pista|avenida|arena|solar|zacate|grama|bache|grieta|l[ií]nea|parche|marca de llanta|desgaste|xolotl|water/i.test(n))return 0;
+ if(/[aá]rbol|hoja|palm|planta|arbusto|rama|tronco|flor|vegeta|sapling|guineo/i.test(n))return 2;
+ return 1;
+}
 async function prueba89(){
  if(probando89||!playing)return;probando89=true;
- const caja=document.createElement('div');caja.style.cssText='position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:99999;font:600 12px system-ui;color:#fff;background:#000d;border-radius:10px;padding:8px 14px;white-space:pre;text-align:left';document.body.appendChild(caja);
+ const caja=document.createElement('div');caja.style.cssText='position:fixed;left:50%;top:44px;transform:translateX(-50%);z-index:99999;font:600 12px system-ui;color:#fff;background:#000d;border-radius:10px;padding:8px 14px;white-space:pre;text-align:left';document.body.appendChild(caja);
  const fps=ms=>new Promise(fin=>{let n=0,t0=0;const paso=t=>{if(!t0)t0=t;else n++;if(t-t0<ms)requestAnimationFrame(paso);else fin(n*1000/(t-t0));};requestAnimationFrame(paso);});
- const escala=engine.getHardwareScalingLevel(),modo=stage35.settings.mode,mascara=camera.layerMask,lejos=camera.maxZ;
- const casos=[
-  ['Juego tal cual',()=>{},()=>{}],
-  ['Media resolución',()=>engine.setHardwareScalingLevel(escala*2),()=>engine.setHardwareScalingLevel(escala)],
-  ['Solo lo cercano (70 m)',()=>{camera.maxZ=70;},()=>{camera.maxZ=lejos;}],
-  ['Pintado simple',()=>{simple95=simple95||new B.StandardMaterial('prueba simple95',scene);simple95.disableLighting=true;simple95.emissiveColor=new B.Color3(.55,.55,.55);simple95.backFaceCulling=false;
-    cambiados95=scene.meshes.filter(m=>{if(!m.material||!m.isEnabled()||m.infiniteDistance)return false;if(m.name==='Bloque93'||/_unida/.test(m.name))return true;let q=m;while(q.parent)q=q.parent;return q.metadata?.r31!==undefined;}).map(m=>[m,m.material]);/* solo lo fijo: otro código usa el material de luces y semáforos */for(const[m]of cambiados95)m.material=simple95;},
-   ()=>{for(const[m,mat]of cambiados95)if(!m.isDisposed())m.material=mat;cambiados95=[];}],
-  ['Sin carros',()=>{cambiados95=scene.meshes.filter(m=>{let q=m;while(q.parent)q=q.parent;return /^vehiculo/.test(q.name)&&m.isVisible;});for(const m of cambiados95)m.isVisible=false;},
-   ()=>{for(const m of cambiados95)m.isVisible=true;cambiados95=[];}],
-  ['Sin dibujar la ciudad',()=>{camera.layerMask=0;},()=>{camera.layerMask=mascara;}]
- ];
- const lineas=[];
- try{stage35.settings.mode='manual';
-  for(let i=0;i<casos.length;i++){const[nombre,poner,quitar]=casos[i];caja.textContent='Probando '+(i+1)+'/'+casos.length+': no toques nada\n'+lineas.join('\n');
-   try{poner();await fps(1500);lineas.push(nombre+': '+(await fps(5000)).toFixed(1)+' FPS');}finally{quitar();}}
-  await fps(1500);
-  const info=(engine.getGlInfo?.().renderer||'')+'';
-  caja.textContent='RESULTADO (toma captura y toca para cerrar)\n'+lineas.join('\n')+'\nPantalla '+engine.getRenderWidth()+'x'+engine.getRenderHeight()+' · objetos '+scene.getActiveMeshes().length+' de '+scene.meshes.length+'\n'+info.slice(0,48);
+ const nombres=['1. Solo cielo','2. + calles y suelo','3. + casas y detalles','4. + árboles y plantas','5. + carros','6. + gente'];
+ const lineas=[],piezas=[],ocultas=new Set();
+ try{
+  for(const m of scene.meshes){const g=pieza96(m);if(g>=0&&m.isVisible){piezas.push([m,g]);m.isVisible=false;ocultas.add(m);}}
+  for(let paso=0;paso<nombres.length;paso++){
+   if(paso)for(const[m,g]of piezas)if(g===paso-1&&!m.isDisposed()){m.isVisible=true;ocultas.delete(m);}
+   caja.textContent='Probando '+(paso+1)+'/6: no toques nada\n'+lineas.join('\n');
+   await fps(1500);const v=await fps(4000),a=scene.getActiveMeshes();
+   lineas.push(nombres[paso]+': '+v.toFixed(0)+' FPS · '+a.length+' obj');
+  }
+  caja.textContent='RESULTADO (toma captura y toca para cerrar)\n'+lineas.join('\n')+'\n'+(trabas96.length?'Trabones:\n'+trabas96.join('\n'):'Sin trabones anotados');
   caja.onclick=()=>caja.remove();
  }catch(e){caja.textContent='La prueba falló: '+e.message;caja.onclick=()=>caja.remove();}
- finally{stage35.settings.mode=modo;probando89=false;}
+ finally{for(const m of ocultas)if(!m.isDisposed())m.isVisible=true;probando89=false;}
 }
 
 // Etapa 90: el motor revisaba las ~8000 mallas en cada cuadro (incluso las apagadas).
@@ -286,32 +304,3 @@ async function bloques93(){
  };
  paso();
 }
-
-// Etapa 95: pintar más barato sin que se note. Sin capa de barniz, sin relieve en lo
-// que no es suelo, y primero lo cercano para no pintar dos veces lo tapado.
-const suaves95=new WeakSet();
-function suavizar95(){
- if(!ligero88()||!scene)return;
- const bloqueado=scene.blockMaterialDirtyMechanism;scene.blockMaterialDirtyMechanism=false;
- for(const mat of scene.materials){
-  if(suaves95.has(mat)||mat.getClassName?.()!=='PBRMaterial')continue;suaves95.add(mat);
-  const barniz=mat.clearCoat?.isEnabled,relieve=mat.bumpTexture&&!/asfalto|tierra|calle|road|acera|suelo|adoqu|pista|arena|agua|water/i.test(mat.name||'');
-  if(!barniz&&!relieve)continue;
-  const congelado=mat.isFrozen;if(congelado)mat.unfreeze();
-  if(barniz)mat.clearCoat.isEnabled=false;
-  if(relieve)mat.bumpTexture=null;
-  mat.markAsDirty?.(B.Constants.MATERIAL_AllDirtyFlag);
-  if(congelado)mat.freeze();
- }
- scene.blockMaterialDirtyMechanism=bloqueado;
-}
-// Las piezas muy grandes (suelo, calles) van al final; el cielo sigue primero.
-function orden95(a,b){return clave95(a)-clave95(b);}
-function clave95(sub){
- const m=sub.getMesh(),c=scene.activeCamera;if(m.infiniteDistance)return -1e9;
- const e=sub.getBoundingInfo().boundingSphere,d=B.Vector3.Distance(e.centerWorld,c.globalPosition);
- return e.radiusWorld>90?1e6+d:d;
-}
-let orden95puesto=false;
-setInterval(()=>{if(!playing||!scene||probando89||!ligero88())return;
- try{suavizar95();if(!orden95puesto){scene.setRenderingOrder(0,orden95,orden95,null);orden95puesto=true;}}catch(e){stage42.errors.push('suave95: '+e);}},3000);
