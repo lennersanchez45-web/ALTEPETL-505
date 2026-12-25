@@ -52,7 +52,8 @@ function fusionarInstancias75(items,cell,label){
   registerDetail31(root,g.cx*cell+cell/2,g.cz*cell+cell/2,155); // etapa76: culling más justo
   despues++;celdas.add(g.cx+','+g.cz);
  }
- for(const it of items)if(it&&it.root)it.root.setEnabled(false);
+ // Etapa 98: las copias ya unidas se borran (antes quedaban apagadas en memoria).
+ for(const it of items)if(it&&it.root){it.root.setEnabled(false);if(ligero88())it.root.dispose(false,false);}
  return{antes,despues,celdas:celdas.size};
 }
 // Etapa 76 (optimización): pasada tardía que fusiona mallas estáticas

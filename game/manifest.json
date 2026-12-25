@@ -238,8 +238,8 @@
       "group": "rendering",
       "symbol": "loadTexture",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1353,
-      "sha256": "bfeb7f461c525b9ea115fb975110de069ce02619eb86a1a5caa1bd4e6b94b60e"
+      "utf8Bytes": 666,
+      "sha256": "6f3f2266e889dff98ad3b4ea44659620ecaa70b2d9ec3727c1a4feb328cba37a"
     },
     {
       "path": "game/src/rendering/0029-materials.js",
@@ -830,8 +830,8 @@
       "group": "rendering",
       "symbol": "mergeDetail23",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 1091,
-      "sha256": "1ff253d0077a7a3401794338193c256061305ad5554bb269b195a84dcca65120"
+      "utf8Bytes": 24244,
+      "sha256": "e87341df2d7c1231b356b8e4e20f033d5647f6ee5787a478250ce009ed2fe20e"
     },
     {
       "path": "game/src/world/0103-install-waterfront23.js",
@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 22595,
-      "sha256": "39fb138860b89e2e4960312ff6cca0a7ad84ca23c6ad652bf4148ffa67ad55dd"
+      "utf8Bytes": 24751,
+      "sha256": "0710bcf96e9c92181c01366babc5e960db7b0ec28d831eb3f8dbe0d76f1bc07e"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",

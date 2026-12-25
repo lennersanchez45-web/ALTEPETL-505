@@ -216,22 +216,6 @@ function matAtlas94(mat){
  if(!m){m=mat.clone('atlas94 '+atlas94.mats.size);m.unfreeze?.();m.albedoColor=new B.Color3(1,1,1);m.albedoTexture=atlas94.hoja;atlas94.mats.set(k,m);}
  return m;
 }
-// Texturas de puro grano (paredes, techos, madera): de lejos se ven como un color.
-// Calles, tierra y rótulos no entran en la lista.
-const promedios94=new Map();
-function plano94(mat){
- const t=mat.albedoTexture,n=mat.name||'';
- if(mat.getClassName?.()!=='PBRMaterial'||!t||mat.alpha<1||mat.needAlphaBlending()||mat.needAlphaTesting?.()||t.hasAlpha||mat.emissiveTexture||mat.opacityTexture)return false;
- if(mat.pluginManager?._plugins?.some(p=>/SurfaceVariation|LeafWind/.test(p.name)))return false;
- return /pared|z[oó]calo|moldura|zinc|madera|tabl|piedra|hormig|concreto|teja|l[aá]mina|barro|estuco|corteza|blanco|rubber|seat|metal|steel/i.test(n)&&!/asfalto|tierra|acera|calle|arena|r[oó]tulo|señal/i.test(n);
-}
-async function promedio94(tex){
- if(promedios94.has(tex.uniqueId))return promedios94.get(tex.uniqueId);
- if(!tex.isReady())return null;
- const d=await tex.readPixels();if(!d)return null;
- let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4*7){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
- const lin=v=>Math.pow(v/n/255,tex.gammaSpace?2.2:1),c={r:lin(r),g:lin(g),b:lin(b)};promedios94.set(tex.uniqueId,c);return c;
-}
 async function bloques93(){
  if(!ligero88())return;
  const st=stage42.bloques93={antes:0,despues:0,atlas:0};
@@ -257,7 +241,6 @@ async function bloques93(){
   try{
    if(liso93(mat)){modo='liso';mat=matComun93(mat);}
    else if(atlasApto94(mat)&&(rango=rango94(m))&&(hueco=await hueco94(mat.albedoTexture,rango))){modo='atlas';}
-   else if(plano94(mat)&&(color=await promedio94(mat.albedoTexture))){const a=mat.albedoColor;color=new B.Color3(a.r*color.r,a.g*color.g,a.b*color.b);modo='liso';mat=matComun93(mat);}
   }catch(e){st.error=String(e);modo='igual';mat=m.material;}
   m.computeWorldMatrix(true);
   const c=m.getBoundingInfo().boundingSphere.centerWorld;
@@ -304,3 +287,65 @@ async function bloques93(){
  };
  paso();
 }
+
+// Etapa 98: sectores. La ciudad fija lejana se quita de la memoria gráfica y de la
+// escena; se guardan sus datos y se vuelve a armar antes de que el jugador llegue.
+const sectores98={lista:null,guardados:0,cargas:0,descargas:0,antes:null};
+function apto98(m){
+ return m.getClassName()==='Mesh'&&!m.isDisposed()&&m.geometry&&!m.skeleton&&!m.morphTargetManager&&!m.billboardMode&&!m.thinInstanceCount&&!(m.instances&&m.instances.length)&&
+  m.subMeshes?.length===1&&!m.getChildren().length&&m.material&&!m.animations?.length&&!m.isPickable&&!m.checkCollisions&&/^Bloque93|^Fusion|fusion/i.test(m.name);
+}
+function preparar98(){
+ sectores98.lista=[];
+ for(const root of district31.roots){
+  const meta=root.metadata;if(!meta||root.isDisposed?.()||root.animations?.length)continue;
+  const hijos=root.getChildren();if(!hijos.length||!hijos.every(h=>h.getChildren&&apto98(h)))continue;
+  sectores98.lista.push({root,x:meta.x31,z:meta.z31,r:meta.r31,piezas:null});
+ }
+}
+function descargar98(sec){
+ const piezas=[];
+ for(const m of sec.root.getChildren().slice()){
+  const lod=m.getLODLevels?.()[0];
+  piezas.push({nombre:m.name,material:m.material,datos:m.getVerticesDataKinds().map(k=>[k,m.getVerticesData(k),m.getVertexBuffer(k).getSize()]),indices:m.getIndices(),
+   pos:m.position.clone(),rot:m.rotation.clone(),giro:m.rotationQuaternion?.clone()||null,esc:m.scaling.clone(),sombra:m.receiveShadows,lado:m.sideOrientation,encima:m.overrideMaterialSideOrientation,
+   grupo:m.renderingGroupId,alfa:m.alphaIndex,visible:m.isVisible,lod:lod?lod.distanceOrScreenCoverage:0});
+  m.dispose(false,false);
+ }
+ sec.piezas=piezas;sectores98.descargas++;sectores98.guardados++;
+}
+function cargar98(sec){
+ for(const p of sec.piezas){
+  const m=new B.Mesh(p.nombre,scene);
+  for(const[k,d,paso]of p.datos)m.setVerticesData(k,d,false,paso);
+  m.setIndices(p.indices,null,false);
+  m.material=p.material;m.parent=sec.root;m.position.copyFrom(p.pos);m.rotation.copyFrom(p.rot);m.rotationQuaternion=p.giro;m.scaling.copyFrom(p.esc);
+  m.receiveShadows=p.sombra;m.sideOrientation=p.lado;m.overrideMaterialSideOrientation=p.encima;m.renderingGroupId=p.grupo;m.alphaIndex=p.alfa;m.isVisible=p.visible;
+  m.isPickable=false;m.computeWorldMatrix(true);m.doNotSyncBoundingInfo=true;m.freezeWorldMatrix();
+  lejos85.hechos.add(m);if(p.lod)m.addLODLevel(p.lod,null);
+ }
+ sec.piezas=null;sectores98.cargas++;sectores98.guardados--;
+}
+let antes98=null;
+function sectoresPaso98(){
+ if(!ligero88()||!playing||!window.__bloques94||probando89)return;
+ if(!sectores98.lista)preparar98();
+ const p=driving&&current?current.root.position:player.root.position;
+ // Se adelanta hacia donde va el jugador (unos 4 segundos).
+ const vx=antes98?(p.x-antes98.x)*4:0,vz=antes98?(p.z-antes98.z)*4:0;antes98={x:p.x,z:p.z};
+ const salto=Math.hypot(vx,vz)>600,qx=p.x+(salto?0:vx*4),qz=p.z+(salto?0:vz*4);
+ const faltan=[];
+ for(const sec of sectores98.lista){
+  const d=Math.min(Math.hypot(p.x-sec.x,p.z-sec.z),Math.hypot(qx-sec.x,qz-sec.z));
+  if(sec.piezas){if(d<sec.r+30)faltan.push([d-sec.r,sec]);}
+  else if(d>sec.r+65)faltan.push([1e6+d,sec]);
+ }
+ faltan.sort((a,b)=>a[0]-b[0]);
+ const desde=performance.now();
+ for(const[orden,sec]of faltan){
+  /* lo que ya debería verse se carga sin esperar; el resto, poco a poco */
+  if(orden>15&&performance.now()-desde>8)break;
+  try{sec.piezas?cargar98(sec):descargar98(sec);}catch(e){stage42.errors.push('sector: '+e);}
+ }
+}
+setInterval(sectoresPaso98,250);
