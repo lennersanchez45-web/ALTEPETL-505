@@ -3221,8 +3221,8 @@
       "group": "rendering",
       "symbol": "shadowList42",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 24751,
-      "sha256": "0710bcf96e9c92181c01366babc5e960db7b0ec28d831eb3f8dbe0d76f1bc07e"
+      "utf8Bytes": 28943,
+      "sha256": "528c70751ef816fc4461788269817b02f24c85412f39323a55a9296909cdacc9"
     },
     {
       "path": "game/src/rendering/0397-anchor-shadow42.js",
@@ -3373,8 +3373,8 @@
       "group": "world",
       "symbol": "installFacades53",
       "type": "FunctionDeclaration",
-      "utf8Bytes": 2634,
-      "sha256": "0efd6c3f66c2a028f0c43d21611502fbcdd4247dc626914b66a241bea2e29fdc"
+      "utf8Bytes": 2857,
+      "sha256": "5f80beafc0a0f48f9d6bdc9a94137668d351e30db2b56d862cde75ee2e73e7c8"
     },
     {
       "path": "game/src/world/0412d-barrio53.js",

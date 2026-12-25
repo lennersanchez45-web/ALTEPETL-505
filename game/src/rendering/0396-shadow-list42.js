@@ -134,7 +134,7 @@ function candidatas90(){
   }
   sale[n++]=m;
  }
- cand90.lista.length=n;cand90.n=n;return cand90.lista;
+ cand90.lista.length=n;cand90.n=n;sale.length=n;return cand90.lista;
 }
 let puesto90=false;
 setInterval(()=>{if(!puesto90&&playing&&scene){scene.getActiveMeshCandidates=candidatas90;puesto90=true;}},1000);
@@ -307,9 +307,9 @@ function descargar98(sec){
  const piezas=[];
  for(const m of sec.root.getChildren().slice()){
   const lod=m.getLODLevels?.()[0];
-  piezas.push({nombre:m.name,material:m.material,datos:m.getVerticesDataKinds().map(k=>[k,m.getVerticesData(k),m.getVertexBuffer(k).getSize()]),indices:m.getIndices(),
+  piezas.push({nombre:m.name,material:m.material,datos:m.getVerticesDataKinds().map(k=>guardarDato99(m,k)),indices:m.getIndices(),
    pos:m.position.clone(),rot:m.rotation.clone(),giro:m.rotationQuaternion?.clone()||null,esc:m.scaling.clone(),sombra:m.receiveShadows,lado:m.sideOrientation,encima:m.overrideMaterialSideOrientation,
-   grupo:m.renderingGroupId,alfa:m.alphaIndex,visible:m.isVisible,lod:lod?lod.distanceOrScreenCoverage:0});
+   grupo:m.renderingGroupId,alfa:m.alphaIndex,visible:m.isVisible,meta:m.metadata,lod:lod?lod.distanceOrScreenCoverage:0});
   m.dispose(false,false);
  }
  sec.piezas=piezas;sectores98.descargas++;sectores98.guardados++;
@@ -317,11 +317,13 @@ function descargar98(sec){
 function cargar98(sec){
  for(const p of sec.piezas){
   const m=new B.Mesh(p.nombre,scene);
-  for(const[k,d,paso]of p.datos)m.setVerticesData(k,d,false,paso);
+  for(const dato of p.datos)ponerDato99(m,dato);
   m.setIndices(p.indices,null,false);
   m.material=p.material;m.parent=sec.root;m.position.copyFrom(p.pos);m.rotation.copyFrom(p.rot);m.rotationQuaternion=p.giro;m.scaling.copyFrom(p.esc);
   m.receiveShadows=p.sombra;m.sideOrientation=p.lado;m.overrideMaterialSideOrientation=p.encima;m.renderingGroupId=p.grupo;m.alphaIndex=p.alfa;m.isVisible=p.visible;
   m.isPickable=false;m.computeWorldMatrix(true);m.doNotSyncBoundingInfo=true;m.freezeWorldMatrix();
+  /* ya trae su material final: el pintor de fachadas no debe volver a copiarlo */
+  m.metadata=Object.assign({},p.meta,{f53:1});
   lejos85.hechos.add(m);if(p.lod)m.addLODLevel(p.lod,null);
  }
  sec.piezas=null;sectores98.cargas++;sectores98.guardados--;
@@ -349,3 +351,77 @@ function sectoresPaso98(){
  }
 }
 setInterval(sectoresPaso98,250);
+
+/* v99: menos memoria sin cambiar lo que se ve. Guarda normales, colores e
+   índices en formatos cortos, suelta los puntos duplicados de disparo y la
+   copia en memoria de letreros que ya están en la gráfica. */
+const memoria99={geos:new WeakSet(),vistas:new WeakSet(),lienzos:new Map(),puntos:0,compactadas:0,ahorro:0,errores:0,enganchado:false};
+function guardarDato99(m,k){
+ const b=m.getVertexBuffer(k),corto=b.type!==B.VertexBuffer.FLOAT;
+ return[k,corto?b.getData():m.getVerticesData(k),b.byteStride,b.getSize(),b.type,b.normalized];
+}
+function ponerDato99(m,[k,d,paso,lados,tipo,norm]){
+ if(tipo===B.VertexBuffer.FLOAT)m.setVerticesData(k,d,false,lados);
+ else m.setVerticesBuffer(new B.VertexBuffer(scene.getEngine(),d,k,{updatable:false,stride:paso,offset:0,size:lados,type:tipo,normalized:norm,useBytes:true}));
+}
+function apretar99(g){
+ if(g.isDisposed?.()||!g.meshes?.length)return;
+ if(g.meshes.some(m=>m.morphTargetManager||(m.skeleton&&!m.computeBonesUsingShaders)))return;
+ const motor=scene.getEngine(),n=g.getTotalVertices();if(!n)return;
+ for(const k of g.getVerticesDataKinds()){
+  if(k!=='normal'&&k!=='tangent'&&k!=='color')continue;
+  const vb=g.getVertexBuffer(k),lados=vb.getSize(),color=k==='color';
+  /* solo buffers propios y sin intercalar: los compartidos no liberarían nada */
+  if(vb.isUpdatable()||vb.type!==B.VertexBuffer.FLOAT||vb.byteStride!==lados*4)continue;
+  const d=g.getVerticesData(k);if(!d||d.length<n*lados)continue;
+  if(color&&d.some(v=>v<0||v>1))continue;
+  const out=color?new Uint16Array(n*4):new Int8Array(n*4),tope=color?65535:127;
+  for(let i=0;i<n;i++)for(let j=0;j<lados;j++){const v=d[i*lados+j];out[i*4+j]=Math.round((v>1?1:v<-1?-1:v)*tope);}
+  g.setVerticesBuffer(new B.VertexBuffer(motor,out,k,{updatable:false,stride:color?8:4,offset:0,size:lados,type:color?B.VertexBuffer.UNSIGNED_SHORT:B.VertexBuffer.BYTE,normalized:true,useBytes:true}));
+  memoria99.ahorro+=n*(lados*4-(color?8:4));memoria99.compactadas++;
+ }
+ const idx=g.getIndices();
+ if(idx&&!g._indexBufferIsUpdatable&&(Array.isArray(idx)||(n<=65535&&idx instanceof Uint32Array))){
+  g.setIndices(n<=65535?new Uint16Array(idx):new Uint32Array(idx),n,false,true);
+ }
+}
+function soltarPuntos99(){
+ for(const g of scene.geometries)if(g._positions||g._positionsCache?.length){g._positions=null;g._positionsCache=[];}
+ for(const m of scene.meshes){
+  const i=m._internalAbstractMeshDataInfo;
+  if(!i?._positions||m.morphTargetManager||(m.skeleton&&!m.computeBonesUsingShaders))continue;
+  i._positions=null;memoria99.puntos++;
+ }
+}
+/* El lienzo se guarda como PNG (ocupa muy poco) por si el teléfono reinicia la gráfica. */
+function soltarLienzo99(t){
+ const c=t._canvas;if(!c?.toBlob||!t.getInternalTexture()?.isReady||c.width*c.height<16384)return;
+ const w=c.width,h=c.height;
+ c.toBlob(blob=>{if(!blob||t._canvas!==c||c.width!==w)return;memoria99.lienzos.set(t,{blob,w,h});c.width=1;c.height=1;},'image/png');
+}
+function devolverLienzos99(){
+ for(const[t,g]of memoria99.lienzos)createImageBitmap(g.blob).then(img=>{
+  const c=t._canvas,inv=t.getInternalTexture().invertY;c.width=g.w;c.height=g.h;
+  t.getContext().drawImage(img,0,0);t.update(inv);img.close();memoria99.lienzos.delete(t);
+ }).catch(e=>stage42.errors.push('lienzo: '+e));
+}
+function lienzosPaso99(){
+ if(!ligero88()||!playing||!window.__bloques94)return;
+ for(const t of scene.textures){
+  if(!t._canvas)continue;
+  if(!memoria99.vistas.has(t)){memoria99.vistas.add(t);continue;}
+  soltarLienzo99(t);
+ }
+}
+function memoriaPaso99(){
+ if(!ligero88()||!playing||probando89||document.hidden)return;
+ if(!memoria99.enganchado){memoria99.enganchado=true;scene.getEngine().onContextRestoredObservable.add(devolverLienzos99);}
+ const desde=performance.now();
+ for(const g of scene.geometries){
+  if(memoria99.geos.has(g))continue;memoria99.geos.add(g);
+  try{apretar99(g);}catch(e){if(memoria99.errores++<5)stage42.errors.push('memoria: '+e);}
+  if(performance.now()-desde>8)break;
+ }
+}
+setInterval(memoriaPaso99,150);
+setInterval(()=>{if(ligero88()&&playing){soltarPuntos99();lienzosPaso99();}},8000);
